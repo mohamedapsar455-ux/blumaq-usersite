@@ -24,16 +24,19 @@ export default function ProductRail({ id, kick, title, viewAllHref, viewAllText,
               {viewAllText || 'View all'} <Icon name="arr" className="s" />
             </Link>
           )}
-          <div className="rarr">
+          {products.length > 0 && <div className="rarr">
             <button aria-label="Previous" onClick={() => scroll(-1)}>
               <Icon name="arl" className="s" />
             </button>
             <button aria-label="Next" onClick={() => scroll(1)}>
               <Icon name="arr" className="s" />
             </button>
-          </div>
+          </div>}
         </div>
       </div>
+      {!loading && products.length === 0 && (
+        <p className="wrap mute">No designs are available in this selection right now.</p>
+      )}
       <div className="rail-w">
         <div className="rail" id={id} ref={railRef}>
           {loading ? (

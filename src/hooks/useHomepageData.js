@@ -13,12 +13,20 @@ export default function useHomepageData() {
 
     async function load() {
       try {
-        const homeRes = await api.get('/homepage');
-        const home = homeRes.data?.data || homeRes.data || {};
-        const result = { trending: home.trending || [] };
+        const homeRes = await api.get('/homepage').catch(() => null);
+        const home = homeRes?.data?.data || homeRes?.data;
+        let trending = Array.isArray(home?.trending) ? home.trending : [];
+        if (!trending.length && !cancelled) {
+          const params = new URLSearchParams({ sort: 'featured', limit: '14' });
+          params.append('tag', 'Bestseller');
+          params.append('tag', 'New');
+          const response = await api.get('/products', { params });
+          trending = Array.isArray(response.data?.data) ? response.data.data : [];
+        }
+        const result = { trending };
 
         if (!cancelled) {
-          cache = result;
+          if (trending.length) cache = result;
           setData(result);
           setLoading(false);
         }
