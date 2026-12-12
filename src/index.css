@@ -31,6 +31,10 @@
   }
 }
 
+.usp .ic {
+  padding: 0;
+}
+
 .price-section .sh {
   margin-bottom: clamp(18px, 2vw, 26px);
 }
