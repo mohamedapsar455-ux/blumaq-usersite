@@ -39,9 +39,9 @@ export default function HomePage() {
         products={trending}
         loading={loading}
       />
-      <PromoDuo media={section('promo_duo')?.media} />
       <PromiseCards />
       <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
+      <PromoDuo media={section('promo_duo')?.media} />
       <PromiseBand media={section('promise_band')?.media} />
       <FourCs cards={section('know_4cs')?.items} />
       <ReelsStrip videos={section('reels')?.videos} />
