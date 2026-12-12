@@ -9,6 +9,7 @@ import PromoDuo from '@/components/home/PromoDuo';
 import PosterStrip from '@/components/home/PosterStrip';
 import BrandVideo from '@/components/home/BrandVideo';
 import PromiseBand from '@/components/home/PromiseBand';
+import PromiseCards from '@/components/home/PromiseCards';
 import PriceGrid from '@/components/home/PriceGrid';
 import RecommendedFeed from '@/components/home/RecommendedFeed';
 import UspCounters from '@/components/home/UspCounters';
@@ -43,6 +44,7 @@ export default function HomePage() {
         loading={loading}
       />
       <PromoDuo media={section('promo_duo')?.media} />
+      <PromiseCards />
       <PromiseBand media={section('promise_band')?.media} />
       <PriceGrid />
       <ProductRail
