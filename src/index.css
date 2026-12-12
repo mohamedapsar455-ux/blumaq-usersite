@@ -275,6 +275,93 @@
   margin-bottom: clamp(18px, 2vw, 26px);
 }
 
+.customer-review-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+}
+
+.customer-review-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(#ea4335 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.customer-review-card p,
+.customer-faq-list p {
+  color: var(--mute);
+}
+
+.customer-review-card p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.customer-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (min-width: 650px) {
+  .customer-review-actions { margin-left: auto; }
+}
+
+.customer-faq-list {
+  display: grid;
+  gap: 10px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.customer-faq-list details {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+}
+
+.customer-faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--navy);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.customer-faq-list summary::-webkit-details-marker { display: none; }
+
+.customer-faq-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--goldbg);
+  color: var(--gold3);
+}
+
+.customer-faq-icon::before { content: '+'; }
+.customer-faq-list details[open] .customer-faq-icon::before { content: '−'; }
+.customer-faq-list p { padding: 0 18px 16px; white-space: pre-line; }
+.customer-faq-all { justify-self: center; margin-top: 10px; }
+
 .prices a {
   justify-content: center;
   gap: 10px;

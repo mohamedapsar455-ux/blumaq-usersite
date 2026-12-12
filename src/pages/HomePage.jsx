@@ -12,6 +12,8 @@ import PromiseBand from '@/components/home/PromiseBand';
 import PromiseCards from '@/components/home/PromiseCards';
 import FourCs from '@/components/home/FourCs';
 import ReelsStrip from '@/components/home/ReelsStrip';
+import CustomerReviews from '@/components/home/CustomerReviews';
+import CustomerFaq from '@/components/home/CustomerFaq';
 import StoreBlock from '@/components/home/StoreBlock';
 import { homepageCategories as filterHomepageCategories } from '@/utils/categoryVisibility';
 
@@ -21,6 +23,7 @@ export default function HomePage() {
   const { trending, loading } = useHomepageData();
   const section = (key) => settings?.sections?.find((item) => item.key === key);
   const brandVideo = section('brand_video')?.videos?.[0];
+  const customerContent = section('customer_content');
   const bridalReel = section('reels')?.videos?.find(({ video }) => video?.filename === 'reel-bridal.mp4');
   useGsapAnimations({ loading, settings, categories });
 
@@ -44,7 +47,9 @@ export default function HomePage() {
       <PromoDuo media={section('promo_duo')?.media} />
       <PromiseBand media={section('promise_band')?.media} />
       <FourCs cards={section('know_4cs')?.items} />
-      <ReelsStrip videos={section('reels')?.videos} />
+      <CustomerReviews links={customerContent?.rule} />
+      <ReelsStrip videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
+      <CustomerFaq items={customerContent?.items} />
       <StoreBlock media={section('store_block')?.media} />
     </main>
   );

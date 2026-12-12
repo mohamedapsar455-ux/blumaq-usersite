@@ -1,14 +1,9 @@
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_REELS } from '@/utils/fallbackData';
+import defaults from '@/utils/customerContentDefaults';
 import { useRef, useEffect } from 'react';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
-
-function reelSrc(val) {
-  if (!val) return undefined;
-  if (typeof val === 'string') return val;
-  return assetUrl(val) || undefined;
-}
 
 function Reel({ reel }) {
   const videoRef = useRef(null);
@@ -37,8 +32,8 @@ function Reel({ reel }) {
       }}>
       <video
         ref={videoRef}
-        src={reelSrc(reel.video)}
-        poster={reelSrc(reel.poster)}
+        src={assetUrl(reel.video)}
+        poster={assetUrl(reel.poster) || undefined}
         muted
         loop
         playsInline
@@ -53,17 +48,18 @@ function Reel({ reel }) {
   );
 }
 
-export default function ReelsStrip({ videos = [] } = {}) {
-  const items = videos.length > 0 ? videos : FALLBACK_REELS;
+export default function ReelsStrip({ videos = [], instagramUrl = defaults.instagramUrl } = {}) {
+  const playable = videos.filter(({ video }) => video);
+  const items = playable.length ? playable : FALLBACK_REELS;
 
   return (
     <section className="sec">
       <div className="wrap shr" data-up>
         <div>
-          <span className="k">@blumaqdiamonds</span>
+          <span className="k">@blumaqdiamonds on Instagram</span>
           <h2>Watch the <em>sparkle</em></h2>
         </div>
-        <a className="lnk" href="#">
+        <a className="lnk" href={instagramUrl} target="_blank" rel="noreferrer">
           Follow us <Icon name="arr" className="s" />
         </a>
       </div>

@@ -8,6 +8,7 @@ import ProductPage from '@/pages/ProductPage';
 import SearchPage from '@/pages/SearchPage';
 import CartPage from '@/pages/CartPage';
 import ContactPage from '@/pages/ContactPage';
+import FaqPage from '@/pages/FaqPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import AccountPage from '@/pages/AccountPage';
 
@@ -28,6 +29,8 @@ export default function App() {
         <Route path="/search.html" element={<SearchPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/contact.html" element={<ContactPage />} />
+        <Route path="/faq" element={<FaqPage />} />
+        <Route path="/faq.html" element={<FaqPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/index.html" element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />
