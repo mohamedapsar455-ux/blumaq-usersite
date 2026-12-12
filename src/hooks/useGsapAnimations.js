@@ -56,15 +56,6 @@ export default function useGsapAnimations({ loading, settings, categories } = {}
         });
       });
 
-      // Fade the price tiles in without moving them out of alignment.
-      const pr = document.querySelector('.prices');
-      if (pr) {
-        gsap.from(pr.querySelectorAll('a'), {
-          opacity: 0.7, duration: 0.45, ease: 'power2.out', stagger: 0.05,
-          scrollTrigger: { trigger: pr, start: 'top 88%' },
-        });
-      }
-
       // band text slide
       const band = document.querySelector('.band');
       if (band) {

@@ -4,7 +4,7 @@ import api from '@/api/client';
 let cache = null;
 
 export default function useHomepageData() {
-  const [data, setData] = useState(cache || { trending: [], gifts: [], banners: [], sections: [] });
+  const [data, setData] = useState(cache || { trending: [] });
   const [loading, setLoading] = useState(!cache);
 
   useEffect(() => {
@@ -13,20 +13,9 @@ export default function useHomepageData() {
 
     async function load() {
       try {
-        const [homeRes, giftsRes] = await Promise.all([
-          api.get('/homepage'),
-          api.get('/products', { params: { price: 'u40', sort: 'price_asc', limit: 12 } }),
-        ]);
-
+        const homeRes = await api.get('/homepage');
         const home = homeRes.data?.data || homeRes.data || {};
-        const giftDocs = giftsRes.data?.data || [];
-
-        const result = {
-          trending: home.trending || [],
-          gifts: Array.isArray(giftDocs) ? giftDocs : [],
-          banners: home.banners || [],
-          sections: home.sections || [],
-        };
+        const result = { trending: home.trending || [] };
 
         if (!cancelled) {
           cache = result;

@@ -21,8 +21,6 @@ vi.mock('../src/components/home/ProductRail.jsx', () => ({ default: () => null }
 vi.mock('../src/components/home/PromoDuo.jsx', () => ({ default: () => null }));
 vi.mock('../src/components/home/PosterStrip.jsx', () => ({ default: () => null }));
 vi.mock('../src/components/home/PromiseBand.jsx', () => ({ default: () => null }));
-vi.mock('../src/components/home/PriceGrid.jsx', () => ({ default: () => null }));
-vi.mock('../src/components/home/UspCounters.jsx', () => ({ default: () => null }));
 vi.mock('../src/components/home/FourCs.jsx', () => ({ default: () => null }));
 vi.mock('../src/components/home/ReelsStrip.jsx', () => ({ default: () => null }));
 vi.mock('../src/components/home/StoreBlock.jsx', () => ({ default: () => null }));
@@ -43,7 +41,7 @@ function defaultSiteData() {
 describe('homepage category visibility', () => {
   beforeEach(() => {
     mocks.useSiteData.mockReturnValue(defaultSiteData());
-    mocks.useHomepageData.mockReturnValue({ trending: [], gifts: [], loading: false });
+    mocks.useHomepageData.mockReturnValue({ trending: [], loading: false });
     mocks.apiGet.mockResolvedValue({ data: { data: [], pagination: { total: 0 } } });
   });
 
@@ -52,7 +50,7 @@ describe('homepage category visibility', () => {
       .toEqual(['visible-rings', 'legacy-necklace']);
   });
 
-  it('applies the same home visibility to Stories, Bento and Recommended category chips', () => {
+  it('applies the same home visibility to Stories and Bento', () => {
     const { container } = render(<MemoryRouter><HomePage /></MemoryRouter>);
 
     const stories = within(container.querySelector('.stories'));
@@ -65,10 +63,6 @@ describe('homepage category visibility', () => {
     expect(tiles[0]).toContain('Visible Rings');
     expect(tiles[1]).toContain('Legacy Necklace');
 
-    const chips = within(container.querySelector('#fchips'));
-    expect(chips.getByRole('button', { name: 'Visible Rings' })).toBeInTheDocument();
-    expect(chips.getByRole('button', { name: 'Legacy Necklace' })).toBeInTheDocument();
-    expect(chips.queryByRole('button', { name: 'Hidden Earrings' })).not.toBeInTheDocument();
   });
 
   it('keeps the complete category collection available to non-homepage filters', () => {
