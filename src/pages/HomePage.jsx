@@ -9,7 +9,6 @@ import PromoDuo from '@/components/home/PromoDuo';
 import PosterStrip from '@/components/home/PosterStrip';
 import BrandVideo from '@/components/home/BrandVideo';
 import PromiseBand from '@/components/home/PromiseBand';
-import PromiseCards from '@/components/home/PromiseCards';
 import FourCs from '@/components/home/FourCs';
 import ReelsStrip from '@/components/home/ReelsStrip';
 import CustomerReviews from '@/components/home/CustomerReviews';
@@ -42,7 +41,6 @@ export default function HomePage() {
         products={trending}
         loading={loading}
       />
-      <PromiseCards />
       <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
       <PromoDuo media={section('promo_duo')?.media} />
       <PromiseBand media={section('promise_band')?.media} />
