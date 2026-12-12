@@ -164,7 +164,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: clamp(390px, 63svh, 590px);
+  min-height: clamp(420px, 66svh, 590px);
   margin-top: clamp(12px, 2vw, 24px);
   padding: 48px var(--px);
   background: var(--navy);
@@ -193,7 +193,11 @@
 }
 
 .brand-video-copy {
-  width: min(100%, 720px);
+  width: min(100%, 800px);
+}
+
+@media (min-width: 900px) {
+  .brand-video { min-height: clamp(520px, 76svh, 720px); }
 }
 
 .brand-video-copy .k,
@@ -218,7 +222,7 @@
 }
 
 .brand-video-copy p {
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
   color: rgba(255, 255, 255, .87);
 }
