@@ -159,6 +159,85 @@
   clip-path: inset(50%);
 }
 
+.brand-video {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(420px, 31vw, 620px);
+  margin-top: clamp(38px, 5vw, 70px);
+  padding: 48px var(--px);
+  background: var(--navy);
+  color: #fff;
+  text-align: center;
+}
+
+.brand-video video,
+.brand-video::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-video video {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.brand-video::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(135deg, rgba(8, 17, 32, .62), rgba(12, 27, 47, .82));
+}
+
+.brand-video-copy {
+  max-width: 650px;
+}
+
+.brand-video-copy .k,
+.brand-video-copy em {
+  color: var(--gold2);
+}
+
+.brand-video-copy h2 {
+  margin: 12px 0;
+  font: 500 clamp(32px, 4vw, 56px)/1.08 var(--serif);
+}
+
+.brand-video-copy em {
+  display: block;
+}
+
+.brand-video-copy p {
+  max-width: 540px;
+  margin: auto;
+  color: rgba(255, 255, 255, .87);
+}
+
+.brand-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.brand-video-toggle {
+  position: absolute;
+  right: var(--px);
+  bottom: 14px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+}
+
+#blumaq-story {
+  scroll-margin-top: 150px;
+}
+
 .price-section .sh {
   margin-bottom: clamp(18px, 2vw, 26px);
 }

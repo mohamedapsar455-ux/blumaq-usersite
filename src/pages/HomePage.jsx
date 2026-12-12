@@ -7,6 +7,7 @@ import BentoGrid from '@/components/home/BentoGrid';
 import ProductRail from '@/components/home/ProductRail';
 import PromoDuo from '@/components/home/PromoDuo';
 import PosterStrip from '@/components/home/PosterStrip';
+import BrandVideo from '@/components/home/BrandVideo';
 import PromiseBand from '@/components/home/PromiseBand';
 import PriceGrid from '@/components/home/PriceGrid';
 import RecommendedFeed from '@/components/home/RecommendedFeed';
@@ -21,6 +22,8 @@ export default function HomePage() {
   const homepageCategories = filterHomepageCategories(categories);
   const { trending, gifts, loading } = useHomepageData();
   const section = (key) => settings?.sections?.find((item) => item.key === key);
+  const brandVideo = section('brand_video')?.videos?.[0];
+  const bridalReel = section('reels')?.videos?.find(({ video }) => video?.filename === 'reel-bridal.mp4');
   useGsapAnimations({ loading, settings, categories });
 
   return (
@@ -28,6 +31,7 @@ export default function HomePage() {
       <HeroSlider banners={settings?.banners} />
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
+      <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"

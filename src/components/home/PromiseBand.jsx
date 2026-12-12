@@ -7,7 +7,7 @@ export default function PromiseBand({ media } = {}) {
   const gemSrc = assetUrl(media?.gem, 'l') || FALLBACK_PROMISE_GEM;
 
   return (
-    <section className="band" style={{ marginTop: 44 }}>
+    <section id="blumaq-story" className="band" style={{ marginTop: 44 }}>
       <div className="rays" />
       <div className="wrap">
         <img className="gem" src={gemSrc} alt="" data-spin />
