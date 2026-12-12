@@ -6,8 +6,8 @@ import StoriesStrip from '@/components/home/StoriesStrip';
 import BentoGrid from '@/components/home/BentoGrid';
 import ProductRail from '@/components/home/ProductRail';
 import PromoDuo from '@/components/home/PromoDuo';
-import PosterStrip from '@/components/home/PosterStrip';
 import PromiseBand from '@/components/home/PromiseBand';
+import PosterStrip from '@/components/home/PosterStrip';
 import PriceGrid from '@/components/home/PriceGrid';
 import RecommendedFeed from '@/components/home/RecommendedFeed';
 import UspCounters from '@/components/home/UspCounters';
@@ -38,8 +38,8 @@ export default function HomePage() {
         loading={loading}
       />
       <PromoDuo media={section('promo_duo')?.media} />
-      <PosterStrip media={section('posters')?.media} />
       <PromiseBand media={section('promise_band')?.media} />
+      <PosterStrip media={section('posters')?.media} />
       <PriceGrid />
       <ProductRail
         id="gifts"
