@@ -1,7 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ProductPage from '../src/pages/ProductPage.jsx';
+import api from '../src/api/client';
+import { loadProductDetails, prefetchProductDetails } from '../src/api/productDetails';
 
 const mockProduct = {
   _id: '1',
@@ -44,6 +46,24 @@ vi.mock('../src/api/client', () => ({
     }),
   },
 }));
+
+describe('Product detail requests', () => {
+  it('shares a pending prefetch with navigation and reuses the fresh response', async () => {
+    const request = '/products/prefetch-fixture';
+    prefetchProductDetails('prefetch-fixture');
+    const navigation = loadProductDetails('prefetch-fixture');
+    expect(loadProductDetails('prefetch-fixture')).toBe(navigation);
+    expect(await navigation).toBe(mockProduct);
+    expect(await loadProductDetails('prefetch-fixture')).toBe(mockProduct);
+    expect(api.get.mock.calls.filter(([url]) => url === request)).toHaveLength(1);
+  });
+
+  it('does not cache failed requests', async () => {
+    api.get.mockRejectedValueOnce(new Error('Temporary failure'));
+    await expect(loadProductDetails('retry-fixture')).rejects.toThrow('Temporary failure');
+    await expect(loadProductDetails('retry-fixture')).resolves.toBe(mockProduct);
+  });
+});
 
 describe('ProductPage', () => {
   it('renders product name after loading', async () => {
@@ -213,15 +233,25 @@ describe('ProductPage', () => {
   });
 
   it('shows product not found for invalid code', async () => {
-    const api = await import('../src/api/client');
-    api.default.get.mockImplementationOnce(() => Promise.reject(new Error('Not found')));
+    api.get.mockRejectedValueOnce({ response: { status: 404 } });
     render(
       <MemoryRouter initialEntries={['/product/INVALID']}>
-        <ProductPage />
+        <Routes><Route path="/product/:code" element={<ProductPage />} /></Routes>
       </MemoryRouter>,
     );
     await waitFor(() => {
       expect(screen.getByText('Product not found')).toBeInTheDocument();
     });
+  });
+
+  it('retries a temporary product request failure', async () => {
+    api.get.mockRejectedValueOnce(new Error('Timed out'));
+    render(
+      <MemoryRouter initialEntries={['/product/temporary-product']}>
+        <Routes><Route path="/product/:code" element={<ProductPage />} /></Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: mockProduct.name })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { prefetchProductDetails } from '@/api/productDetails';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
 import { animateCartAdd } from '@/utils/animateCartAdd';
@@ -70,12 +71,18 @@ export default function ProductCard({ product, index = 0, eagerImage = false }) 
     openModal('vcall', { code: p.sku || p.code, name: p.name });
   }
 
+  function prefetchOnHover(event) {
+    if (event.pointerType === 'mouse') prefetchProductDetails(slug);
+  }
+
   return (
     <article className="pc" style={{ '--d': `${(index % 4) * 80}ms` }}
       onPointerEnter={altImg && !hoverImageRequested ? (event) => {
         if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 900px)').matches) setHoverImageRequested(true);
       } : undefined}>
-      <Link className={`im${altImg && loadedHoverImage === altImg ? ' has-hover-image' : ''}`} to={`/product/${slug}`}>
+      <Link className={`im${altImg && loadedHoverImage === altImg ? ' has-hover-image' : ''}`} to={`/product/${slug}`}
+        onPointerEnter={prefetchOnHover}
+        onFocus={() => prefetchProductDetails(slug)}>
         <img className="a" loading={eagerImage ? 'eager' : 'lazy'} fetchPriority={eagerImage && index === 0 ? 'high' : undefined}
           decoding="async" src={thumbUrl || staticSkuImage || categoryFallback} alt={p.name}
           onError={handlePrimaryImageError} />
@@ -92,7 +99,7 @@ export default function ProductCard({ product, index = 0, eagerImage = false }) 
         <Icon name="eye" />
       </button>
       <div className="bd">
-        <h3><Link to={`/product/${slug}`}>{p.name}</Link></h3>
+        <h3><Link to={`/product/${slug}`} onPointerEnter={prefetchOnHover} onFocus={() => prefetchProductDetails(slug)}>{p.name}</Link></h3>
         <div className="pr">
           <b>{formatPrice(pricePaise)}</b>
           {mrpPaise > pricePaise && <s>{formatPrice(mrpPaise)}</s>}

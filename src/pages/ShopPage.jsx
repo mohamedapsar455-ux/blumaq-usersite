@@ -44,6 +44,7 @@ export default function ShopPage() {
   const page = pageState.queryKey === queryKey ? pageState.page : 1;
   const [loading, setLoading] = useState(true);
   const [loadedKey, setLoadedKey] = useState(null);
+  const hasLoadedFirstPage = loadedKey !== null;
   const [loadingMore, setLoadingMore] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -55,12 +56,13 @@ export default function ShopPage() {
   const activeCat = filters.cat.length === 1 && categories.find((c) => c.slug === filters.cat[0]);
 
   useEffect(() => {
+    if (!hasLoadedFirstPage) return;
     const controller = new AbortController();
     api.get('/products/facets', { signal: controller.signal })
       .then(({ data }) => setFacets(data.data))
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [hasLoadedFirstPage]);
 
   const fetchProducts = useCallback(async (requestKey, p, append) => {
     if (abortRef.current) abortRef.current.abort();
