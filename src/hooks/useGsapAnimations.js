@@ -56,11 +56,11 @@ export default function useGsapAnimations({ loading, settings, categories } = {}
         });
       });
 
-      // price tiles flip
+      // Fade the price tiles in without moving them out of alignment.
       const pr = document.querySelector('.prices');
       if (pr) {
         gsap.from(pr.querySelectorAll('a'), {
-          y: 40, scale: 0.9, opacity: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.07,
+          opacity: 0.7, duration: 0.45, ease: 'power2.out', stagger: 0.05,
           scrollTrigger: { trigger: pr, start: 'top 88%' },
         });
       }

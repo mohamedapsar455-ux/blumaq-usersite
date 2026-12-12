@@ -25,6 +25,25 @@
   }
 }
 
+.price-section .sh {
+  margin-bottom: clamp(18px, 2vw, 26px);
+}
+
+.prices a {
+  justify-content: center;
+  gap: 10px;
+  min-height: clamp(92px, 10vw, 108px);
+  padding: 14px clamp(12px, 2vw, 22px);
+}
+
+.prices b {
+  line-height: 1.15;
+}
+
+.prices a.dk::after {
+  opacity: 0.22;
+}
+
 .account-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
