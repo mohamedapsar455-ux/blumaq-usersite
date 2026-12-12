@@ -337,5 +337,5 @@ function ProductGridItem({ product, index, campaignImage }) {
       </>
     );
   }
-  return <ProductCard product={product} index={index} />;
+  return <ProductCard product={product} index={index} eagerImage={index < 4} />;
 }

@@ -196,7 +196,7 @@ export default function SearchPage() {
         {searched && results.length > 0 && (
           <div className="grid" aria-label="Search results">
             {results.map((p, i) => (
-              <ProductCard key={p._id || p.sku || i} product={p} index={i} />
+              <ProductCard key={p._id || p.sku || i} product={p} index={i} eagerImage={i < 4} />
             ))}
           </div>
         )}

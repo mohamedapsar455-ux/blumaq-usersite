@@ -13,6 +13,7 @@ import EmptyState from '../src/components/ui/EmptyState.jsx';
 import ErrorState from '../src/components/ui/ErrorState.jsx';
 import LoadingState from '../src/components/ui/LoadingState.jsx';
 import MediaImage from '../src/components/ui/MediaImage.jsx';
+import ProductCard from '../src/components/ui/ProductCard.jsx';
 import { staticProductImage } from '../src/utils/assets.js';
 
 describe('MediaImage', () => {
@@ -29,6 +30,35 @@ describe('MediaImage', () => {
   it('builds a safe bundled product image path from a SKU', () => {
     expect(staticProductImage('BD-R07', 's')).toBe('/assets/p/BD-R07-1-s.webp');
     expect(staticProductImage('../secrets', 's')).toBe('');
+  });
+});
+
+describe('ProductCard images', () => {
+  it('prioritizes the first listing image and waits for a desktop hover before loading the alternate', () => {
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true });
+    try {
+      const { container } = render(
+        <MemoryRouter>
+          <ProductCard product={{ sku: 'fixture', name: 'Fixture ring', images: ['primary', 'alternate'] }} eagerImage />
+        </MemoryRouter>,
+      );
+      const primary = screen.getByRole('img', { name: 'Fixture ring' });
+      expect(primary).toHaveAttribute('loading', 'eager');
+      expect(primary).toHaveAttribute('fetchpriority', 'high');
+      expect(container.querySelector('.b')).toBeNull();
+
+      const card = screen.getByRole('article');
+      fireEvent.pointerOver(card, { pointerType: 'touch' });
+      expect(container.querySelector('.b')).toBeNull();
+      fireEvent.pointerOver(card, { pointerType: 'mouse' });
+      const alternate = container.querySelector('img.b');
+      expect(alternate).toHaveAttribute('src', expect.stringContaining('/api/assets/alternate/s'));
+      expect(primary.parentElement).not.toHaveClass('has-hover-image');
+      fireEvent.load(alternate);
+      expect(primary.parentElement).toHaveClass('has-hover-image');
+    } finally {
+      matchMedia.mockRestore();
+    }
   });
 });
 

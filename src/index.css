@@ -26,6 +26,14 @@
 }
 
 @media (min-width: 900px) {
+  .pc:hover .im:not(.has-hover-image) .a {
+    opacity: 1;
+  }
+
+  .pc:hover .im:not(.has-hover-image) .b {
+    opacity: 0;
+  }
+
   .bento .bt.big {
     aspect-ratio: auto;
   }

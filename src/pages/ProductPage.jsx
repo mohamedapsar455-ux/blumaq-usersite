@@ -260,7 +260,8 @@ export default function ProductPage() {
                   const lens = slide.querySelector('.lens');
                   lens.style.backgroundPosition = `${(event.clientX - left) / width * 100}% ${(event.clientY - top) / height * 100}%`;
                 }}>
-                  <MediaImage asset={im.url} fallback={localProductImage} alt={`${p.name} view ${i + 1}`} loading={i ? 'lazy' : undefined} />
+                  <MediaImage asset={im.url} fallback={localProductImage} alt={`${p.name} view ${i + 1}`}
+                    loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} decoding="async" />
                   <div className="lens" style={{ backgroundImage: `url(${im.url})` }} />
                 </div>
               ))}
