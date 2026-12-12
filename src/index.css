@@ -164,7 +164,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: clamp(360px, 57svh, 540px);
+  min-height: clamp(390px, 63svh, 590px);
   margin-top: clamp(12px, 2vw, 24px);
   padding: 48px var(--px);
   background: var(--navy);
@@ -193,7 +193,7 @@
 }
 
 .brand-video-copy {
-  max-width: 650px;
+  width: min(100%, 720px);
 }
 
 .brand-video-copy .k,
@@ -218,7 +218,7 @@
 }
 
 .brand-video-copy p {
-  max-width: 540px;
+  max-width: 600px;
   margin: auto;
   color: rgba(255, 255, 255, .87);
 }
