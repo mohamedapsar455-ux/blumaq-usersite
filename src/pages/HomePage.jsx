@@ -32,7 +32,6 @@ export default function HomePage() {
       <HeroSlider banners={settings?.banners} />
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
-      <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"
@@ -45,6 +44,7 @@ export default function HomePage() {
       />
       <PromoDuo media={section('promo_duo')?.media} />
       <PromiseCards />
+      <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
       <PromiseBand media={section('promise_band')?.media} />
       <PriceGrid />
       <ProductRail

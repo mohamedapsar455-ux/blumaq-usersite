@@ -157,7 +157,6 @@
   display: grid;
   place-items: center;
   min-height: clamp(420px, 31vw, 620px);
-  margin-top: clamp(38px, 5vw, 70px);
   padding: 48px var(--px);
   background: var(--navy);
   color: #fff;

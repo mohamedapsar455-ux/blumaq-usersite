@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { assetUrl } from '@/utils/assets';
@@ -7,26 +7,14 @@ const fallbackVideo = '/assets/v/reel-bridal.mp4';
 const fallbackPoster = '/assets/v/reel-bridal.jpg';
 
 export default function BrandVideo({ video, poster }) {
-  const videoRef = useRef(null);
   const [failedSource, setFailedSource] = useState(null);
   const configuredSource = assetUrl(video);
   const source = configuredSource && configuredSource !== failedSource ? configuredSource : fallbackVideo;
 
-  useEffect(() => {
-    const element = videoRef.current;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) element.play().catch(() => {});
-      else element.pause();
-    }, { threshold: 0.25 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [source]);
-
   return (
     <section className="brand-video" aria-labelledby="brand-video-heading">
-      <video key={source} ref={videoRef} src={source} poster={assetUrl(poster, 'l') || fallbackPoster}
-        muted loop playsInline preload="none" aria-hidden="true"
+      <video key={source} src={source} poster={assetUrl(poster, 'l') || fallbackPoster}
+        autoPlay muted loop playsInline preload="metadata" aria-hidden="true"
         onError={source !== fallbackVideo ? () => setFailedSource(source) : undefined} />
       <div className="brand-video-copy">
         <span className="k">Crafted in Madurai</span>
