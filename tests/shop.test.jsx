@@ -5,6 +5,8 @@ import ShopPage from '../src/pages/ShopPage.jsx';
 import CategoryPage from '../src/pages/CategoryPage.jsx';
 import FilterSidebar from '../src/components/shop/FilterSidebar.jsx';
 import CampaignBanner from '../src/components/shop/CampaignBanner.jsx';
+import api from '../src/api/client';
+import { getCachedShopPage, loadShopPage, prefetchShopListing, shopQueryKey } from '../src/api/shopListings';
 
 const mockProducts = [
   { _id: '1', sku: 'BD-R01', slug: 'bloom-solitaire-ring', name: 'Bloom Solitaire Ring', pricePaise: 4522400, tags: ['Bestseller'], images: [] },
@@ -132,6 +134,23 @@ describe('CampaignBanner', () => {
     );
     expect(container.querySelector('.camp')).toBeInTheDocument();
     expect(screen.getByText('Made for you')).toBeInTheDocument();
+  });
+});
+
+describe('Shop listing requests', () => {
+  it('reuses the prefetched category page and keeps other filters and pages separate', async () => {
+    const params = new URLSearchParams('cat=necklaces&tag=New&tag=Bestseller');
+    const key = shopQueryKey(params);
+    prefetchShopListing(`/shop?${params}`);
+    const navigation = loadShopPage(key, 1);
+    expect(loadShopPage(key, 1)).toBe(navigation);
+    expect(await navigation).toBe(getCachedShopPage(key));
+    expect(getCachedShopPage(shopQueryKey(new URLSearchParams('cat=necklaces&sort=hi')))).toBeNull();
+
+    await loadShopPage(key, 2);
+    const requests = api.get.mock.calls.filter(([url, config]) => url === '/products' && config.params.get('cat') === 'necklaces');
+    expect(requests.map(([, config]) => config.params.get('page'))).toEqual(['1', '2']);
+    expect(requests[0][1]).toMatchObject({ withCredentials: false, headers: { 'Content-Type': null } });
   });
 });
 

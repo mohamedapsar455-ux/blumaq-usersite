@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ShopLink from '@/components/shop/ShopLink';
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
 
@@ -28,9 +29,9 @@ function AllJewelleryMega({ categories, featured }) {
           <ul>
             {categories.map((c) => (
               <li key={c.slug}>
-                <Link to={`/shop?cat=${c.slug}`}>
+                <ShopLink to={`/shop?cat=${c.slug}`}>
                   {c.name} <span className="mute">({c.productCount ?? 0})</span>
-                </Link>
+                </ShopLink>
               </li>
             ))}
           </ul>
@@ -83,7 +84,7 @@ function CategoryMega({ category, featured }) {
             {prices.map((r) => (
               <li key={r.key}><Link to={`/shop?cat=${slug}&price=${r.key}`}>{r.label}</Link></li>
             ))}
-            <li><Link to={`/shop?cat=${slug}`}><b>View all {category.name} →</b></Link></li>
+            <li><ShopLink to={`/shop?cat=${slug}`}><b>View all {category.name} →</b></ShopLink></li>
           </ul>
         </div>
         {tags.length > 0 && (
@@ -140,14 +141,14 @@ export default function MegaMenu({ categories = [], rates, media }) {
       <div className="wrap navbar-in">
         {/* All Jewellery mega */}
         <div className="mi">
-          <Link className="nl" to="/shop">All Jewellery</Link>
+          <ShopLink className="nl" to="/shop">All Jewellery</ShopLink>
           <AllJewelleryMega categories={categories} featured={allFeatured} />
         </div>
 
         {/* Per-category megas */}
         {categories.map((cat) => (
           <div className="mi" key={cat.slug}>
-            <Link className="nl" to={`/shop?cat=${cat.slug}`}>{cat.name}</Link>
+            <ShopLink className="nl" to={`/shop?cat=${cat.slug}`}>{cat.name}</ShopLink>
             <CategoryMega category={cat} featured={cat.featuredProducts?.map((product) => ({
               href: `/product/${product.slug}`,
               img: assetUrl(product.thumbnail, 's') || PLACEHOLDER_SRC,

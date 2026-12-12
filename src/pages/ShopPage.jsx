@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
+import { getCachedShopPage, loadShopPage, shopQueryKey, SHOP_FILTER_GROUPS as FILTER_GROUPS, SHOP_PAGE_SIZE } from '@/api/shopListings';
 import { assetUrl } from '@/utils/assets';
 import useSiteData from '@/hooks/useSiteData';
 import ProductCard from '@/components/ui/ProductCard';
@@ -9,16 +10,6 @@ import FilterSidebar from '@/components/shop/FilterSidebar';
 import { PRICE_RANGES } from '@/components/shop/filterOptions';
 import CampaignBanner from '@/components/shop/CampaignBanner';
 import useUiStore from '@/stores/uiStore';
-
-const SORT_MAP = {
-  pop: 'featured',
-  new: 'new_arrivals',
-  lo: 'price_asc',
-  hi: 'price_desc',
-};
-
-const PAGE_SIZE = 12;
-const FILTER_GROUPS = ['cat', 'price', 'metal', 'tag'];
 
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -30,20 +21,17 @@ export default function ShopPage() {
     q: searchParams.get('q') || '',
   };
   const sort = searchParams.get('sort') || 'pop';
-  const query = new URLSearchParams();
-  for (const key of FILTER_GROUPS) {
-    for (const value of filters[key]) query.append(key, value);
-  }
-  if (filters.q) query.set('q', filters.q);
-  query.set('sort', SORT_MAP[sort] || 'newest');
-  const queryKey = query.toString();
+  const queryKey = shopQueryKey(searchParams);
 
-  const [products, setProducts] = useState([]);
-  const [total, setTotal] = useState(0);
+  const [loadedProducts, setProducts] = useState([]);
+  const [loadedTotal, setTotal] = useState(0);
   const [pageState, setPageState] = useState({ queryKey: '', page: 1 });
   const page = pageState.queryKey === queryKey ? pageState.page : 1;
   const [loading, setLoading] = useState(true);
   const [loadedKey, setLoadedKey] = useState(null);
+  const cached = loadedKey !== queryKey ? getCachedShopPage(queryKey) : null;
+  const products = cached ? cached.data : loadedProducts;
+  const total = cached ? cached.pagination?.total ?? cached.data.length : loadedKey === queryKey ? loadedTotal : 0;
   const hasLoadedFirstPage = loadedKey !== null;
   const [loadingMore, setLoadingMore] = useState(false);
   const [fetchError, setFetchError] = useState(null);
@@ -73,12 +61,7 @@ export default function ShopPage() {
     else setLoading(true);
 
     try {
-      const params = new URLSearchParams(requestKey);
-      params.set('page', p);
-      params.set('limit', PAGE_SIZE);
-
-      const res = await api.get('/products', { params, signal: ctrl.signal });
-      const body = res.data;
+      const body = await loadShopPage(requestKey, p, ctrl.signal);
       const docs = body.data || [];
       const t = body.pagination?.total ?? docs.length;
 
@@ -89,7 +72,7 @@ export default function ShopPage() {
         setPageState({ queryKey: requestKey, page: p });
       }
     } catch (err) {
-      if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+      if (!ctrl.signal.aborted && err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
         console.error('[ShopPage] Product fetch failed:', err.message, err.status);
         setProducts((prev) => append ? prev : []);
         setTotal(0);
@@ -264,9 +247,9 @@ export default function ShopPage() {
           </aside>
 
           <div className="lgrid">
-            {loading || loadedKey !== queryKey ? (
-              <LoadingState count={PAGE_SIZE} type="card" />
-            ) : fetchError ? (
+            {!cached && (loading || loadedKey !== queryKey) ? (
+              <LoadingState count={SHOP_PAGE_SIZE} type="card" />
+            ) : !cached && fetchError ? (
               <div className="empty">
                 <h3>Something went wrong</h3>
                 <p>{fetchError}</p>

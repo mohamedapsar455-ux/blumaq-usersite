@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 
+.lgrid .pc:has(.a[loading='eager']) {
+  opacity: 1;
+  transform: none;
+}
+
 .pc .ac {
   grid-template-columns: minmax(0, 1fr) repeat(2, 38px);
 }

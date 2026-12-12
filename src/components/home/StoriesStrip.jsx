@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import ShopLink from '@/components/shop/ShopLink';
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_CATEGORIES, FALLBACK_BRIDAL_STORY } from '@/utils/fallbackData';
 
@@ -24,20 +24,20 @@ export default function StoriesStrip({ categories, bridalImage }) {
       {cats.map((cat) => {
         const slug = cat.slug || cat.name?.toLowerCase();
         return (
-          <Link key={cat._id || slug} className="story" to={`/shop?cat=${slug}`}>
+          <ShopLink key={cat._id || slug} className="story" to={`/shop?cat=${slug}`}>
             <div className="rg">
               <span><img src={thumbSrc(cat)} alt="" /></span>
             </div>
             {cat.name}
-          </Link>
+          </ShopLink>
         );
       })}
-      <Link className="story" to={BRIDAL_STORY.href}>
+      <ShopLink className="story" to={BRIDAL_STORY.href}>
         <div className="rg">
           <span><img src={assetUrl(bridalImage, 's') || FALLBACK_BRIDAL_STORY} alt="" /></span>
         </div>
         {BRIDAL_STORY.name}
-      </Link>
+      </ShopLink>
     </div>
   );
 }
