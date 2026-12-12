@@ -43,6 +43,104 @@
   padding: 0;
 }
 
+.collections-carousel {
+  overflow: clip;
+}
+
+.collections-stage.posters {
+  --card-width: clamp(165px, 44vw, 374px);
+  position: relative;
+  display: block;
+  height: calc(var(--card-width) * 1.3);
+  overflow: visible;
+  padding: 0;
+  perspective: 1000px;
+}
+
+.collections-stage .poster {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-width);
+  height: 100%;
+  z-index: calc(5 - var(--distance));
+  opacity: calc(1 - var(--distance) * .21);
+  transform: translateX(calc(-50% + var(--offset) * 51%)) rotateY(calc(var(--offset) * -13deg)) scale(calc(1 - var(--distance) * .12));
+  box-shadow: var(--sh);
+  transition: transform .42s var(--ease), opacity .42s var(--ease);
+}
+
+.collections-stage [data-distance='3'] {
+  visibility: hidden;
+}
+
+.collection-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+}
+
+.collection-link:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: -4px;
+}
+
+.collection-controls,
+.collection-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.collection-controls {
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.collection-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+}
+
+.collection-arrow:first-child svg {
+  transform: rotate(180deg);
+}
+
+.collection-dots button {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 32px;
+}
+
+.collection-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--line2);
+}
+
+.collection-dots button[aria-current]::before {
+  width: 20px;
+  background: var(--gold3);
+}
+
+.collection-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .price-section .sh {
   margin-bottom: clamp(18px, 2vw, 26px);
 }

@@ -48,10 +48,10 @@ export default function useGsapAnimations({ loading, settings, categories } = {}
         });
       }
 
-      // posters: 3D tilt into view
+      // Let the carousel CSS position its cards while they fade in.
       document.querySelectorAll('.posters').forEach((r) => {
         gsap.from(r.querySelectorAll('.poster'), {
-          rotateY: -25, x: 80, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1,
+          opacity: 0, duration: 0.65, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity',
           scrollTrigger: { trigger: r, start: 'top 85%' },
         });
       });
