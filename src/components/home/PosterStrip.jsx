@@ -17,7 +17,7 @@ const POSTERS = [
 export default function PosterStrip({ media } = {}) {
   const headingId = useId();
   const [active, setActive] = useState(0);
-  const [rotating, setRotating] = useState(() => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const rotating = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [cardFocused, setCardFocused] = useState(false);
   const count = POSTERS.length;
   const move = (step) => setActive((current) => (current + step + count) % count);
@@ -65,10 +65,6 @@ export default function PosterStrip({ media } = {}) {
           ))}
         </div>
         <button className="collection-arrow" type="button" onClick={() => move(1)} aria-label="Next collection"><Icon name="arr" className="s" /></button>
-        <button className="collection-rotation" type="button" onClick={() => setRotating((current) => !current)}
-          aria-label={rotating ? 'Pause carousel' : 'Play carousel'}>
-          {rotating ? <svg className="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg> : <Icon name="play" className="s" />}
-        </button>
       </div>
       <span className="collection-status" aria-live={rotating ? 'off' : 'polite'}>{POSTERS[active].title}, {active + 1} of {count}</span>
     </section>

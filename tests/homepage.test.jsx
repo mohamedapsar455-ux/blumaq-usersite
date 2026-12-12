@@ -134,7 +134,7 @@ describe('PosterStrip', () => {
     expect(screen.getByText('The wedding vault')).toBeInTheDocument();
   });
 
-  it('advances every five seconds and lets shoppers pause and resume', () => {
+  it('advances every five seconds and resets the timer after manual navigation', () => {
     vi.useFakeTimers();
     try {
       const { unmount } = render(<MemoryRouter><PosterStrip /></MemoryRouter>);
@@ -143,12 +143,12 @@ describe('PosterStrip', () => {
       act(() => vi.advanceTimersByTime(1));
       expect(screen.getByRole('heading', { name: 'Office to evening' })).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('button', { name: 'Pause carousel' }));
-      act(() => vi.advanceTimersByTime(5000));
-      expect(screen.getByRole('heading', { name: 'Office to evening' })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Play carousel' }));
-      act(() => vi.advanceTimersByTime(5000));
+      act(() => vi.advanceTimersByTime(2500));
+      fireEvent.click(screen.getByRole('button', { name: 'Next collection' }));
+      act(() => vi.advanceTimersByTime(2500));
       expect(screen.getByRole('heading', { name: 'Diamond jhumkas' })).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(2500));
+      expect(screen.getByRole('heading', { name: 'Blumaq originals' })).toBeInTheDocument();
       unmount();
     } finally {
       vi.useRealTimers();

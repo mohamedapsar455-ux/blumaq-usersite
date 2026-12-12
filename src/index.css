@@ -108,8 +108,7 @@
   margin: 20px auto 0;
 }
 
-.collection-arrow,
-.collection-rotation {
+.collection-arrow {
   display: grid;
   place-items: center;
   width: 42px;
@@ -118,13 +117,6 @@
   border-radius: 50%;
   background: #fff;
   color: var(--navy);
-}
-
-.collection-rotation {
-  position: absolute;
-  left: calc(100% + 8px);
-  width: 32px;
-  height: 32px;
 }
 
 .collection-arrow:first-child svg {
@@ -221,17 +213,6 @@
   justify-content: center;
   gap: 10px;
   margin-top: 22px;
-}
-
-.brand-video-toggle {
-  position: absolute;
-  right: var(--px);
-  bottom: 14px;
-  padding: 6px 10px;
-  border: 1px solid rgba(255, 255, 255, .6);
-  border-radius: 6px;
-  color: #fff;
-  font-size: 12px;
 }
 
 #blumaq-story {
