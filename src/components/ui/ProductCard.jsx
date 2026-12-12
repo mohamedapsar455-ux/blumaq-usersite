@@ -83,9 +83,6 @@ export default function ProductCard({ product, index = 0 }) {
       <button className="pv" onClick={() => openModal('quickview', { code: slug })} aria-label="Quick view">
         <Icon name="eye" />
       </button>
-      <button className="vc" onClick={handleVideoCall}>
-        <Icon name="video" />Video call
-      </button>
       <div className="bd">
         <h3><Link to={`/product/${slug}`}>{p.name}</Link></h3>
         <div className="pr">
@@ -94,6 +91,9 @@ export default function ProductCard({ product, index = 0 }) {
         </div>
         <div className="ac">
           <button className="ad" onClick={handleAdd}>Add to cart</button>
+          <button className="video-call" onClick={handleVideoCall} aria-label="Video call" title="Video call">
+            <Icon name="video" />
+          </button>
           <button className="en" onClick={handleEnquiry} aria-label="Enquire">
             <Icon name="wa" />
           </button>
