@@ -45,10 +45,17 @@
 
 .collections-carousel {
   overflow: clip;
+  padding-bottom: 22px;
+}
+
+.collections-carousel h2,
+.brand-video h2,
+.home-store h3 {
+  scroll-margin-top: 150px;
 }
 
 .collections-stage.posters {
-  --card-width: clamp(165px, 44vw, 400px);
+  --card-width: clamp(165px, min(44vw, 43svh), 400px);
   --card-step: 46%;
   position: relative;
   display: block;
@@ -154,9 +161,10 @@
 .brand-video {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: clamp(420px, 31vw, 620px);
+  min-height: clamp(360px, 57svh, 540px);
   margin-top: clamp(12px, 2vw, 24px);
   padding: 48px var(--px);
   background: var(--navy);
@@ -175,12 +183,13 @@
 .brand-video video {
   z-index: -2;
   object-fit: cover;
+  object-position: center 45%;
 }
 
 .brand-video::before {
   content: '';
   z-index: -1;
-  background: linear-gradient(135deg, rgba(8, 17, 32, .62), rgba(12, 27, 47, .82));
+  background: radial-gradient(ellipse at center, rgba(8, 17, 32, .69), rgba(8, 17, 32, .44));
 }
 
 .brand-video-copy {
@@ -192,9 +201,16 @@
   color: var(--gold2);
 }
 
+.brand-video-copy .k {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+
 .brand-video-copy h2 {
   margin: 12px 0;
-  font: 500 clamp(32px, 4vw, 56px)/1.08 var(--serif);
+  font: 500 clamp(30px, 3.4vw, 52px)/1.08 var(--serif);
 }
 
 .brand-video-copy em {
@@ -213,6 +229,33 @@
   justify-content: center;
   gap: 10px;
   margin-top: 22px;
+}
+
+.brand-video-actions .btn {
+  height: 44px;
+  padding-inline: clamp(12px, 2vw, 22px);
+}
+
+.home-store {
+  padding-bottom: clamp(28px, 4vw, 52px);
+}
+
+.home-store .im {
+  aspect-ratio: 4 / 3;
+}
+
+.home-store .im img {
+  display: block;
+  object-position: center 12%;
+}
+
+@media (min-width: 900px) {
+  .home-store .store { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .home-store .im { aspect-ratio: auto; min-height: clamp(340px, 29vw, 420px); }
+}
+
+@media (max-width: 520px) {
+  .home-store .qgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 #blumaq-story {

@@ -7,11 +7,11 @@ export default function StoreBlock({ media } = {}) {
   const storeSrc = assetUrl(media?.store, 'l') || FALLBACK_STORE_IMAGE;
 
   return (
-    <section className="sec">
+    <section className="sec home-store">
       <div className="wrap">
         <div className="store" data-up>
           <div className="im" data-zoom>
-            <img src={storeSrc} alt="Blumaq Diamonds store" loading="lazy" style={{ objectPosition: '50% 25%' }} />
+            <img src={storeSrc} alt="" loading="lazy" decoding="async" />
           </div>
           <div className="bd">
             <span className="k" style={{ fontSize: '10.5px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold3)' }}>
