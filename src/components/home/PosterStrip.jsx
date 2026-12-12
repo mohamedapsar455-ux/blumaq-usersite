@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FALLBACK_POSTERS } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
@@ -11,13 +11,22 @@ const POSTERS = [
   { href: '/shop?tag=Signature', slot: 'signature', kick: 'Signature', title: 'Blumaq originals' },
   { href: '/shop?cat=rings', slot: 'hands', kick: 'Hands', title: 'Rings & bracelets' },
   { href: '/shop?tag=Gift', slot: 'gift', kick: 'Gifting', title: 'Little luxuries' },
+  { href: '/shop?cat=pendants', slot: 'pendants', kick: 'Pendants', title: 'Light & lovely' },
 ];
 
 export default function PosterStrip({ media } = {}) {
   const headingId = useId();
   const [active, setActive] = useState(0);
+  const [rotating, setRotating] = useState(() => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [cardFocused, setCardFocused] = useState(false);
   const count = POSTERS.length;
   const move = (step) => setActive((current) => (current + step + count) % count);
+
+  useEffect(() => {
+    if (!rotating || cardFocused) return;
+    const timer = setTimeout(() => setActive((active + 1) % count), 5000);
+    return () => clearTimeout(timer);
+  }, [active, cardFocused, count, rotating]);
 
   return (
     <section className="sec collections-carousel" aria-labelledby={headingId} aria-roledescription="carousel">
@@ -27,14 +36,14 @@ export default function PosterStrip({ media } = {}) {
       </div>
       <div className="posters collections-stage">
         {POSTERS.map((poster, index) => {
-          const offset = (index - active + count + 2) % count - 2;
+          const offset = (index - active + count + 3) % count - 3;
           const distance = Math.abs(offset);
           return (
             <div key={poster.slot} className="poster" data-distance={distance} inert={distance > 2}
               style={{ '--offset': offset, '--distance': distance }}>
               <MediaImage asset={media?.[poster.slot]} variant="l" fallback={FALLBACK_POSTERS[poster.slot]} loading="lazy" />
               {distance === 0 ? (
-                <Link className="collection-link" to={poster.href}>
+                <Link className="collection-link" to={poster.href} onFocus={() => setCardFocused(true)} onBlur={() => setCardFocused(false)}>
                   <div className="tx">
                     <span className="k">{poster.kick}</span>
                     <h3>{poster.title}</h3>
@@ -56,8 +65,12 @@ export default function PosterStrip({ media } = {}) {
           ))}
         </div>
         <button className="collection-arrow" type="button" onClick={() => move(1)} aria-label="Next collection"><Icon name="arr" className="s" /></button>
+        <button className="collection-rotation" type="button" onClick={() => setRotating((current) => !current)}
+          aria-label={rotating ? 'Pause carousel' : 'Play carousel'}>
+          {rotating ? <svg className="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg> : <Icon name="play" className="s" />}
+        </button>
       </div>
-      <span className="collection-status" aria-live="polite">{POSTERS[active].title}, {active + 1} of {count}</span>
+      <span className="collection-status" aria-live={rotating ? 'off' : 'polite'}>{POSTERS[active].title}, {active + 1} of {count}</span>
     </section>
   );
 }

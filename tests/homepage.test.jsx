@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import HeroSlider from '../src/components/home/HeroSlider.jsx';
 import StoriesStrip from '../src/components/home/StoriesStrip.jsx';
@@ -126,12 +126,33 @@ describe('PromoDuo', () => {
 });
 
 describe('PosterStrip', () => {
-  it('renders 6 collection posters', () => {
+  it('renders the seven reference collections', () => {
     const { container } = render(
       <MemoryRouter><PosterStrip /></MemoryRouter>,
     );
-    expect(container.querySelectorAll('.poster').length).toBe(6);
+    expect(container.querySelectorAll('.poster').length).toBe(7);
     expect(screen.getByText('The wedding vault')).toBeInTheDocument();
+  });
+
+  it('advances every five seconds and lets shoppers pause and resume', () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = render(<MemoryRouter><PosterStrip /></MemoryRouter>);
+      act(() => vi.advanceTimersByTime(4999));
+      expect(screen.getByRole('heading', { name: 'The wedding vault' })).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByRole('heading', { name: 'Office to evening' })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Pause carousel' }));
+      act(() => vi.advanceTimersByTime(5000));
+      expect(screen.getByRole('heading', { name: 'Office to evening' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Play carousel' }));
+      act(() => vi.advanceTimersByTime(5000));
+      expect(screen.getByRole('heading', { name: 'Diamond jhumkas' })).toBeInTheDocument();
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -40,6 +40,7 @@ export const FALLBACK_POSTERS = {
   signature: '/assets/b/model-blue.webp',
   hands: '/assets/b/hands-blue.webp',
   gift: '/assets/b/earrings-black.webp',
+  pendants: '/assets/b/model-saree.webp',
 };
 
 export const FALLBACK_PROMO_DUO = {

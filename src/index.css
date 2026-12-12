@@ -48,13 +48,20 @@
 }
 
 .collections-stage.posters {
-  --card-width: clamp(165px, 44vw, 374px);
+  --card-width: clamp(165px, 44vw, 400px);
+  --card-step: 46%;
   position: relative;
   display: block;
   height: calc(var(--card-width) * 1.3);
   overflow: visible;
   padding: 0;
-  perspective: 1000px;
+  perspective: 1200px;
+}
+
+@media (min-width: 900px) {
+  .collections-stage.posters {
+    --card-step: 61.4%;
+  }
 }
 
 .collections-stage .poster {
@@ -64,10 +71,11 @@
   width: var(--card-width);
   height: 100%;
   z-index: calc(5 - var(--distance));
-  opacity: calc(1 - var(--distance) * .21);
-  transform: translateX(calc(-50% + var(--offset) * 51%)) rotateY(calc(var(--offset) * -13deg)) scale(calc(1 - var(--distance) * .12));
-  box-shadow: var(--sh);
-  transition: transform .42s var(--ease), opacity .42s var(--ease);
+  opacity: calc(1 - var(--distance) * .144);
+  transform: translate3d(calc(-50% + var(--offset) * var(--card-step)), 0, calc(var(--distance) * var(--card-width) * -.297))
+    rotateY(calc(var(--offset) * -31.7deg)) scale(calc(1 - var(--distance) * .079));
+  box-shadow: 0 22px 46px rgba(12, 27, 47, .23);
+  transition: transform .55s var(--ease), opacity .55s var(--ease);
 }
 
 .collections-stage [data-distance='3'] {
@@ -94,19 +102,29 @@
 }
 
 .collection-controls {
-  gap: 8px;
-  margin-top: 20px;
+  gap: 12px;
+  position: relative;
+  width: max-content;
+  margin: 20px auto 0;
 }
 
-.collection-arrow {
+.collection-arrow,
+.collection-rotation {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--line2);
   border-radius: 50%;
   background: #fff;
   color: var(--navy);
+}
+
+.collection-rotation {
+  position: absolute;
+  left: calc(100% + 8px);
+  width: 32px;
+  height: 32px;
 }
 
 .collection-arrow:first-child svg {
@@ -116,7 +134,7 @@
 .collection-dots button {
   display: grid;
   place-items: center;
-  min-width: 24px;
+  min-width: 16px;
   height: 32px;
 }
 
@@ -129,7 +147,7 @@
 }
 
 .collection-dots button[aria-current]::before {
-  width: 20px;
+  width: 24px;
   background: var(--gold3);
 }
 
