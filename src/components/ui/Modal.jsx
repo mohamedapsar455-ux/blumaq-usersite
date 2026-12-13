@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Customization from './Customization';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
@@ -56,7 +57,7 @@ export default function Modal() {
     );
   }
 
-  const wide = ['wish', 'sizer', 'quickview'].includes(modal);
+  const wide = ['wish', 'sizer', 'quickview', 'custom'].includes(modal);
 
   return (
     <>
@@ -83,6 +84,7 @@ function modalTitle(name) {
   const titles = {
     login: 'Account',
     wish: 'Wishlist',
+    custom: 'Customize your Diamond Jewellery',
     vcall: 'Book an appointment',
     sizer: 'Ring size guide',
     pin: 'Check delivery',
@@ -99,6 +101,7 @@ function ModalContent({ modal, data }) {
   switch (modal) {
     case 'wish': return <WishlistPanel />;
     case 'login': return <LoginPanel />;
+    case 'custom': return <Customization data={data} />;
     case 'vcall': return <AppointmentPanel data={data} />;
     case 'sizer': return <RingSizerPanel />;
     case 'pin': return <PincodePanel />;

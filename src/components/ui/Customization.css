@@ -1,0 +1,55 @@
+.buy .custom-trigger { grid-column: 1 / -1; background: #fcf8f1; }
+@media (min-width: 1200px) {
+  .buy:has(.custom-trigger) { grid-template-columns: 1fr 1fr 1.15fr; }
+  .buy .btn { padding-inline: 10px; letter-spacing: .045em; }
+  .buy .custom-trigger { grid-column: auto; }
+}
+.modal.pan-custom { max-width: 100%; max-height: 92dvh; }
+.pan-custom .mh { flex-shrink: 0; }
+.pan-custom .mb { overscroll-behavior: contain; }
+.design-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-size: 12px;
+  color: var(--navy);
+}
+.design-form > :is(.pv, h4, .design-file, .design-advance, p, button) { grid-column: 1 / -1; }
+.design-form .pv { margin-bottom: 0; }
+.design-form h4, .design-done h3 { font: 500 19px var(--serif); }
+.design-form h4 { border-top: 1px solid var(--line2); padding-top: 14px; }
+.design-form label { font-weight: 500; min-width: 0; }
+.design-form :is(input:not([type=file],[type=checkbox]), select) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  height: 44px;
+  padding: 0 10px;
+  background: white;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  color: var(--navy);
+  font: 400 14px var(--sans);
+}
+.design-form :focus-visible, .design-file:focus-within { outline: 2px solid var(--gold3); }
+.design-file, .design-advance {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fbf8f3;
+  cursor: pointer;
+}
+.design-file { border: 1px dashed var(--gold); }
+.design-file span { min-width: 0; overflow-wrap: anywhere; }
+.design-file strong { margin-left: auto; color: var(--gold3); }
+.design-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.design-form small { display: block; color: var(--mute); font: 400 11.5px/1.55 var(--sans); }
+.design-advance input { flex: none; width: 18px; height: 18px; accent-color: var(--navy); }
+.design-form [role=alert] { color: var(--err); }
+.design-done { display: grid; gap: 16px; text-align: center; padding: 20px; }
+@media (max-width: 480px) {
+  .design-form { grid-template-columns: minmax(0, 1fr); }
+}
