@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import api from '@/api/client';
+import { getCategories, getHomepage } from '@/api/siteRequests';
 import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 let cache = null;
@@ -48,6 +48,17 @@ function mapRates(ratesArr) {
   };
 }
 
+function readHomepage(response) {
+  const homepage = response.data?.data || response.data || {};
+  const ann = homepage.announcement;
+  const announcements = ann?.items
+    ? ann.items
+    : ann?.text
+      ? ann.text.split(' · ').map((t) => t.trim()).filter(Boolean)
+      : [];
+  return { rates: mapRates(homepage.rates), announcements, settings: homepage };
+}
+
 export default function useSiteData() {
   const [data, setData] = useState(cache || { categories: [], rates: null, announcements: [], settings: null });
   const [loading, setLoading] = useState(!cache);
@@ -55,60 +66,24 @@ export default function useSiteData() {
   useEffect(() => {
     if (cache) return;
     let cancelled = false;
-
-    async function load() {
-      try {
-        const [catRes, homeRes] = await Promise.all([
-          api.get('/categories'),
-          api.get('/homepage'),
-        ]);
-
-        const rawCats = catRes.data?.data || catRes.data || [];
-        const homepage = homeRes.data?.data || homeRes.data || {};
-
-        const categories = (Array.isArray(rawCats) ? rawCats : []).map(mapCategory);
-
-        const rates = mapRates(homepage.rates);
-
-        const ann = homepage.announcement;
-        const announcements = ann?.items
-          ? ann.items
-          : ann?.text
-            ? ann.text.split(' · ').map((t) => t.trim()).filter(Boolean)
-            : [];
-
-        const result = { categories, rates, announcements, settings: homepage };
-        if (!cancelled) {
-          cache = result;
-          setData(result);
-          setLoading(false);
-        }
-      } catch {
-        if (!cancelled) {
-          const fallback = {
-            categories: FALLBACK_CATEGORIES.map((c) => ({
-              _id: c.slug,
-              name: c.name,
-              slug: c.slug,
-              productCount: c.productCount,
-              showOnHome: true,
-              homeTileSize: c.homeTileSize,
-            })),
-            rates: { gold24: 13680, gold22: 12540, gold18: 10265, silver: 172, date: '03 Dec' },
-            announcements: [
-              '100% <b>IGI certified</b> · Dosham-free natural diamonds',
-              'Free <b>try-at-home</b> in Madurai · Free insured shipping across India',
-            ],
-            settings: null,
-          };
-          cache = fallback;
-          setData(fallback);
-          setLoading(false);
-        }
-      }
+    function publish(partial) {
+      if (!cancelled) setData(previous => ({ ...previous, ...partial }));
+      return partial;
     }
 
-    load();
+    const categories = getCategories().then(response => {
+      const raw = response.data?.data || response.data;
+      return publish({ categories: Array.isArray(raw) ? raw.map(mapCategory) : [] });
+    }).catch(() => {
+      publish({ categories: FALLBACK_CATEGORIES.map(c => ({ ...c, _id: c.slug, showOnHome: true })) });
+    });
+    const homepage = getHomepage().then(readHomepage).then(publish).catch(() => undefined);
+
+    Promise.all([categories, homepage]).then(([catalogue, home]) => {
+      if (cancelled) return;
+      if (catalogue && home) cache = { ...catalogue, ...home };
+      setLoading(false);
+    });
     return () => { cancelled = true; };
   }, []);
 

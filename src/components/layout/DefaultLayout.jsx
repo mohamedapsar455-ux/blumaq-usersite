@@ -30,7 +30,6 @@ export default function DefaultLayout() {
   const promoItems = announcements.length > 0
     ? announcements
     : [
-        '<b>Today\'s 22K gold rate</b> — loading…',
         '100% <b>IGI certified</b> · Dosham-free natural diamonds',
         'Free <b>try-at-home</b> in Madurai · Free insured shipping across India',
       ];

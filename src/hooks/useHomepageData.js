@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '@/api/client';
+import { getHomepage } from '@/api/siteRequests';
 
 let cache = null;
 
@@ -13,7 +14,7 @@ export default function useHomepageData() {
 
     async function load() {
       try {
-        const homeRes = await api.get('/homepage').catch(() => null);
+        const homeRes = await getHomepage().catch(() => null);
         const home = homeRes?.data?.data || homeRes?.data;
         let trending = Array.isArray(home?.trending) ? home.trending : [];
         if (!trending.length && !cancelled) {
