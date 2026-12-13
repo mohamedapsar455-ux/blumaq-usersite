@@ -63,7 +63,10 @@ export default function Modal() {
       <div className="ov open" onClick={closeModal} />
       <div className={`modal open pan-${modal}${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={modalTitle(modal)} ref={panelRef}>
         <div className="mh">
-          <h3>{modalTitle(modal)}</h3>
+          <div>
+            <h3>{modalTitle(modal)}</h3>
+            {modal === 'vcall' && <small>Free, no obligation &mdash; see any design before you buy</small>}
+          </div>
           <button className="mx" onClick={closeModal} aria-label="Close">
             <Icon name="x" />
           </button>
@@ -80,7 +83,7 @@ function modalTitle(name) {
   const titles = {
     login: 'Account',
     wish: 'Wishlist',
-    vcall: 'Book a video call',
+    vcall: 'Book an appointment',
     sizer: 'Ring size guide',
     pin: 'Check delivery',
     enquiry: 'Enquire',
@@ -96,7 +99,7 @@ function ModalContent({ modal, data }) {
   switch (modal) {
     case 'wish': return <WishlistPanel />;
     case 'login': return <LoginPanel />;
-    case 'vcall': return <VideoCallPanel data={data} />;
+    case 'vcall': return <AppointmentPanel data={data} />;
     case 'sizer': return <RingSizerPanel />;
     case 'pin': return <PincodePanel />;
     case 'enquiry': return <EnquiryPanel data={data} />;
@@ -273,62 +276,107 @@ function LoginPanel() {
   );
 }
 
-/* ---------- Video Call ---------- */
-function VideoCallPanel({ data }) {
-  const [done, setDone] = useState(false);
-  const [booked, setBooked] = useState({ slot: '', mobile: '' });
+/* ---------- Appointments ---------- */
+const appointmentTimes = ['11:00 AM', '12:30 PM', '3:00 PM', '4:30 PM', '6:00 PM', '7:30 PM'];
+
+function appointmentDates() {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const start = Date.parse(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(start + i * 86400000);
+    const format = (options) => day.toLocaleDateString('en-IN', { ...options, timeZone: 'UTC' });
+    return {
+      iso: day.toISOString().slice(0, 10),
+      weekday: format({ weekday: 'short' }),
+      number: day.getUTCDate(),
+      month: format({ month: 'short' }),
+    };
+  });
+}
+
+function slotPassed(date, time) {
+  const [clock, period] = time.split(' ');
+  const [hour, minute] = clock.split(':');
+  const h = Number(hour) % 12 + (period === 'PM' ? 12 : 0);
+  return Date.parse(`${date}T${h}:${minute}:00+05:30`) <= Date.now();
+}
+
+function AppointmentPanel({ data }) {
+  const [dates] = useState(appointmentDates);
+  const [date, setDate] = useState(() => dates[slotPassed(dates[0].iso, appointmentTimes.at(-1)) ? 1 : 0].iso);
+  const [time, setTime] = useState('');
+  const [virtual, setVirtual] = useState(true);
+  const [channel, setChannel] = useState('WhatsApp video');
   const [errors, setErrors] = useState({});
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const v = (n) => (fd.get(n) || '').trim();
-    const errs = {};
-    if (!v('name')) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a valid mobile';
-    if (!v('slot')) errs.slot = 'Pick a slot';
-    setErrors(errs);
-    if (Object.keys(errs).length > 0) return;
-    setBooked({ slot: v('slot'), mobile: v('mobile') });
-    setDone(true);
-  }
+  function handleSubmit(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const name = fields.get('name').trim();
+    const mobile = fields.get('mobile').trim();
+    const invalid = {};
+    if (!time || slotPassed(date, time)) invalid.time = 'Choose a future time';
+    if (!name) invalid.name = 'Name is required';
+    if (!/^\d{10}$/.test(mobile)) invalid.mobile = 'Enter a 10-digit mobile number';
+    setErrors(invalid);
+    if (Object.keys(invalid).length) return;
 
-  if (done) {
-    return (
-      <div className="ok" style={{ padding: '20px 16px', textAlign: 'center' }}>
-        <div className="tick"><Icon name="check" /></div>
-        <h3>Video call booked</h3>
-        <p>{booked.slot}. We&apos;ll WhatsApp you a link on +91 {booked.mobile}.</p>
-        <button className="btn navy bl" onClick={() => useUiStore.getState().closeModal()}>Done</button>
-      </div>
-    );
+    const message = [
+      'Hi Blumaq Diamonds, please confirm my appointment request.',
+      virtual ? 'Virtual - ' + channel : 'In store',
+      date + ' at ' + time + ' IST',
+      name + ' (+91 ' + mobile + ')',
+      [data?.name, data?.code].filter(Boolean).join(' '),
+    ].filter(Boolean).join('\n');
+    window.open(WA + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
   }
 
   return (
-    <div style={{ padding: 16 }}>
-      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>See the design live with our expert — free, no obligation</p>
-      {data?.name && <p className="mute" style={{ fontSize: 13, marginBottom: 10 }}>Product: {data.name}</p>}
-      <form noValidate onSubmit={handleSubmit}>
-        <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
-        <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
-        <div className={`fld${errors.slot ? ' err' : ''}`} data-f="slot">
-          <label>Preferred slot *</label>
-          <div className="in">
-            <select name="slot" defaultValue="">
-              <option value="" disabled>Choose a slot</option>
-              <option>Today · 11 AM – 1 PM</option>
-              <option>Today · 4 PM – 6 PM</option>
-              <option>Tomorrow · 11 AM – 1 PM</option>
-              <option>Tomorrow · 4 PM – 8 PM</option>
-            </select>
-          </div>
-          {errors.slot && <div className="er">{errors.slot}</div>}
-        </div>
-        <button className="btn bl" style={{ background: 'var(--vid)', color: '#fff' }} type="submit">
-          <Icon name="video" className="s" /> Book video call
+    <form className="appointment" onSubmit={handleSubmit} noValidate>
+      <div className="appointment-modes" role="group" aria-label="Appointment type">
+        <button type="button" aria-pressed={!virtual} onClick={() => setVirtual(false)}>
+          <Icon name="pin" className="s" /> In store
         </button>
-      </form>
-    </div>
+        <button type="button" aria-pressed={virtual} onClick={() => setVirtual(true)}>
+          <Icon name="video" className="s" /> Virtual
+        </button>
+      </div>
+      {virtual && (
+        <div role="group" aria-label="Call on">
+          <span>Call on</span>
+          <div className="appointment-options">
+            {['WhatsApp video', 'Google Meet'].map(option => (
+              <button key={option} type="button" aria-pressed={channel === option} onClick={() => setChannel(option)}>{option}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div role="group" aria-label="Choose a date">
+        <span>Choose a date *</span>
+        <div className="appointment-options appointment-days">
+          {dates.map(day => (
+            <button key={day.iso} type="button" aria-pressed={date === day.iso}
+              disabled={slotPassed(day.iso, appointmentTimes.at(-1))}
+              onClick={() => { setDate(day.iso); setTime(''); }}>
+              {day.weekday}<strong>{day.number}</strong>{day.month}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div role="group" aria-label="Choose a time">
+        <span>Choose a time *</span>
+        <div className="appointment-options">
+          {appointmentTimes.map(slot => (
+            <button key={slot} type="button" disabled={slotPassed(date, slot)}
+              aria-pressed={time === slot} onClick={() => { setTime(slot); setErrors({ ...errors, time: '' }); }}>{slot}</button>
+          ))}
+        </div>
+        {errors.time && <small role="alert">{errors.time}</small>}
+      </div>
+      <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
+      <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
+      <button className="btn gold bl" type="submit">Request appointment on WhatsApp</button>
+    </form>
   );
 }
 
