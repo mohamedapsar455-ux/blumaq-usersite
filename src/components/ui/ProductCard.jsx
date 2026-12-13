@@ -68,7 +68,7 @@ export default function ProductCard({ product, index = 0, eagerImage = false }) 
 
   function handleVideoCall(e) {
     e.preventDefault();
-    openModal('vcall', { code: p.sku || p.code, name: p.name });
+    openModal('vcall', { code: sku, name: p.name, pricePaise, image: thumbUrl || staticSkuImage || categoryFallback });
   }
 
   function prefetchOnHover(event) {

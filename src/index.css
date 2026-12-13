@@ -394,7 +394,7 @@
 .address-card button { margin: 10px 8px 0 0; }
 @media (max-width: 600px) { .account-form { grid-template-columns: 1fr; } }
 
-.modal.pan-vcall { width: min(640px, 100%); max-height: calc(100dvh - 32px); }
+.modal.pan-vcall { width: min(640px, 100%); max-height: 92dvh; }
 .pan-vcall .mh { flex-shrink: 0; }
 .pan-vcall .mb { overscroll-behavior: contain; }
 .appointment [role="group"] {

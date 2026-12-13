@@ -366,7 +366,7 @@ export default function ProductPage() {
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>
               Want a closer look?{' '}
-              <button className="lk" onClick={() => openModal('vcall', { code: p.sku, name: p.name })}>
+              <button className="lk" onClick={() => openModal('vcall', { code: p.sku, name: p.name, pricePaise: p.pricePaise, image: images[0]?.thumbUrl })}>
                 Book an appointment
               </button>
             </div>

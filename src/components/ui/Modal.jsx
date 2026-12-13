@@ -341,6 +341,15 @@ function AppointmentPanel({ data }) {
           <Icon name="video" className="s" /> Virtual
         </button>
       </div>
+      {data?.name && (
+        <div className="pv">
+          {data.image && <img src={data.image} alt="" />}
+          <div>
+            <b>{data.name}</b>
+            <small>{[data.code, data.pricePaise != null && formatPrice(data.pricePaise)].filter(Boolean).join(' \u00b7 ')}</small>
+          </div>
+        </div>
+      )}
       {virtual && (
         <div role="group" aria-label="Call on">
           <span>Call on</span>
@@ -375,7 +384,7 @@ function AppointmentPanel({ data }) {
       </div>
       <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
       <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
-      <button className="btn gold bl" type="submit">Request appointment on WhatsApp</button>
+      <button className="btn gold bl" type="submit">Confirm appointment</button>
     </form>
   );
 }
