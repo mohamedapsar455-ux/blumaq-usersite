@@ -18,7 +18,7 @@ export default function Footer() {
         <div className="fgrid">
           {/* Brand column */}
           <div>
-            <img className="fl" src="/assets/img/logo-white.png" alt="Blumaq Diamonds" width="152" height="38" />
+            <img className="fl" src="/assets/img/bmd-logo.webp" alt="Blumaq Diamonds" width="384" height="360" />
             <p className="ab">
               323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020<br />
               <a href="tel:+918807360600">+91 88073 60600</a> · <a href="tel:+919791200916">+91 97912 00916</a><br />

@@ -34,7 +34,7 @@ export default function Header({ categories = [], rates, media }) {
 
         {/* Logo */}
         <Link className="logo" to="/" aria-label="Blumaq Diamonds home">
-          <img src="/assets/img/logo-ink.png" alt="Blumaq Diamonds" width="330" height="83" />
+          <img src="/assets/img/bmd-logo.webp" alt="Blumaq Diamonds" width="384" height="360" />
         </Link>
 
         {/* Header icons (right) */}

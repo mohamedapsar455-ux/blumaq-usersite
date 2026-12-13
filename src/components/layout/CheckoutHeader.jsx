@@ -6,8 +6,8 @@ export default function CheckoutHeader({ step = 0 }) {
   return (
     <header className="ckh">
       <div className="wrap ckh-in">
-        <Link className="logo" to="/" style={{ height: 32 }}>
-          <img src="/assets/img/logo-ink.png" alt="Blumaq Diamonds" />
+        <Link className="logo" to="/" style={{ height: 50 }}>
+          <img src="/assets/img/bmd-logo.webp" alt="Blumaq Diamonds" />
         </Link>
         <div className="steps">
           {steps.map((s, i) => (

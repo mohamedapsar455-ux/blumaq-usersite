@@ -454,3 +454,12 @@
 .appointment-days [aria-pressed="true"] strong { color: white; }
 .appointment button:disabled { opacity: .45; cursor: default; }
 .appointment [role="alert"] { color: var(--err); }
+
+.hdr-top .logo { height: calc(var(--hdr) - 8px); }
+.ftr .fl {
+  width: 128px;
+  height: auto;
+  padding: 8px;
+  border-radius: 10px;
+  background: white;
+}
