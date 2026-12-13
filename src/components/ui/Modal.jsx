@@ -71,7 +71,7 @@ export default function Modal() {
             <Icon name="x" />
           </button>
         </div>
-        <div className="mb">
+        <div className="mb" data-lenis-prevent="">
           <ModalContent modal={modal} data={modalData} />
         </div>
       </div>
