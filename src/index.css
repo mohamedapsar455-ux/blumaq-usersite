@@ -509,3 +509,15 @@
 .feedback-grid article { background: white; padding: 22px; border: 1px solid var(--line); border-radius: var(--r); overflow-wrap: anywhere; }
 .feedback-grid [role=img] { display: block; color: #a46b10; font-size: 19px; letter-spacing: 2px; margin: 5px 0 10px; }
 .feedback-grid p { line-height: 1.7; white-space: pre-line; }
+
+.brand-logo { display: block; height: 100%; width: auto; aspect-ratio: 4; }
+.ckh .logo { height: clamp(25px, 8vw, 40px); }
+.ftr .brand-logo {
+  box-sizing: content-box;
+  width: min(calc(100% - 20px), 188px);
+  height: auto;
+  padding: 7px 10px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: white;
+}
