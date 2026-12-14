@@ -30,3 +30,12 @@ it('shares startup reads and renders categories before slow homepage data', asyn
   expect(layout.result.current.loading).toBe(false);
   expect(api.get.mock.calls.map(([path]) => path).sort()).toEqual(['/categories', '/homepage']);
 });
+
+it('refreshes visibility and configured images on focus', async () => {
+  api.get.mockImplementation(path => Promise.resolve({ data: { data: path === '/categories'
+    ? [{ slug: 'rings', showOnHome: false }] : { sections: [{ key: 'posters', media: { bridal: 'changed' } }] } } }));
+  const page = renderHook(useSiteData);
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  await waitFor(() => expect(page.result.current.categories[0]?.showOnHome).toBe(false));
+  expect(page.result.current.settings.sections[0].media.bridal).toBe('changed');
+});

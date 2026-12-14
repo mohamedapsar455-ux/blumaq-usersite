@@ -2,7 +2,7 @@ import { assetUrl } from '@/utils/assets';
 import { FALLBACK_FOUR_CS } from '@/utils/fallbackData';
 import useUiStore from '@/stores/uiStore';
 
-export default function FourCs({ cards = [] } = {}) {
+export default function FourCs({ cards = [], media } = {}) {
   const openModal = useUiStore((s) => s.openModal);
   const items = cards.length > 0 ? cards : FALLBACK_FOUR_CS;
 
@@ -20,7 +20,8 @@ export default function FourCs({ cards = [] } = {}) {
         </div>
       </div>
       <div className="know">
-        {items.map((c) => {
+        {items.map((item, i) => {
+          const c = { ...item, image: media?.['card' + (i + 1)] || item.image };
           const src = (typeof c.image === 'string' && c.image.startsWith('/'))
             ? c.image
             : (assetUrl(c.image, 'm') || '');

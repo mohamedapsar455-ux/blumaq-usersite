@@ -42,6 +42,13 @@ const SLIDES = [
 const INTERVAL = 6000;
 
 export default function HeroSlider({ banners = [] } = {}) {
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 700px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 700px)');
+    const change = () => setMobile(query.matches);
+    query.addEventListener?.('change', change);
+    return () => query.removeEventListener?.('change', change);
+  }, []);
   const [current, setCurrent] = useState(0);
   const timerRef = useRef(null);
   const touchRef = useRef(null);
@@ -83,6 +90,7 @@ export default function HeroSlider({ banners = [] } = {}) {
       >
         {SLIDES.map((s, i) => {
           const banner = banners.find((item) => item.displayOrder === i);
+          const mobileImage = mobile && banner?.mobileImage;
           const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
           const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
           const fb = STATIC_HERO[i] || {};
@@ -90,8 +98,8 @@ export default function HeroSlider({ banners = [] } = {}) {
           return (
             <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
               <div className="bg">
-                {s.bgStyle ? (
-                  <MediaImage fetchPriority={i === current ? 'high' : 'low'} asset={banner?.image} variant="l" fallback={fb.bg} style={s.bgStyle} />
+                {mobileImage || s.bgStyle ? (
+                  <MediaImage fetchPriority={i === current ? 'high' : 'low'} asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={s.bgStyle} />
                 ) : (
                   <>
                     <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
@@ -101,7 +109,7 @@ export default function HeroSlider({ banners = [] } = {}) {
                   </>
                 )}
               </div>
-              {s.gemClass && (
+              {!mobileImage && s.gemClass && (
                 <MediaImage fetchPriority={i === current ? 'high' : 'low'} className={s.gemClass} asset={gem} variant="l" fallback={fb.gem} />
               )}
               <div className="tx">

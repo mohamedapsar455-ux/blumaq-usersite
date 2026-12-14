@@ -58,6 +58,11 @@ export default function ProductPage() {
   const [recentVisibleCode, setRecentVisibleCode] = useState(null);
   const [failure, setFailure] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const refresh = () => setAttempt(current => current + 1);
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, []);
   const error = failure?.code === productCode ? failure : null;
   const loading = loadedCode !== productCode && !error;
 

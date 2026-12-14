@@ -8,6 +8,7 @@ const pending = new Map();
 const freshnessMs = 30_000;
 const maxEntries = 24;
 let prefetching = false;
+if (typeof window !== 'undefined') window.addEventListener('focus', () => firstPages.clear());
 
 export function shopQueryKey(searchParams) {
   const query = new URLSearchParams();

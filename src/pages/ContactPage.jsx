@@ -1,3 +1,5 @@
+import useSiteData from '@/hooks/useSiteData';
+import { assetUrl } from '@/utils/assets';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
@@ -8,6 +10,8 @@ import api from '@/api/client';
 const WA = 'https://wa.me/918807360600?text=';
 
 export default function ContactPage() {
+  const { settings } = useSiteData();
+  const contact = settings?.sections?.find(section => section.key === 'store_block')?.media?.contact;
   const openModal = useUiStore((s) => s.openModal);
   const [submitted, setSubmitted] = useState(false);
   const [submittedName, setSubmittedName] = useState('');
@@ -52,7 +56,7 @@ export default function ContactPage() {
 
         <div className="lban" data-up style={{ height: 150 }}>
           <div className="bg">
-            <img src="/assets/b/model-blue2.webp" alt="" style={{ objectPosition: '60% 30%' }} />
+            <img src={assetUrl(contact, 'l') || '/assets/b/model-blue2.webp'} alt="" style={{ objectPosition: '60% 30%' }} />
           </div>
           <div className="tx">
             <b>Visit, call or <em>WhatsApp</em></b>
