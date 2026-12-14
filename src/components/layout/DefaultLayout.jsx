@@ -38,7 +38,7 @@ export default function DefaultLayout({ showSeo = true, showFooter = true } = {}
     <>
       <AnnouncementBar items={goldRate ? [goldRate, ...promoItems] : promoItems} />
       <Header categories={categories} rates={rates} media={settings?.sections?.find((section) => section.key === 'promo_strip')?.media} />
-      <Outlet />
+      <Outlet context={{ settings }} />
       {showSeo && <SeoSection />}
       {showFooter && <Footer settings={settings} />}
       <MobileBottomNav />

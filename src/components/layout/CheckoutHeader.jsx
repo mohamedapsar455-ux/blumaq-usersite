@@ -1,14 +1,17 @@
 import BrandLogo from './BrandLogo';
 import { Link } from 'react-router-dom';
+import useSiteData from '@/hooks/useSiteData';
 
 export default function CheckoutHeader({ step = 0 }) {
+  const { settings } = useSiteData();
+  const logo = settings?.sections?.find(section => section.key === 'promo_strip')?.media?.logo;
   const steps = ['Cart', 'Delivery', 'Payment'];
 
   return (
     <header className="ckh">
       <div className="wrap ckh-in">
         <Link className="logo" to="/">
-          <BrandLogo />
+          <BrandLogo asset={logo} />
         </Link>
         <div className="steps">
           {steps.map((s, i) => (

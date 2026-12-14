@@ -109,6 +109,16 @@ describe('AnnouncementBar', () => {
 });
 
 describe('Footer', () => {
+  it('uses the Admin-managed logo asset when one is configured', () => {
+    const logo = { _id: 'admin-logo', checksum: 'not-bundled' };
+    render(
+      <MemoryRouter>
+        <Footer settings={{ sections: [{ key: 'promo_strip', media: { logo } }] }} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('img', { name: 'Blumaq Diamonds' })).toHaveAttribute('src', assetUrl(logo, 'm'));
+  });
+
   it('renders footer columns', () => {
     render(
       <MemoryRouter>

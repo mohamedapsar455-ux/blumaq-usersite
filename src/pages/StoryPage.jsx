@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import api from '@/api/client';
 import MediaImage from '@/components/ui/MediaImage';
 import Footer from '@/components/layout/Footer';
@@ -23,6 +23,7 @@ function Collection({ title, description, ring }) {
 }
 
 export default function StoryPage() {
+  const layout = useOutletContext();
   const [story, setStory] = useState(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -71,6 +72,6 @@ export default function StoryPage() {
       </main>
       <div className="story-strip">{Array.from({length:6}, (_,i)=>photo('gallery'+(i+1),'Blumaq Diamonds collection '+(i+1)))}</div>
     </div>
-    <Footer contact={t} />
+    <Footer settings={layout?.settings} contact={t} />
   </>;
 }

@@ -1,3 +1,5 @@
+import { assetUrl } from '@/utils/assets';
+
 const artwork = '/assets/img/bmd-brand.webp';
 
 // Each viewport shows a different part of the same square artwork.
@@ -9,7 +11,12 @@ function Detail({ x, y, width, height, viewBox }) {
   );
 }
 
-export default function BrandLogo() {
+export default function BrandLogo({ asset } = {}) {
+  const src = assetUrl(asset, 'm');
+  if (src) {
+    return <img className="brand-logo" src={src} alt="Blumaq Diamonds" decoding="async" />;
+  }
+
   return (
     <svg className="brand-logo" viewBox="0 0 400 100" role="img" aria-label="Blumaq Diamonds">
       <Detail x={0} y={0} width={100} height={100} viewBox="374 277 708 708" />

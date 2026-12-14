@@ -10,9 +10,10 @@ const defaultContact = {
   email: 'blumaqdiamonds@gmail.com',
 };
 
-export default function Footer({ contact } = {}) {
+export default function Footer({ settings, contact } = {}) {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
+  const logo = settings?.sections?.find(section => section.key === 'promo_strip')?.media?.logo;
   const address = contact?.address ?? defaultContact.address;
   const phone = contact?.phone ?? defaultContact.phone;
   const secondPhone = contact?.secondPhone ?? defaultContact.secondPhone;
@@ -31,7 +32,7 @@ export default function Footer({ contact } = {}) {
         <div className="fgrid">
           {/* Brand column */}
           <div>
-            <BrandLogo />
+            <BrandLogo asset={logo} />
             <p className="ab">
               <span aria-label={contact?.addressTitle ? `${contact.addressTitle}: ${address}` : undefined}>{address}</span><br />
               <a aria-label={contact?.phoneTitle ? `${contact.phoneTitle}: ${phone}` : undefined} href={telephoneUrl(phone)}>{phone}</a> · <a href={telephoneUrl(secondPhone)}>{secondPhone}</a><br />
