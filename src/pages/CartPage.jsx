@@ -436,7 +436,6 @@ function TrustBar() {
       <div className="wrap trust-in">
         <span className="t"><Icon name="shield" /> IGI certified</span>
         <span className="t"><Icon name="ex" /> Lifetime exchange</span>
-        <span className="t"><Icon name="ret" /> 15-day returns</span>
         <span className="t"><Icon name="ship" /> Delivery confirmed before ordering</span>
         <span className="t"><Icon name="lock" /> No payment collected</span>
       </div>

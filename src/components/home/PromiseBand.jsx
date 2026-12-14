@@ -30,10 +30,6 @@ export default function PromiseBand({ media } = {}) {
               <svg className="i" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg>
               Lifetime exchange
             </div>
-            <div>
-              <svg className="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.6" /><path d="M4 4v4.6h4.6" /></svg>
-              15-day returns
-            </div>
           </div>
           <Link className="btn gold" to="/shop">
             Shop certified diamonds <Icon name="arr" className="s" />

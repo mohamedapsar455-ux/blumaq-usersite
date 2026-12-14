@@ -82,7 +82,6 @@ export default function Footer({ settings } = {}) {
             <li><Link to="/shop">IGI certified diamonds</Link></li>
             <li><Link to="/shop">Dosham-free diamonds</Link></li>
             <li><Link to="/contact">Lifetime exchange</Link></li>
-            <li><Link to="/contact">15-day returns</Link></li>
             <li><Link to="/contact">Free insured shipping</Link></li>
           </FooterCol>
         </div>

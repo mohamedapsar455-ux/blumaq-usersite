@@ -1,3 +1,4 @@
+import PriceChart from './PriceChart';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
@@ -15,7 +16,6 @@ import useUiStore from '@/stores/uiStore';
 import useSiteData from '@/hooks/useSiteData';
 
 const PUR = [
-  { k: '14 KT' },
   { k: '18 KT' },
   { k: '22 KT' },
 ];
@@ -66,7 +66,7 @@ export default function ProductPage() {
   const error = failure?.code === productCode ? failure : null;
   const loading = loadedCode !== productCode && !error;
 
-  const { rates, settings } = useSiteData();
+  const { settings } = useSiteData();
   const addItem = useCartStore((s) => s.addItem);
   const toggleWish = useWishlistStore((s) => s.toggle);
   const hasWish = useWishlistStore((s) => s.has(productCode));
@@ -108,7 +108,7 @@ export default function ProductPage() {
           setFailure(null);
           document.title = `${p.name} | Blumaq Diamonds`;
           addRecentlyViewed(p.sku || productCode);
-          if (p.metalColour === 'rose') setSel((s) => ({ ...s, col: 'Rose' }));
+          setSel((s) => ({ ...s, pur: p.goldKarat === 22 || (!p.goldKarat && /22\s*K/i.test(p.metalLabel)) ? '22 KT' : '18 KT', col: p.metalColour === 'rose' ? 'Rose' : 'Yellow' }));
 
           const catSlug = p.category?.slug;
           if (catSlug) {
@@ -221,7 +221,6 @@ export default function ProductPage() {
   const totalSlides = images.length + (reel ? 1 : 0);
   const sizes = getSizes(catSlug);
   const showSize = needsSize(catSlug);
-  const gold22Rate = rates?.gold22 || 0;
 
   function scrollGallery(idx) {
     if (galleryRef.current) {
@@ -348,7 +347,6 @@ export default function ProductPage() {
             {/* Purity options */}
             <div className="pur">
               {PUR.map((x) => {
-                const pVal = p.pricePaise;
                 return (
                   <button
                     key={x.k}
@@ -356,17 +354,13 @@ export default function ProductPage() {
                     onClick={() => setSel((s) => ({ ...s, pur: x.k }))}
                   >
                     <small>{x.k}</small>
-                    <b>{formatPrice(pVal)}</b>
                     <em>Select</em>
                   </button>
                 );
               })}
             </div>
 
-            <div className="pnote">
-              Price inclusive of GST · Final value confirmed against today's gold rate
-              {gold22Rate ? ` (₹${gold22Rate.toLocaleString('en-IN')}/g 22K)` : ''}
-            </div>
+            <PriceChart product={p} purity={sel.pur} />
 
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>
@@ -483,7 +477,6 @@ export default function ProductPage() {
             {/* Assurance */}
             <div className="assure">
               <div><Icon name="ex" />Lifetime exchange</div>
-              <div><Icon name="ret" />15-day returns</div>
               <div><Icon name="shield" />Certified & hallmarked</div>
             </div>
           </div>
@@ -510,7 +503,6 @@ export default function ProductPage() {
               <h4>The Blumaq promise</h4>
               <div className="pg">
                 <div><Icon name="ex" />Lifetime exchange</div>
-                <div><Icon name="ret" />15-day returns</div>
                 <div><Icon name="shield" />Certified jewellery</div>
                 <div><Icon name="ship" />Free insured shipping</div>
               </div>
