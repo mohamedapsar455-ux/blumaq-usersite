@@ -11,6 +11,7 @@ const mockProduct = {
   slug: 'bloom-solitaire-ring',
   name: 'Bloom Solitaire Ring',
   pricePaise: 4522400,
+  goldWeightG: { $numberDecimal: "0.71" }, huidChargesPaise: 0, diamondPricePaise: 935025,
   metalLabel: '18K Rose Gold',
   metalColour: 'rose',
   shortDescription: 'A stunning solitaire ring with natural diamond.',
@@ -89,7 +90,7 @@ describe('ProductPage', () => {
     expect(screen.getByText(/Product code: BD-R01/)).toBeInTheDocument();
   });
 
-  it('renders 3 purity options', async () => {
+  it('renders the price chart and only 18 and 22 KT options', async () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/product/BD-R01']}>
         <ProductPage />
@@ -99,9 +100,15 @@ describe('ProductPage', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
     const purButtons = container.querySelectorAll('.pur button');
-    expect(purButtons.length).toBe(3);
-    expect(screen.getByText('14 KT')).toBeInTheDocument();
-    expect(screen.getByText('18 KT')).toBeInTheDocument();
+    expect(purButtons.length).toBe(2);
+    const chart = screen.getByRole('table', { name: 'Price breakdown' });
+    expect(chart).toHaveTextContent('Grand Total₹45,224');
+    expect(chart).toHaveTextContent('HUID Hallmark Charges——₹0');
+    expect(chart).toHaveTextContent('0.71 g');
+    expect(chart).toHaveTextContent('₹9,350.25');
+    expect(screen.queryByText('15-day returns')).not.toBeInTheDocument();
+    expect(screen.queryByText('14 KT')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /18 KT/ })).toBeInTheDocument();
     expect(screen.getByText('22 KT')).toBeInTheDocument();
   });
 

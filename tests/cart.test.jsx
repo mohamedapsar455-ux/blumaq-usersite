@@ -52,7 +52,7 @@ describe('CartPage', () => {
     const { container } = render(<MemoryRouter><CartPage /></MemoryRouter>);
     expect(screen.getByText('IGI certified')).toBeInTheDocument();
     expect(screen.getByText('Lifetime exchange')).toBeInTheDocument();
-    expect(screen.getByText('15-day returns')).toBeInTheDocument();
+    expect(screen.queryByText('15-day returns')).not.toBeInTheDocument();
     expect(container.textContent).toContain('Delivery confirmed before ordering');
     expect(container.textContent.match(/No payment collected/g)).toHaveLength(2);
   });

@@ -157,12 +157,12 @@ describe('PosterStrip', () => {
 });
 
 describe('PromiseBand', () => {
-  it('renders promise section with 4 points', () => {
+  it('renders promise section with 3 points', () => {
     const { container } = render(
       <MemoryRouter><PromiseBand /></MemoryRouter>,
     );
     expect(container.querySelector('.band')).toBeInTheDocument();
-    expect(container.querySelectorAll('.pts > div').length).toBe(4);
+    expect(container.querySelectorAll('.pts > div').length).toBe(3);
     expect(screen.getByText('IGI certified')).toBeInTheDocument();
   });
 });
