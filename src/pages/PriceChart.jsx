@@ -1,52 +1,47 @@
+import { useEffect, useState } from 'react';
+
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
 });
+const amount = (paise) => Number.isSafeInteger(paise) ? money.format(paise / 100) : '—';
 
-function amount(paise) {
-  return Number.isSafeInteger(paise) ? money.format(paise / 100) : null;
-}
-
-function measure(value, unit) {
-  const raw = value?.$numberDecimal ?? value;
-  return raw != null && raw !== '' && Number.isFinite(Number(raw)) ? raw + unit : null;
-}
-
-export default function PriceChart({ product, purity, rates }) {
-  const p = product;
-  const karat = p.goldKarat || Number(p.metalLabel?.match(/\b(18|22)\s*K/i)?.[1]);
-  const gold = [18, 22].includes(karat) ? karat + ' KT' : 'Gold';
-  const reference = rates?.find(r => r.metal === 'gold' && r.karat === karat);
-  const referenceRate = measure(reference?.ratePerG, ' ₹/g');
-  const storedRate = measure(p.goldRatePerG, ' ₹/g');
-  const showReference = !storedRate && referenceRate;
-  const effective = new Date(reference?.effectiveFrom);
-  const date = Number.isFinite(effective.getTime()) ? effective.toLocaleDateString('en-IN', {
+function dateLabel(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleDateString('en-IN', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
   }) : '';
-  const rows = [
-    [gold, storedRate ?? referenceRate, measure(p.goldWeightG, ' g'), p.goldPricePaise],
-    ['Diamond', measure(p.diamondRatePerCt, ' ₹/ct'), measure(p.diamondWeightCt ?? p.diamondCarat, ' ct'), p.diamondPricePaise],
-    ['VA Charges', measure(p.vaPercent, '%'), null, p.vaChargesPaise],
-    ['HUID Hallmark Charges', null, null, p.huidChargesPaise],
-    ['Certification Charges', null, null, p.certificationChargesPaise],
-    ['Sub Total', null, measure(p.totalGramWeight, ' g (gross)'), p.subtotalPaise],
-    ['Discount', measure(p.discountPercent, '%'), null, p.discountPaise],
-    ['GST', measure(p.taxPercent, '%'), null, p.taxPaise],
-  ];
+}
+
+export default function PriceChart({ product, purity, quote, loading, error, onRetry, fallbackPricePaise }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
+
+  const rows = quote ? [
+    ...quote.rows.map((row) => ({ ...row, component: row.kind === 'gold' ? `${quote.karat} KT` : row.component,
+      rate: row.kind === 'gold' ? `${money.format(quote.ratePerG)}/g` : '—', weight: row.weightG == null ? '—' : `${row.weightG} g` })),
+    { component: 'Sub Total', rate: '—', weight: '—', valuePaise: quote.subtotalPaise },
+    { component: 'GST', rate: `${quote.gstPercent}%`, weight: '—', valuePaise: quote.gstPaise },
+  ] : [];
+  const trigger = <button type="button" className="btn line view-price-chart" onClick={() => setOpen(true)}>View chart</button>;
 
   return <div className="product-pricing">
-    <table aria-label="Price breakdown">
-      <thead><tr>{['Component', 'Rate', 'Weight', 'Final Value'].map(label =>
-        <th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{rows.map(([label, rate, weight, value]) =>
-        <tr key={label}>
-          <th scope="row">{label}</th><td>{rate ?? '—'}</td><td>{weight ?? '—'}</td>
-          <td>{amount(value) ?? 'On request'}</td>
-        </tr>)}</tbody>
-      <tfoot><tr><th scope="row" colSpan={3}>Grand Total</th><td>{amount(p.pricePaise) ?? '—'}</td></tr></tfoot>
-    </table>
-    {showReference && <p className="pnote">{gold} reference rate{date && ' as of ' + date}. The listed total is fixed.</p>}
-    {rows.some(row => row[3] == null) && <p className="pnote">Amounts marked “On request” are not itemised in the catalogue. Contact us for a breakdown.</p>}
-    {gold !== 'Gold' && gold !== purity && <p role="status">Prices shown are for {gold}. Enquire for {purity} pricing.</p>}
+    <div className="product-current-price"><span>{purity} price</span><strong>{loading ? 'Updating…' : amount(quote?.grandTotalPaise ?? fallbackPricePaise)}</strong>{trigger}</div>
+    {open && <div className="price-chart-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section className="price-chart-dialog" role="dialog" aria-modal="true" aria-labelledby="price-chart-title">
+        <header><div><h2 id="price-chart-title">Price breakdown</h2><p>{product.name} · {purity}{quote?.rateEffectiveFrom && ` · Rate as of ${dateLabel(quote.rateEffectiveFrom)}`}</p></div><button type="button" className="price-chart-close" aria-label="Close price chart" onClick={() => setOpen(false)}>×</button></header>
+        {loading ? <p role="status">Loading current price…</p> : error ? <p role="alert">{error} <button type="button" className="lk" onClick={onRetry}>Retry</button></p> : <div className="price-chart-table-wrap"><table aria-label="Price breakdown">
+          <thead><tr>{['Component', 'Rate', 'Weight', 'Final Value'].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{rows.map((row, index) => <tr key={`${row.component}-${index}`}><th scope="row">{row.component}</th><td>{row.rate ?? '—'}</td><td>{row.weight ?? '—'}</td><td>{amount(row.valuePaise)}</td></tr>)}</tbody>
+          <tfoot><tr><th scope="row" colSpan={3}>Grand Total</th><td>{amount(quote.grandTotalPaise)}</td></tr></tfoot>
+        </table></div>}
+        <p className="price-chart-note">Gold is calculated using the selected purity’s current rate and product weight. Other component values are configured for this product in Admin. GST is 3%.</p>
+      </section>
+    </div>}
   </div>;
 }

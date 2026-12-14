@@ -33,7 +33,17 @@ const mockSimilar = [
 
 vi.mock('../src/api/client', () => ({
   default: {
-    get: vi.fn((url) => {
+    get: vi.fn((url, config = {}) => {
+      if (url.includes('/price-chart')) {
+        const karat = config.params?.karat || 18;
+        const goldValuePaise = karat === 22 ? 1250000 : 1026500;
+        const gstPaise = Math.round(goldValuePaise * 0.03);
+        return Promise.resolve({ data: { success: true, data: {
+          karat, ratePerG: karat === 22 ? '12500' : '10265', rateEffectiveFrom: '2026-12-02T18:30:00Z',
+          rows: [{ component: `${karat} KT`, kind: 'gold', ratePerG: karat === 22 ? 12500 : 10265, weightG: 1, valuePaise: goldValuePaise }],
+          subtotalPaise: goldValuePaise, gstPercent: 3, gstPaise, grandTotalPaise: goldValuePaise + gstPaise,
+        } } });
+      }
       if (url.includes('/products/') && !url.includes('?')) {
         return Promise.resolve({ data: { success: true, data: mockProduct } });
       }
@@ -79,6 +89,20 @@ describe('ProductPage', () => {
     });
   });
 
+  it('updates the displayed total and chart when the selected gold purity changes', async () => {
+    render(
+      <MemoryRouter initialEntries={['/product/BD-R01']}>
+        <ProductPage />
+      </MemoryRouter>,
+    );
+    await screen.findByRole('button', { name: 'View chart' });
+    await waitFor(() => expect(screen.getAllByText('₹10,572.95').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole('button', { name: /22 KT/ }));
+    await waitFor(() => expect(screen.getAllByText('₹12,875').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole('button', { name: 'View chart' }));
+    expect(await screen.findByText('₹12,500/g')).toBeInTheDocument();
+  });
+
   it('renders product code and metal', async () => {
     render(
       <MemoryRouter initialEntries={['/product/BD-R01']}>
@@ -102,11 +126,12 @@ describe('ProductPage', () => {
     });
     const purButtons = container.querySelectorAll('.pur button');
     expect(purButtons.length).toBe(2);
-    const chart = screen.getByRole('table', { name: 'Price breakdown' });
-    expect(chart).toHaveTextContent('Grand Total₹45,224');
-    expect(chart).toHaveTextContent('HUID Hallmark Charges——₹0');
-    expect(chart).toHaveTextContent('0.71 g');
-    expect(chart).toHaveTextContent('₹9,350.25');
+    expect(screen.getByRole('button', { name: 'View chart' })).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Price breakdown' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'View chart' }));
+    const chart = await screen.findByRole('table', { name: 'Price breakdown' });
+    expect(chart).toHaveTextContent('Grand Total₹10,572.95');
+    expect(chart).toHaveTextContent('18 KT');
     expect(screen.queryByText('15-day returns')).not.toBeInTheDocument();
     expect(screen.queryByText('14 KT')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /18 KT/ })).toBeInTheDocument();
@@ -269,15 +294,16 @@ describe('ProductPage', () => {
   });
 });
 
-it('uses a dated matching reference only when the product has no gold rate', () => {
-  const rates = [{ metal: 'gold', karat: 18, ratePerG: { $numberDecimal: '10265' }, effectiveFrom: '2026-12-02T18:30:00Z' }];
-  const product = { goldKarat: 18, pricePaise: 4522400, taxPercent: 3 };
-  const { rerender } = render(<PriceChart product={product} purity="18 KT" rates={rates} />);
-  expect(screen.getByText('10265 ₹/g')).toBeInTheDocument();
-  expect(screen.getByText(/reference rate as of 3 Dec 2026/)).toBeInTheDocument();
-  expect(screen.getByText('VA Charges').closest('tr')).toHaveTextContent('On request');
-  expect(screen.getByText('₹45,224')).toBeInTheDocument();
-  rerender(<PriceChart product={{ ...product, goldRatePerG: 9500 }} purity="18 KT" rates={rates} />);
-  expect(screen.getByText('9500 ₹/g')).toBeInTheDocument();
-  expect(screen.queryByText(/reference rate/)).toBeNull();
+it('opens a rate-based chart and shows the dynamic product total', () => {
+  const quote = { karat: 18, ratePerG: '10265', rateEffectiveFrom: '2026-12-02T18:30:00Z',
+    rows: [{ component: '18 KT', kind: 'gold', ratePerG: 10265, weightG: 1, valuePaise: 1026500 }],
+    subtotalPaise: 1026500, gstPercent: 3, gstPaise: 30795, grandTotalPaise: 1057295 };
+  render(<PriceChart product={{ name: 'Test Ring' }} purity="18 KT" quote={quote} fallbackPricePaise={4522400} />);
+  fireEvent.click(screen.getByRole('button', { name: 'View chart' }));
+  expect(screen.getByRole('dialog', { name: 'Price breakdown' })).toBeInTheDocument();
+  expect(screen.getAllByText('18 KT').length).toBeGreaterThan(0);
+  expect(screen.getByText('₹10,265/g')).toBeInTheDocument();
+  expect(screen.getAllByText('₹10,572.95').length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Close price chart' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
 });

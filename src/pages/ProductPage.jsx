@@ -52,6 +52,10 @@ export default function ProductPage() {
   const productCode = code || searchParams.get('code') || '';
 
   const [product, setProduct] = useState(null);
+  const [priceQuote, setPriceQuote] = useState(null);
+  const [priceQuoteError, setPriceQuoteError] = useState('');
+  const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
+  const [priceQuoteAttempt, setPriceQuoteAttempt] = useState(0);
   const [loadedCode, setLoadedCode] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [recent, setRecent] = useState(null);
@@ -131,6 +135,26 @@ export default function ProductPage() {
     load();
     return () => { cancelled = true; };
   }, [productCode, addRecentlyViewed, attempt]);
+
+  useEffect(() => {
+    if (!product || loadedCode !== productCode) return undefined;
+    const controller = new AbortController();
+    const karat = Number.parseInt(sel.pur, 10);
+    setPriceQuote(null);
+    setPriceQuoteError('');
+    setPriceQuoteLoading(true);
+    api.get(`/products/${encodeURIComponent(product.sku || productCode)}/price-chart`, {
+      params: { karat }, signal: controller.signal,
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setPriceQuote(data?.data || null);
+    }).catch((error) => {
+      if (controller.signal.aborted) return;
+      setPriceQuoteError(error.response?.data?.error?.message || 'A live price chart is not configured for this product yet.');
+    }).finally(() => {
+      if (!controller.signal.aborted) setPriceQuoteLoading(false);
+    });
+    return () => controller.abort();
+  }, [product, productCode, loadedCode, sel.pur, priceQuoteAttempt]);
 
   const recentCode = product?.sku || productCode;
   useEffect(() => {
@@ -257,7 +281,8 @@ export default function ProductPage() {
     }
   }
 
-  const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(p.pricePaise)}. Please share more details.`);
+  const shownPricePaise = priceQuote?.grandTotalPaise ?? p.pricePaise;
+  const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(shownPricePaise)}. Please share more details.`);
 
   return (
     <main className={detailsVisible ? "product-page details-visible" : "product-page"}>
@@ -325,7 +350,7 @@ export default function ProductPage() {
               })}
             </div>
 
-            <PriceChart product={p} purity={sel.pur} rates={settings?.rates} />
+            <PriceChart product={p} purity={sel.pur} quote={priceQuote} loading={priceQuoteLoading} error={priceQuoteError} fallbackPricePaise={p.pricePaise} onRetry={() => setPriceQuoteAttempt((count) => count + 1)} />
 
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>
@@ -495,7 +520,7 @@ export default function ProductPage() {
       <div className={`pbar${stickyShow ? ' show' : ''}`}>
         <div className="pp">
           <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
-          <b>{formatPrice(p.pricePaise)}</b>
+          <b>{formatPrice(shownPricePaise)}</b>
         </div>
         <button className="btn line sm" aria-label="Product enquiry" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
           <Icon name="mail" className="s" />
@@ -511,7 +536,7 @@ export default function ProductPage() {
         </div>
         <div className="pu">
           <span>{sel.pur} · {sel.col} Gold · {sel.q}</span>
-          <b>{formatPrice(p.pricePaise)}</b>
+          <b>{formatPrice(shownPricePaise)}</b>
         </div>
         <button className="btn gold" onClick={doAdd}>Add to cart</button>
       </div>

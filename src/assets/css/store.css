@@ -796,16 +796,28 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 
 .pinfo { min-width: 0; }
 .product-pricing { margin: 16px 0; color: var(--navy); font-size: 13px; }
-.product-pricing table { width: 100%; border-collapse: collapse; background: #fff; font-variant-numeric: tabular-nums; }
+.product-current-price { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.product-current-price span { color:var(--mute); }
+.product-current-price strong { color:var(--navy); font-size:22px; font-weight:700; }
+.view-price-chart { min-height:40px; padding:8px 16px; }
+.price-chart-backdrop { position:fixed; z-index:1100; inset:0; display:grid; place-items:center; padding:20px; background:rgb(5 9 35 / 58%); }
+.price-chart-dialog { width:min(900px,100%); max-height:min(86vh,760px); overflow:auto; padding:clamp(18px,4vw,32px); border-radius:12px; background:#fff; box-shadow:0 24px 80px rgb(0 0 0 / 25%); }
+.price-chart-dialog header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
+.price-chart-dialog h2 { margin:0 0 6px; color:var(--navy); font-size:clamp(22px,4vw,30px); }
+.price-chart-dialog header p,.price-chart-note { margin:0; color:var(--mute); }
+.price-chart-close { width:40px; height:40px; border:0; border-radius:50%; background:#f3f1ee; color:var(--navy); font-size:28px; cursor:pointer; }
+.price-chart-table-wrap { overflow-x:auto; }
+.product-pricing table { width:100%; border-collapse:collapse; background:#fff; font-variant-numeric:tabular-nums; }
 .product-pricing :is(th, td) { border: 1px solid #c2bcb4; padding: 10px 8px; text-align: left; }
 .product-pricing tbody th { font-weight: 400; }
 .product-pricing tr > :last-child { text-align: right; white-space: nowrap; }
 .product-pricing tfoot { background: var(--goldbg); font-weight: 600; }
-.product-pricing p { margin-top: 6px; }
+.price-chart-note { margin-top:14px; font-size:12px; }
 @media (max-width: 520px) {
-  .product-pricing { font-size: 11px; }
-  .product-pricing :is(th, td) { padding: 8px 4px; overflow-wrap: anywhere; }
-  .product-pricing tr > :last-child { white-space: normal; }
+  .product-pricing { font-size:12px; }
+  .price-chart-dialog { padding:16px 12px; }
+  .product-pricing :is(th,td) { padding:8px 5px; overflow-wrap:anywhere; }
+  .product-pricing tr > :last-child { white-space:nowrap; }
 }
 
 /* Keep intrinsic image and control widths inside the product grid. */
