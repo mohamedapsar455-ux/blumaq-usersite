@@ -27,7 +27,7 @@ const METAL_COLOURS = [
 ];
 
 function getSizes(catSlug) {
-  if (catSlug === 'rings') return ['8', '10', '12', '14', '16', '18', '20', '22'];
+  if (catSlug === 'rings') return Array.from({ length: 21 }, (_, i) => String(i + 6));
   if (catSlug === 'bangles') return ['2.2', '2.4', '2.6', '2.8'];
   return ['6.5 in', '7 in', '7.5 in'];
 }
@@ -360,7 +360,7 @@ export default function ProductPage() {
               })}
             </div>
 
-            <PriceChart product={p} purity={sel.pur} />
+            <PriceChart product={p} purity={sel.pur} rates={settings?.rates} />
 
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>

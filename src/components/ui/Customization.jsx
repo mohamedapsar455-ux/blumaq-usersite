@@ -27,6 +27,8 @@ async function sampleImage(file) {
 
 export default function Customization({ data }) {
   const { selection, sizes, purities, solitaire } = data;
+  const [size, setSize] = useState(selection.size || '');
+  const [otherSize, setOtherSize] = useState('');
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,7 @@ export default function Customization({ data }) {
       const sample = await sampleImage(file);
       const message = [
         'Customization request', value('product'), value('purity') + ' ' + selection.col + ' gold',
-        selection.q, sizes.length > 0 && 'Size ' + value('size'),
+        selection.q, sizes.length > 0 && 'Size ' + (value('otherSize') || value('size')),
         sizes.length > 0 && value('gauge') + ' gauge',
         solitaire && value('carats') + ' ct solitaire',
         'Budget INR ' + value('budget'),
@@ -81,10 +83,16 @@ export default function Customization({ data }) {
         {purities.map(item => <option key={item}>{item}</option>)}
       </select></label>
       {sizes.length > 0 && <>
-        <label>Product size<select required name="size" defaultValue={selection.size}>
-          <option value="">Select size</option>
-          {sizes.map(item => <option key={item}>{item}</option>)}
-        </select></label>
+        <div className="design-sizes">
+          <label>Product size<select required={!otherSize.trim()} name="size" value={size}
+            onChange={e => { setSize(e.target.value); setOtherSize(''); }}>
+            <option value="">Select size</option>
+            {sizes.map(item => <option key={item}>{item}</option>)}
+          </select></label>
+          <label>Other product size<input name="otherSize" type="text" maxLength={40}
+            placeholder="Enter a custom size" value={otherSize}
+            onChange={e => { setOtherSize(e.target.value); if (e.target.value.trim()) setSize(''); }} /></label>
+        </div>
         <label>Gauge type<select required name="gauge" defaultValue="">
           <option value="">Select gauge</option><option>Metal</option><option>Plastic</option>
         </select></label>
