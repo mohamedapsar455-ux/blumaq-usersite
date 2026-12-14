@@ -21,7 +21,7 @@ const COLLECTIONS = [
 ];
 
 export default function CategoryPage() {
-  const { categories, loading, settings } = useSiteData();
+  const { categories, categoriesLoading: loading, settings } = useSiteData();
   const media = settings?.sections?.find((section) => section.key === 'posters')?.media;
   const totalDesigns = categories.reduce((s, c) => s + (c.productCount || 0), 0);
 

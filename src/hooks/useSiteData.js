@@ -61,6 +61,7 @@ function readHomepage(response) {
 
 export default function useSiteData() {
   const [data, setData] = useState(cache || { categories: [], rates: null, announcements: [], settings: null });
+  const [categoriesLoading, setCategoriesLoading] = useState(!cache);
   const [loading, setLoading] = useState(!cache);
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function useSiteData() {
       return publish({ categories: Array.isArray(raw) ? raw.map(mapCategory) : [] });
     }).catch(() => {
       publish({ categories: FALLBACK_CATEGORIES.map(c => ({ ...c, _id: c.slug, showOnHome: true })) });
-    });
+    }).finally(() => { if (!cancelled) setCategoriesLoading(false); });
     const homepage = getHomepage().then(readHomepage).then(publish).catch(() => undefined);
 
     Promise.all([categories, homepage]).then(([catalogue, home]) => {
@@ -87,5 +88,5 @@ export default function useSiteData() {
     return () => { cancelled = true; };
   }, []);
 
-  return { ...data, loading };
+  return { ...data, categoriesLoading, loading };
 }

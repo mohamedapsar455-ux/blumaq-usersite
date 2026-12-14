@@ -23,6 +23,7 @@ it('shares startup reads and renders categories before slow homepage data', asyn
   const rail = renderHook(useHomepageData);
   await waitFor(() => expect(layout.result.current.categories[0]?.slug).toBe('rings'));
   expect(page.result.current.categories[0].slug).toBe('rings');
+  expect(layout.result.current.categoriesLoading).toBe(false);
   expect(layout.result.current.loading).toBe(true);
   await act(async () => finish({ data: { data: { trending: [{ sku: 'R1' }] } } }));
   expect(rail.result.current.trending[0].sku).toBe('R1');
