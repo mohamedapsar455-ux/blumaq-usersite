@@ -23,9 +23,19 @@ it('shares startup reads and renders categories before slow homepage data', asyn
   const rail = renderHook(useHomepageData);
   await waitFor(() => expect(layout.result.current.categories[0]?.slug).toBe('rings'));
   expect(page.result.current.categories[0].slug).toBe('rings');
+  expect(layout.result.current.categoriesLoading).toBe(false);
   expect(layout.result.current.loading).toBe(true);
   await act(async () => finish({ data: { data: { trending: [{ sku: 'R1' }] } } }));
   expect(rail.result.current.trending[0].sku).toBe('R1');
   expect(layout.result.current.loading).toBe(false);
   expect(api.get.mock.calls.map(([path]) => path).sort()).toEqual(['/categories', '/homepage']);
+});
+
+it('refreshes visibility and configured images on focus', async () => {
+  api.get.mockImplementation(path => Promise.resolve({ data: { data: path === '/categories'
+    ? [{ slug: 'rings', showOnHome: false }] : { sections: [{ key: 'posters', media: { bridal: 'changed' } }] } } }));
+  const page = renderHook(useSiteData);
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  await waitFor(() => expect(page.result.current.categories[0]?.showOnHome).toBe(false));
+  expect(page.result.current.settings.sections[0].media.bridal).toBe('changed');
 });

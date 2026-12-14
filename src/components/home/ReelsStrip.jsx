@@ -5,7 +5,7 @@ import { useRef, useEffect } from 'react';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 
-function Reel({ reel }) {
+function Reel({ reel, icon }) {
   const videoRef = useRef(null);
   const openModal = useUiStore((state) => state.openModal);
   const openReel = () => openModal('video', reel);
@@ -40,7 +40,7 @@ function Reel({ reel }) {
         preload="none"
       />
       <div className="rh">
-        <img src="/assets/img/icon-192.png" alt="" />
+        <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
         blumaqdiamonds
       </div>
       <div className="rf">{reel.caption}</div>
@@ -48,7 +48,7 @@ function Reel({ reel }) {
   );
 }
 
-export default function ReelsStrip({ videos = [], instagramUrl = defaults.instagramUrl } = {}) {
+export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.instagramUrl } = {}) {
   const playable = videos.filter(({ video }) => video);
   const items = playable.length ? playable : FALLBACK_REELS;
 
@@ -65,7 +65,7 @@ export default function ReelsStrip({ videos = [], instagramUrl = defaults.instag
       </div>
       <div className="reels">
         {items.map((r) => (
-          <Reel key={r._id} reel={r} />
+          <Reel key={r._id} reel={r} icon={icon} />
         ))}
       </div>
     </section>

@@ -23,10 +23,13 @@ function homeImgSrc(cat) {
 }
 
 export default function BentoGrid({ categories, items }) {
-  const cats = categories?.length ? categories : FALLBACK_CATEGORIES;
+  const cats = Array.isArray(categories) ? categories : FALLBACK_CATEGORIES;
   const ordered = items?.length
     ? items.map(({ slug }) => cats.find((category) => category.slug === slug)).filter(Boolean)
     : BENTO_ORDER.map((slug) => cats.find((c) => c.slug === slug)).filter(Boolean);
+
+  ordered.push(...cats.filter(cat => !ordered.includes(cat)));
+  if (!ordered.length) return null;
 
   return (
     <section className="sec">
@@ -34,7 +37,7 @@ export default function BentoGrid({ categories, items }) {
         <div className="sh" data-up>
           <span className="k">Find your sparkle</span>
           <h2>Shop by <em>category</em></h2>
-          <p>Eight collections, one promise — certified natural diamonds in 18K gold.</p>
+          <p>{ordered.length} collections, one promise — certified natural diamonds in 18K gold.</p>
         </div>
         <div className="bento">
           {ordered.map((cat) => {

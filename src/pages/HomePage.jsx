@@ -41,12 +41,12 @@ export default function HomePage() {
         products={trending}
         loading={loading}
       />
-      <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
+      <BrandVideo video={brandVideo?.video || bridalReel?.video} poster={section('brand_video')?.media?.cover || brandVideo?.poster || (!brandVideo && bridalReel?.poster)} />
       <PromoDuo media={section('promo_duo')?.media} />
       <PromiseBand media={section('promise_band')?.media} />
-      <FourCs cards={section('know_4cs')?.items} />
+      <FourCs media={section('know_4cs')?.media} cards={section('know_4cs')?.items} />
       <CustomerReviews links={customerContent?.rule} />
-      <ReelsStrip videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
+      <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
       <CustomerFaq items={customerContent?.items} />
       <StoreBlock media={section('store_block')?.media} />
     </main>

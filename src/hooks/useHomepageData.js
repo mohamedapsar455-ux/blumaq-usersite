@@ -1,15 +1,19 @@
+import useStoreRefresh from './useStoreRefresh';
 import { useEffect, useState } from 'react';
 import api from '@/api/client';
 import { getHomepage } from '@/api/siteRequests';
 
 let cache = null;
+let expires = 0;
 
 export default function useHomepageData() {
   const [data, setData] = useState(cache || { trending: [] });
   const [loading, setLoading] = useState(!cache);
 
+  const revision = useStoreRefresh();
+
   useEffect(() => {
-    if (cache) return;
+    if (cache && Date.now() < expires && !revision) return;
     let cancelled = false;
 
     async function load() {
@@ -27,7 +31,8 @@ export default function useHomepageData() {
         const result = { trending };
 
         if (!cancelled) {
-          if (trending.length) cache = result;
+          cache = result;
+          expires = Date.now() + 30000;
           setData(result);
           setLoading(false);
         }
@@ -38,7 +43,7 @@ export default function useHomepageData() {
 
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [revision]);
 
   return { ...data, loading };
 }

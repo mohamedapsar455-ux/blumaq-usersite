@@ -1,8 +1,10 @@
+import useStoreRefresh from './useStoreRefresh';
 import { useEffect, useState } from 'react';
 import { getCategories, getHomepage } from '@/api/siteRequests';
 import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 let cache = null;
+let expires = 0;
 
 function parseDecimal(val) {
   if (!val) return 0;
@@ -61,10 +63,13 @@ function readHomepage(response) {
 
 export default function useSiteData() {
   const [data, setData] = useState(cache || { categories: [], rates: null, announcements: [], settings: null });
+  const [categoriesLoading, setCategoriesLoading] = useState(!cache);
   const [loading, setLoading] = useState(!cache);
 
+  const revision = useStoreRefresh();
+
   useEffect(() => {
-    if (cache) return;
+    if (cache && Date.now() < expires && !revision) return;
     let cancelled = false;
     function publish(partial) {
       if (!cancelled) setData(previous => ({ ...previous, ...partial }));
@@ -75,17 +80,20 @@ export default function useSiteData() {
       const raw = response.data?.data || response.data;
       return publish({ categories: Array.isArray(raw) ? raw.map(mapCategory) : [] });
     }).catch(() => {
-      publish({ categories: FALLBACK_CATEGORIES.map(c => ({ ...c, _id: c.slug, showOnHome: true })) });
-    });
+      if (!cache) publish({ categories: FALLBACK_CATEGORIES.map(c => ({ ...c, _id: c.slug, showOnHome: true })) });
+    }).finally(() => { if (!cancelled) setCategoriesLoading(false); });
     const homepage = getHomepage().then(readHomepage).then(publish).catch(() => undefined);
 
     Promise.all([categories, homepage]).then(([catalogue, home]) => {
       if (cancelled) return;
-      if (catalogue && home) cache = { ...catalogue, ...home };
+      if (catalogue && home) {
+        cache = { ...catalogue, ...home };
+        expires = Date.now() + 30000;
+      }
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [revision]);
 
-  return { ...data, loading };
+  return { ...data, categoriesLoading, loading };
 }

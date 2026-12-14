@@ -85,12 +85,15 @@ export default function ShopPage() {
         setLoadingMore(false);
       }
     }
-  }, []);
+  }, [setLoading, setProducts, setTotal, setPageState]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => fetchProducts(queryKey, 1, false), 0);
+    const refresh = () => fetchProducts(queryKey, 1, false);
+    window.addEventListener('focus', refresh);
+    const timer = window.setTimeout(refresh, 0);
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener('focus', refresh);
       if (abortRef.current) abortRef.current.abort();
     };
   }, [fetchProducts, queryKey]);
@@ -162,7 +165,7 @@ export default function ShopPage() {
   const shopMedia = settings?.sections?.find((section) => section.key === 'promo_duo')?.media;
   const banner = activeCat?.bannerImage?.filename?.startsWith('BD-')
     ? activeCat.lifestyleImage || shopMedia?.shopFallback
-    : activeCat?.bannerImage || shopMedia?.everyday;
+    : activeCat?.bannerImage || shopMedia?.shop || shopMedia?.everyday;
   const bannerImg = assetUrl(banner, 'l');
 
   const bannerTitle = activeCat

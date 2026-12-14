@@ -5,6 +5,7 @@ const MAX_ENTRIES = 40;
 const cache = new Map();
 const pending = new Map();
 let prefetching = false;
+if (typeof window !== 'undefined') window.addEventListener('focus', () => cache.clear());
 
 export function loadProductDetails(code) {
   const key = code.toLowerCase();
