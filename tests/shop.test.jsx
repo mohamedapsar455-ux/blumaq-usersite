@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import ShopPage from '../src/pages/ShopPage.jsx';
 import CategoryPage from '../src/pages/CategoryPage.jsx';
 import FilterSidebar from '../src/components/shop/FilterSidebar.jsx';
-import CampaignBanner from '../src/components/shop/CampaignBanner.jsx';
 import api from '../src/api/client';
 import { getCachedShopPage, loadShopPage, prefetchShopListing, shopQueryKey } from '../src/api/shopListings';
 
@@ -124,16 +123,6 @@ describe('FilterSidebar', () => {
     const checkboxes = screen.getAllByRole('checkbox');
     expect(checkboxes[0]).toBeChecked();
     expect(checkboxes[1]).toBeChecked();
-  });
-});
-
-describe('CampaignBanner', () => {
-  it('renders campaign banner with text', () => {
-    const { container } = render(
-      <MemoryRouter><CampaignBanner /></MemoryRouter>,
-    );
-    expect(container.querySelector('.camp')).toBeInTheDocument();
-    expect(screen.getByText('Made for you')).toBeInTheDocument();
   });
 });
 

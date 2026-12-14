@@ -5,6 +5,7 @@ const fallback = 'data:image/svg+xml,' + encodeURIComponent(
 );
 
 export default function MediaImage({ asset, variant, alt = '', fallback: fallbackSrc, ...props }) {
+  const src = assetUrl(asset, variant);
   const safeFallback = fallbackSrc || fallback;
 
   function handleError(event) {
@@ -17,5 +18,5 @@ export default function MediaImage({ asset, variant, alt = '', fallback: fallbac
     if (image.src !== fallback) image.src = fallback;
   }
 
-  return <img {...props} src={assetUrl(asset, variant) || safeFallback} alt={alt} onError={handleError} />;
+  return <img key={src} decoding="async" {...props} src={src || safeFallback} alt={alt} onError={handleError} />;
 }

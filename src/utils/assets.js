@@ -1,3 +1,5 @@
+/* global __BUNDLED_IMAGES__ */
+const bundledImages = __BUNDLED_IMAGES__;
 const API_BASE = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
 
 export function staticProductImage(sku, variant = 's') {
@@ -8,6 +10,10 @@ export function staticProductImage(sku, variant = 's') {
 
 export function assetUrl(assetId, variant) {
   if (!assetId) return '';
+  if (assetId.checksum && Object.hasOwn(bundledImages, assetId.checksum)) {
+    const image = bundledImages[assetId.checksum];
+    return variant === 's' && image.thumb ? image.thumb : image.url;
+  }
   if (typeof assetId === 'string') {
     const path = assetId.trim();
     if (/^(?:https?:|data:|blob:)/i.test(path)) return path;
