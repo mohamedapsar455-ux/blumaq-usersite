@@ -92,7 +92,9 @@ export default function ProductPage() {
   const [stickyShow, setStickyShow] = useState(false);
 
   const galleryRef = useRef(null);
-  const buyRef = useRef(null);
+  const productGridRef = useRef(null);
+  const detailsRef = useRef(null);
+  const [detailsVisible, setDetailsVisible] = useState(false);
   const sizeRef = useRef(null);
   const recentRef = useRef(null);
 
@@ -160,13 +162,18 @@ export default function ProductPage() {
   }, [loadedCode, productCode, recentCode, recentlyViewed, recentVisibleCode]);
 
   useEffect(() => {
-    if (!buyRef.current) return;
+    if (!productGridRef.current) return;
     const obs = new IntersectionObserver((entries) => {
       const show = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
       setStickyShow(show);
     });
-    obs.observe(buyRef.current);
-    return () => obs.disconnect();
+    obs.observe(productGridRef.current);
+    const details = new IntersectionObserver(([entry]) => setDetailsVisible(entry.isIntersecting));
+    if (detailsRef.current) details.observe(detailsRef.current);
+    return () => {
+      obs.disconnect();
+      details.disconnect();
+    };
   }, [product]);
 
 
@@ -253,10 +260,10 @@ export default function ProductPage() {
   const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(p.pricePaise)}. Please share more details.`);
 
   return (
-    <main>
+    <main className={detailsVisible ? "product-page details-visible" : "product-page"}>
       <div className="wrap" style={{ paddingTop: 14 }}>
         {/* PDP grid */}
-        <div className="pdp">
+        <div className="pdp" ref={productGridRef}>
           {/* Gallery */}
           <div className="gal">
             <div className="gtrack" key={p.sku} ref={galleryRef} onScroll={handleGalleryScroll}>
@@ -294,7 +301,7 @@ export default function ProductPage() {
           </div>
 
           {/* Product info */}
-          <div className="pinfo" data-up>
+          <div className="pinfo" ref={detailsRef} data-up>
             <div className="bc">
               <Link to="/">Home</Link> / <Link to={`/shop?cat=${catSlug}`}>{catName}</Link>
             </div>
@@ -393,7 +400,7 @@ export default function ProductPage() {
             )}
 
             {/* Buy buttons */}
-            <div className="buy" ref={buyRef}>
+            <div className="buy">
               <button className="btn navy" onClick={doAdd}>
                 <Icon name="bag" className="s" />Add to cart
               </button>
@@ -490,7 +497,7 @@ export default function ProductPage() {
           <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
           <b>{formatPrice(p.pricePaise)}</b>
         </div>
-        <button className="btn line sm" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
+        <button className="btn line sm" aria-label="Product enquiry" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
           <Icon name="mail" className="s" />
         </button>
         <button className="btn gold" onClick={doAdd}>Add to cart</button>
