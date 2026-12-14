@@ -35,18 +35,22 @@ function mapCategory(c) {
 function mapRates(ratesArr) {
   if (!ratesArr || ratesArr.length === 0) return null;
   const map = {};
+  const dates = {};
   ratesArr.forEach((r) => {
     const key = `${r.metal}${r.karat || ''}`;
     map[key] = parseDecimal(r.ratePerG);
+    if (r.effectiveFrom) dates[key] = new Date(r.effectiveFrom).toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata',
+    });
   });
-  const eff = ratesArr[0]?.effectiveFrom;
-  const dateStr = eff ? new Date(eff).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
   return {
     gold24: map.gold24 || 0,
     gold22: map.gold22 || 0,
     gold18: map.gold18 || 0,
+    gold22Date: dates.gold22 || '',
+    gold18Date: dates.gold18 || '',
     silver: map.silver0 || map.silver || 0,
-    date: dateStr,
+    date: dates.gold22 || dates.gold18 || '',
   };
 }
 

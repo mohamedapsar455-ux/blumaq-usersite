@@ -1,0 +1,40 @@
+import { useEffect, useState } from 'react';
+
+const numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+
+function RollingNumber({ value }) {
+  const digits = numberFormat.format(Math.round(value)).split('');
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setStarted(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  return <span className="rolling-number" aria-hidden="true">
+    {digits.map((character, index) => /\d/.test(character)
+      ? <span className="rolling-digit-window" key={`${index}-${character}`}><span className="rolling-digit-strip" style={{ transform: `translateY(-${started ? Number(character) : 0}em)` }}>{Array.from({ length: 10 }, (_, digit) => <span key={digit}>{digit}</span>)}</span></span>
+      : <span className="rolling-number-group" key={`${index}-${character}`}>{character}</span>)}
+  </span>;
+}
+
+function rateDate(rates, karat) {
+  return rates?.[`gold${karat}Date`] || rates?.date || '';
+}
+
+export default function RollingGoldRates({ rates, compact = false }) {
+  if (!rates?.gold18 || !rates?.gold22) return null;
+  const entries = [
+    { karat: 18, value: rates.gold18 },
+    { karat: 22, value: rates.gold22 },
+  ];
+
+  return <span className={`rolling-gold-rates${compact ? ' compact' : ''}`} aria-label={entries.map(({ karat, value }) => `Gold ${karat} karat ${numberFormat.format(Math.round(value))} rupees per gram, ${rateDate(rates, karat)}`).join('; ')}>
+    {entries.map(({ karat, value }, index) => (
+      <span className="rolling-gold-rate" key={karat}>
+        {index > 0 && <span className="rolling-rate-divider" aria-hidden="true">·</span>}
+        <b>Gold {karat}K</b><span className="rolling-currency" aria-hidden="true">₹</span><RollingNumber value={value} /><span>/g</span>
+        {rateDate(rates, karat) && <small>· {rateDate(rates, karat)}</small>}
+      </span>
+    ))}
+  </span>;
+}

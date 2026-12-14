@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import ShopLink from '@/components/shop/ShopLink';
 import { assetUrl } from '@/utils/assets';
+import RollingGoldRates from './RollingGoldRates';
 import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
 
 const motifs = {
@@ -153,9 +154,7 @@ export default function MegaMenu({ categories = [], rates, media }) {
     { href: '/shop?cat=jhumkas', img: assetUrl(media?.jhumkas, 'm') || FALLBACK_MEGA_FEATURED.jhumkas || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
   ];
 
-  const rateText = rates
-    ? `Gold 22K ₹${Math.round(rates.gold22).toLocaleString('en-IN')}/g · ${rates.date || ''}`
-    : '';
+  const hasRates = Boolean(rates?.gold18 && rates?.gold22);
 
   return (
     <nav className="navbar">
@@ -183,8 +182,8 @@ export default function MegaMenu({ categories = [], rates, media }) {
         <Link className="nl" to="/shop?price=u25"><Motif name="gifts" />Gifts</Link>
 
         {/* Gold rate */}
-        {rateText && (
-          <span className="rate"><i></i>{rateText}</span>
+        {hasRates && (
+          <span className="rate"><i></i><RollingGoldRates rates={rates} compact /></span>
         )}
       </div>
     </nav>

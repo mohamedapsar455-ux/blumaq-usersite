@@ -71,6 +71,18 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .promo .pi.on{opacity:1;transform:none}
 .promo .pi.out{opacity:0;transform:translateY(-100%)}
 .promo b{color:var(--gold2);font-weight:500}
+.rolling-gold-rates{display:inline-flex;align-items:center;gap:clamp(8px,1.6vw,22px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rolling-gold-rate{display:inline-flex;align-items:center;gap:4px}
+.rolling-gold-rate b{color:var(--gold2);font-weight:500}
+.rolling-gold-rate small{font-size:inherit;opacity:.8}
+.rolling-rate-divider{opacity:.55}
+.rolling-number{display:inline-flex;align-items:center;line-height:1em;vertical-align:bottom}
+.rolling-digit-window{display:inline-block;height:1em;overflow:hidden;vertical-align:bottom}
+.rolling-digit-strip{display:flex;flex-direction:column;transition:transform .85s cubic-bezier(.2,.75,.25,1)}
+.rolling-digit-strip>span{display:block;height:1em;line-height:1em}
+.rolling-number-group{line-height:1em}
+.rate .rolling-gold-rates{gap:10px}
+@media(prefers-reduced-motion:reduce){.rolling-digit-strip{transition:none}}
 
 /* ---------- header ---------- */
 .hdr{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 0 var(--line);transition:box-shadow .3s}

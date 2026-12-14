@@ -219,6 +219,16 @@ describe('State components', () => {
     expect(onRetry).toHaveBeenCalled();
   });
 
+  it('shows dated 18K and 22K rates with rolling number columns', () => {
+    const { container } = render(<AnnouncementBar items={[]} rates={{
+      gold18: 10265, gold22: 12540, gold18Date: '03 Dec', gold22Date: '03 Dec',
+    }} />);
+    expect(screen.getByText('Gold 18K')).toBeInTheDocument();
+    expect(screen.getByText('Gold 22K')).toBeInTheDocument();
+    expect(screen.getAllByText(/03 Dec/)).toHaveLength(2);
+    expect(container.querySelectorAll('.rolling-digit-strip').length).toBeGreaterThan(8);
+  });
+
   it('LoadingState renders skeleton cards', () => {
     const { container } = render(<LoadingState count={3} />);
     expect(container.querySelectorAll('.sk').length).toBe(3);

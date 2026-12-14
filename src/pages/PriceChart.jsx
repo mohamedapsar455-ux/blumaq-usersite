@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2,
 });
-const amount = (paise) => Number.isSafeInteger(paise) ? money.format(paise / 100) : '—';
+const amount = (paise) => paise == null ? 'On request' : Number.isSafeInteger(paise) ? money.format(paise / 100) : 'On request';
 
 function dateLabel(value) {
   if (!value) return '';
@@ -40,7 +40,9 @@ export default function PriceChart({ product, purity, quote, loading, error, onR
           <tbody>{rows.map((row, index) => <tr key={`${row.component}-${index}`}><th scope="row">{row.component}</th><td>{row.rate ?? '—'}</td><td>{row.weight ?? '—'}</td><td>{amount(row.valuePaise)}</td></tr>)}</tbody>
           <tfoot><tr><th scope="row" colSpan={3}>Grand Total</th><td>{amount(quote.grandTotalPaise)}</td></tr></tfoot>
         </table></div>}
-        <p className="price-chart-note">Gold is calculated using the selected purity’s current rate and product weight. Other component values are configured for this product in Admin. GST is 3%.</p>
+        <p className="price-chart-note">{quote?.fixedTotal
+          ? 'This product’s chart is not itemised in Admin yet. The selected gold rate is current, unavailable component values are marked On request, and the grand total remains the verified catalogue price.'
+          : 'Gold is calculated using the selected purity’s current rate and product weight. Other component values are configured for this product in Admin. GST is 3%.'}</p>
       </section>
     </div>}
   </div>;

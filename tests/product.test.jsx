@@ -307,3 +307,18 @@ it('opens a rate-based chart and shows the dynamic product total', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Close price chart' }));
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+
+it('shows the verified fixed total and on-request rows when Admin has not itemised a product', () => {
+  const quote = { karat: 22, ratePerG: '12540', rateEffectiveFrom: '2026-12-03T00:00:00Z',
+    rows: [{ component: '22 KT', kind: 'gold', ratePerG: 12540, weightG: null, valuePaise: null }],
+    subtotalPaise: null, gstPercent: 3, gstPaise: null, grandTotalPaise: 4522400, fixedTotal: true, complete: false };
+  render(<PriceChart product={{ name: 'Bloom Solitaire Ring' }} purity="22 KT" quote={quote} fallbackPricePaise={4522400} />);
+  fireEvent.click(screen.getByRole('button', { name: 'View chart' }));
+  expect(screen.queryByRole('alert')).toBeNull();
+  const table = screen.getByRole('table', { name: 'Price breakdown' });
+  expect(table.querySelector('tbody tr')).toHaveTextContent('22 KT');
+  expect(table.querySelector('tbody tr')).toHaveTextContent('₹12,540/g');
+  expect(screen.getAllByText('On request').length).toBeGreaterThan(2);
+  expect(table).toHaveTextContent('Grand Total₹45,224');
+  expect(screen.getByText(/not itemised in Admin yet/)).toBeInTheDocument();
+});

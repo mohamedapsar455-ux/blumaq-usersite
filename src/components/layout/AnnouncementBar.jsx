@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import RollingGoldRates from './RollingGoldRates';
 
-export default function AnnouncementBar({ items }) {
+export default function AnnouncementBar({ items, rates }) {
   const [idx, setIdx] = useState(0);
   const [exiting, setExiting] = useState(null);
   const current = useRef(0);
+  const hasRates = Boolean(rates?.gold18 && rates?.gold22);
+  const promoOffset = hasRates ? 1 : 0;
+  const count = (items?.length || 0) + promoOffset;
+  const activeIndex = count ? idx % count : 0;
 
   useEffect(() => {
-    const count = items?.length || 0;
     if (count <= 1 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    current.current %= count;
     let transition;
     const interval = setInterval(() => {
       setExiting(current.current);
@@ -16,16 +21,19 @@ export default function AnnouncementBar({ items }) {
       transition = setTimeout(() => setExiting(null), 700);
     }, 3800);
     return () => { clearInterval(interval); clearTimeout(transition); };
-  }, [items?.length]);
+  }, [count]);
 
-  if (!items || items.length === 0) return null;
+  if (count === 0) return null;
 
   return (
     <div className="promo">
-      {items.map((item, i) => (
+      {hasRates && <div className={`pi rate-promo${activeIndex === 0 ? ' on' : ''}${exiting === 0 ? ' out' : ''}`}>
+        <RollingGoldRates rates={rates} />
+      </div>}
+      {(items || []).map((item, i) => (
         <div
           key={i}
-          className={`pi${i === idx ? ' on' : ''}${i === exiting ? ' out' : ''}`}
+          className={`pi${i + promoOffset === activeIndex ? ' on' : ''}${i + promoOffset === exiting ? ' out' : ''}`}
           dangerouslySetInnerHTML={{ __html: item }}
         />
       ))}
