@@ -14,7 +14,7 @@ import useScrollReveal from '@/hooks/useScrollReveal';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect } from 'react';
 
-export default function DefaultLayout() {
+export default function DefaultLayout({ showSeo = true, showFooter = true } = {}) {
   const { categories, rates, announcements, settings } = useSiteData();
   const location = useLocation();
   useLenis();
@@ -39,8 +39,8 @@ export default function DefaultLayout() {
       <AnnouncementBar items={goldRate ? [goldRate, ...promoItems] : promoItems} />
       <Header categories={categories} rates={rates} media={settings?.sections?.find((section) => section.key === 'promo_strip')?.media} />
       <Outlet />
-      <SeoSection />
-      <Footer settings={settings} />
+      {showSeo && <SeoSection />}
+      {showFooter && <Footer settings={settings} />}
       <MobileBottomNav />
       <WhatsAppFAB />
       <BackToTop />

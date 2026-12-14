@@ -3,9 +3,21 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
 
-export default function Footer() {
+const defaultContact = {
+  address: '323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020',
+  phone: '+91 88073 60600',
+  secondPhone: '+91 97912 00916',
+  email: 'blumaqdiamonds@gmail.com',
+};
+
+export default function Footer({ contact } = {}) {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
+  const address = contact?.address ?? defaultContact.address;
+  const phone = contact?.phone ?? defaultContact.phone;
+  const secondPhone = contact?.secondPhone ?? defaultContact.secondPhone;
+  const email = contact?.email ?? defaultContact.email;
+  const telephoneUrl = (value) => `tel:${value.replace(/[^\d+]/g, '')}`;
 
   function handleNewsletter(e) {
     e.preventDefault();
@@ -21,9 +33,9 @@ export default function Footer() {
           <div>
             <BrandLogo />
             <p className="ab">
-              323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020<br />
-              <a href="tel:+918807360600">+91 88073 60600</a> · <a href="tel:+919791200916">+91 97912 00916</a><br />
-              <a href="mailto:blumaqdiamonds@gmail.com">blumaqdiamonds@gmail.com</a>
+              <span aria-label={contact?.addressTitle ? `${contact.addressTitle}: ${address}` : undefined}>{address}</span><br />
+              <a aria-label={contact?.phoneTitle ? `${contact.phoneTitle}: ${phone}` : undefined} href={telephoneUrl(phone)}>{phone}</a> · <a href={telephoneUrl(secondPhone)}>{secondPhone}</a><br />
+              <a aria-label={contact?.emailTitle ? `${contact.emailTitle}: ${email}` : undefined} href={`mailto:${email}`}>{email}</a>
             </p>
             <form className="nlf" onSubmit={handleNewsletter}>
               <input type="email" required placeholder="Email for new arrivals & offers" />
