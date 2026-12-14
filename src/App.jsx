@@ -16,9 +16,11 @@ import AccountPage from '@/pages/AccountPage';
 export default function App() {
   return (
     <Routes>
-      {/* Pages with full header/footer/nav */}
-      <Route path="/our-story" element={<StoryPage />} />
-      <Route path="/best-diamond-jewellery-shop-in-madurai" element={<StoryPage />} />
+      {/* Our Story uses the shared header and controls, with its own shared-style footer. */}
+      <Route element={<DefaultLayout showSeo={false} showFooter={false} />}>
+        <Route path="/our-story" element={<StoryPage />} />
+        <Route path="/best-diamond-jewellery-shop-in-madurai" element={<StoryPage />} />
+      </Route>
       <Route element={<DefaultLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />

@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import DefaultLayout from '../src/components/layout/DefaultLayout.jsx';
 import Footer from '../src/components/layout/Footer.jsx';
 import StoryPage from '../src/pages/StoryPage.jsx';
 import api from '../src/api/client.js';
 
 vi.mock('../src/api/client.js', () => ({ default: { get: vi.fn() } }));
-vi.mock('../src/hooks/useSiteData.js', () => ({ default: () => ({ rates: { gold22: 13000, gold18: 10500 } }) }));
+vi.mock('../src/hooks/useSiteData.js', () => ({ default: () => ({ rates: { gold22: 13000, gold18: 10500 }, categories: [], announcements: [], settings: null }) }));
+vi.mock('../src/hooks/useLenis.js', () => ({ default: () => {} }));
+vi.mock('../src/hooks/useScrollReveal.js', () => ({ default: () => {} }));
+vi.mock('gsap/ScrollTrigger', () => ({ ScrollTrigger: { refresh: vi.fn() } }));
 vi.mock('../src/stores/uiStore.js', () => ({
   default: selector => selector({ openModal() {}, showToast() {} }),
 }));
@@ -66,7 +70,9 @@ describe('Our Story page', () => {
       <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="/" element={<Footer />} />
-          <Route path="/our-story" element={<StoryPage />} />
+          <Route element={<DefaultLayout showSeo={false} showFooter={false} />}>
+            <Route path="/our-story" element={<StoryPage />} />
+          </Route>
         </Routes>
       </MemoryRouter>,
     );
@@ -77,6 +83,10 @@ describe('Our Story page', () => {
     expect(screen.getByRole('heading', { name: 'About the house' })).toBeInTheDocument();
     expect(screen.getByText('Crafted by our family.')).toBeInTheDocument();
     expect(screen.getByAltText('Admin rings').getAttribute('src')).toMatch(/\/api\/assets\/rings-asset\/l$/);
+    expect(document.querySelector('.hdr')).toBeInTheDocument();
+    expect(document.querySelectorAll('.ftr')).toHaveLength(1);
+    expect(screen.getByText('Madurai')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /hello@example.test/ })).toHaveAttribute('href', 'mailto:hello@example.test');
     expect(api.get).toHaveBeenCalledWith(
       '/homepage/our-story',
       expect.objectContaining({ signal: expect.any(Object) }),
