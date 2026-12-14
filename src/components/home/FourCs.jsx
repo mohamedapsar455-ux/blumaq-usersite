@@ -1,4 +1,4 @@
-import { assetUrl } from '@/utils/assets';
+import MediaImage from '@/components/ui/MediaImage';
 import { FALLBACK_FOUR_CS } from '@/utils/fallbackData';
 import useUiStore from '@/stores/uiStore';
 
@@ -22,12 +22,9 @@ export default function FourCs({ cards = [], media } = {}) {
       <div className="know">
         {items.map((item, i) => {
           const c = { ...item, image: media?.['card' + (i + 1)] || item.image };
-          const src = (typeof c.image === 'string' && c.image.startsWith('/'))
-            ? c.image
-            : (assetUrl(c.image, 'm') || '');
           return (
             <a key={c.label} href="#" onClick={handleClick}>
-              <img src={src} alt={c.label} loading="lazy" />
+              <MediaImage asset={c.image} variant="m" fallback={FALLBACK_FOUR_CS[i]?.image} alt={c.label} loading="lazy" />
             </a>
           );
         })}

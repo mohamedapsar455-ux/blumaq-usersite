@@ -1,5 +1,5 @@
 import ShopLink from '@/components/shop/ShopLink';
-import { assetUrl } from '@/utils/assets';
+import MediaImage from '@/components/ui/MediaImage';
 import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 const BENTO_ORDER = ['rings', 'earrings', 'necklaces', 'jhumkas', 'bangles', 'bracelets', 'pendants', 'nosepins'];
@@ -14,13 +14,6 @@ const BENTO_IMAGES = {
   pendants: '/assets/p/BD-P06-1-l.webp',
   nosepins: '/assets/p/BD-NP02-1-l.webp',
 };
-
-function homeImgSrc(cat) {
-  const slug = cat.slug || cat.name?.toLowerCase();
-  const url = assetUrl(cat.homeImage, 'l');
-  if (url) return url;
-  return BENTO_IMAGES[slug] || '';
-}
 
 export default function BentoGrid({ categories, items }) {
   const cats = Array.isArray(categories) ? categories : FALLBACK_CATEGORIES;
@@ -45,7 +38,7 @@ export default function BentoGrid({ categories, items }) {
             const cls = cat.homeTileSize === 'big' ? 'bt big' : cat.homeTileSize === 'tall' ? 'bt tall' : (TILE_CLASSES[slug] || 'bt');
             return (
               <ShopLink key={cat._id || slug} className={cls} to={`/shop?cat=${slug}`}>
-                <img src={homeImgSrc(cat)} alt={cat.name} loading="lazy" data-par="6" />
+                <MediaImage asset={cat.homeImage} variant="l" fallback={BENTO_IMAGES[slug]} alt={cat.name} loading="lazy" data-par="6" />
                 <b>{cat.name}</b>
                 <small>{cat.productCount || cat.stats?.productCount || 0} designs →</small>
               </ShopLink>

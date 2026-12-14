@@ -45,7 +45,7 @@ export default function HomePage() {
       <PromoDuo media={section('promo_duo')?.media} />
       <PromiseBand media={section('promise_band')?.media} />
       <FourCs media={section('know_4cs')?.media} cards={section('know_4cs')?.items} />
-      <CustomerReviews links={customerContent?.rule} />
+      <CustomerReviews summary={settings?.reviewSummary} links={customerContent?.rule} />
       <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
       <CustomerFaq items={customerContent?.items} />
       <StoreBlock media={section('store_block')?.media} />

@@ -8,7 +8,6 @@ import ProductCard from '@/components/ui/ProductCard';
 import LoadingState from '@/components/ui/LoadingState';
 import FilterSidebar from '@/components/shop/FilterSidebar';
 import { PRICE_RANGES } from '@/components/shop/filterOptions';
-import CampaignBanner from '@/components/shop/CampaignBanner';
 import useUiStore from '@/stores/uiStore';
 
 export default function ShopPage() {
@@ -272,7 +271,7 @@ export default function ShopPage() {
               <>
                 <div className="grid">
                   {products.map((p, i) => (
-                    <ProductGridItem key={p._id || p.sku || i} product={p} index={i} campaignImage={shopMedia?.custom} />
+                    <ProductCard key={p._id || p.sku || i} product={p} index={i} eagerImage={i < 4} />
                   ))}
                 </div>
                 <div className="more" style={{ flexDirection: 'column', alignItems: 'center', gap: '8px', display: products.length < total ? '' : 'none' }}>
@@ -314,16 +313,4 @@ export default function ShopPage() {
       )}
     </main>
   );
-}
-
-function ProductGridItem({ product, index, campaignImage }) {
-  if (index === 5) {
-    return (
-      <>
-        <CampaignBanner image={campaignImage} />
-        <ProductCard product={product} index={index} />
-      </>
-    );
-  }
-  return <ProductCard product={product} index={index} eagerImage={index < 4} />;
 }

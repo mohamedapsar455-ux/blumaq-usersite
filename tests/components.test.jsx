@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -14,9 +16,18 @@ import ErrorState from '../src/components/ui/ErrorState.jsx';
 import LoadingState from '../src/components/ui/LoadingState.jsx';
 import MediaImage from '../src/components/ui/MediaImage.jsx';
 import ProductCard from '../src/components/ui/ProductCard.jsx';
-import { staticProductImage } from '../src/utils/assets.js';
+import { assetUrl, staticProductImage } from '../src/utils/assets.js';
 
 describe('MediaImage', () => {
+  it('uses a matching bundled original and thumbnail but keeps replaced assets on the API', () => {
+    const file = '/assets/p/BD-R01-1-l.webp';
+    const checksum = createHash('sha256').update(readFileSync('public' + file)).digest('hex');
+    const asset = { _id: 'test', filename: 'bd-r01-1-l.webp', checksum };
+    expect(assetUrl(asset, 'l')).toBe(file);
+    expect(assetUrl(asset, 's')).toBe('/assets/p/BD-R01-1-s.webp');
+    expect(assetUrl({ ...asset, checksum: 'changed' }, 's')).toContain('/api/assets/test/s');
+  });
+
   it('uses its local fallback when a remote asset fails', () => {
     const { container } = render(<MediaImage asset="missing-asset-id" fallback="/assets/c/dia-1.webp" />);
     const image = container.querySelector('img');

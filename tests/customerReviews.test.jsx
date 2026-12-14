@@ -24,3 +24,9 @@ it('keeps the store link available when the provider fails', async () => {
   expect(await screen.findByText(/Individual reviews/)).toBeVisible();
   expect(screen.getByText(/View all reviews/).href).toContain('Blumaq+Diamonds');
 });
+
+it('shows the overall rating before opening the featured reviews', () => {
+  render(<CustomerReviews summary={{ rating: 4.9, checkedOn: '2026-12-14' }} />);
+  expect(screen.getByText('4.9 / 5')).toBeVisible();
+  expect(screen.getByText(/Overall Google rating/)).toBeVisible();
+});

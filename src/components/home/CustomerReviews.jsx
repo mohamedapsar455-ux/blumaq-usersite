@@ -2,7 +2,7 @@ import { useState } from 'react';
 import api from '@/api/client';
 import defaults from '@/utils/customerContentDefaults';
 
-export default function CustomerReviews({ links }) {
+export default function CustomerReviews({ links, summary }) {
   const [open, setOpen] = useState(false);
   const [reviews, setReviews] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,15 @@ export default function CustomerReviews({ links }) {
           <span className="customer-review-mark" aria-hidden="true">G</span>
           <div>
             <strong>Rated by our customers on Google</strong>
-            <p>Read what Madurai says about Blumaq</p>
+            {summary?.rating > 0 && summary.rating <= 5 ? (
+              <div className="review-score">
+                <b>{summary.rating.toFixed(1)} / 5</b>
+                <span className="review-stars" aria-hidden="true" style={{ '--score': summary.rating * 20 + '%' }}>★★★★★</span>
+                <small>Overall Google rating · {new Date(summary.checkedOn).toLocaleDateString('en-IN', {
+                  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
+                })}</small>
+              </div>
+            ) : <p>Read what Madurai says about Blumaq</p>}
           </div>
           <div className="customer-review-actions">
             <button type="button" className="btn line sm" aria-expanded={open}

@@ -1,5 +1,5 @@
 import ShopLink from '@/components/shop/ShopLink';
-import { assetUrl } from '@/utils/assets';
+import MediaImage from '@/components/ui/MediaImage';
 import { FALLBACK_CATEGORIES, FALLBACK_BRIDAL_STORY } from '@/utils/fallbackData';
 
 const BRIDAL_STORY = {
@@ -9,8 +9,6 @@ const BRIDAL_STORY = {
 };
 
 function thumbSrc(cat) {
-  const url = assetUrl(cat.thumbImage, 's');
-  if (url) return url;
   const fb = FALLBACK_CATEGORIES.find((f) => f.slug === (cat.slug || cat.name?.toLowerCase()));
   return fb?.thumb || '';
 }
@@ -26,7 +24,7 @@ export default function StoriesStrip({ categories, bridalImage }) {
         return (
           <ShopLink key={cat._id || slug} className="story" to={`/shop?cat=${slug}`}>
             <div className="rg">
-              <span><img src={thumbSrc(cat)} alt="" /></span>
+              <span><MediaImage asset={cat.thumbImage} variant="s" fallback={thumbSrc(cat)} alt="" /></span>
             </div>
             {cat.name}
           </ShopLink>
@@ -34,7 +32,7 @@ export default function StoriesStrip({ categories, bridalImage }) {
       })}
       <ShopLink className="story" to={BRIDAL_STORY.href}>
         <div className="rg">
-          <span><img src={assetUrl(bridalImage, 's') || FALLBACK_BRIDAL_STORY} alt="" /></span>
+          <span><MediaImage asset={bridalImage} variant="s" fallback={FALLBACK_BRIDAL_STORY} alt="" /></span>
         </div>
         {BRIDAL_STORY.name}
       </ShopLink>

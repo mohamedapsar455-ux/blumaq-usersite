@@ -512,12 +512,27 @@
 
 .brand-logo { display: block; height: 100%; width: auto; aspect-ratio: 4; }
 .ckh .logo { height: clamp(25px, 8vw, 40px); }
-.ftr .brand-logo {
-  box-sizing: content-box;
-  width: min(calc(100% - 20px), 188px);
-  height: auto;
-  padding: 7px 10px;
-  margin-bottom: 14px;
-  border-radius: 8px;
-  background: white;
+.ftr .brand-logo { width: min(100%, 208px); height: auto; margin-bottom: 14px; }
+.ftr .brand-logo > svg:not(:first-of-type) { filter: invert(1); mix-blend-mode: screen; }
+.review-score { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; margin-top: 5px; }
+.review-score b { color: var(--navy); font-size: 17px; }
+.review-score small { color: var(--mute); font-size: 12px; }
+.review-stars {
+  position: relative;
+  color: #e6ded2;
+  font: 19px/1 Arial, sans-serif;
+  letter-spacing: 2px;
+}
+.review-stars::before {
+  content: '★★★★★';
+  position: absolute;
+  width: var(--score);
+  overflow: hidden;
+  color: #bc7910;
+}
+@media (max-width: 600px) {
+  .customer-review-card { padding: 14px; gap: 12px; }
+  .customer-review-card > div:first-of-type { flex: 1; min-width: 155px; }
+  .customer-review-actions { width: 100%; gap: 8px; }
+  .customer-review-actions .btn { flex: 1; padding-inline: 6px; font-size: 10px; }
 }

@@ -198,8 +198,8 @@ export default function ProductPage() {
   const catSlug = p.category?.slug || '';
   const catName = p.category?.name || '';
   const images = (p.images || []).map((im) => ({
-    url: im.asset ? assetUrl(im.asset._id || im.asset, 'l') : '',
-    thumbUrl: im.asset ? assetUrl(im.asset._id || im.asset, 's') : '',
+    url: im.asset ? assetUrl(im.asset, 'l') : '',
+    thumbUrl: im.asset ? assetUrl(im.asset, 's') : '',
   })).filter((im) => im.url);
   const localProductImage = staticProductImage(p.sku, 'l');
   if (!images.length && localProductImage) {
