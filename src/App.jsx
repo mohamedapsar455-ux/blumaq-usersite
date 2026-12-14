@@ -1,3 +1,4 @@
+import StoryPage from './pages/StoryPage';
 import { Routes, Route } from 'react-router-dom';
 import DefaultLayout from '@/components/layout/DefaultLayout';
 import CartLayout from '@/components/layout/CartLayout';
@@ -16,6 +17,8 @@ export default function App() {
   return (
     <Routes>
       {/* Pages with full header/footer/nav */}
+      <Route path="/our-story" element={<StoryPage />} />
+      <Route path="/best-diamond-jewellery-shop-in-madurai" element={<StoryPage />} />
       <Route element={<DefaultLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />

@@ -69,6 +69,7 @@ export default function Footer() {
 
           {/* Help column */}
           <FooterCol title="Help">
+            <li><Link to="/our-story">Our Story</Link></li>
             <li><Link to="/contact">Contact us</Link></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>Book an appointment</a></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('sizer'); }}>Ring size guide</a></li>

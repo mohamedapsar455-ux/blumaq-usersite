@@ -31,7 +31,7 @@ export default function BrandVideo({ video, poster }) {
         <h2 id="brand-video-heading">Every piece begins with <em>one perfect diamond</em></h2>
         <p>From hand-selecting dosham-free stones to setting them one by one in 18K gold — this is how Blumaq jewellery is made.</p>
         <div className="brand-video-actions">
-          <a className="btn gold" href="#blumaq-story">Our story <Icon name="arr" className="s" /></a>
+          <Link className="btn gold" to="/our-story">Our story <Icon name="arr" className="s" /></Link>
           <Link className="btn lt" to="/contact">Visit the store</Link>
         </div>
       </div>
