@@ -94,7 +94,7 @@ describe('CartPage', () => {
 
   it('renders logo link in checkout header', () => {
     render(<MemoryRouter><CartPage /></MemoryRouter>);
-    const logo = screen.getByAltText('Blumaq Diamonds');
-    expect(logo).toHaveAttribute('src', '/assets/img/logo-ink.png');
+    const logo = screen.getByRole('img', { name: 'Blumaq Diamonds' });
+    expect(logo.querySelector('image')).toHaveAttribute('href', '/assets/img/bmd-brand.webp');
   });
 });

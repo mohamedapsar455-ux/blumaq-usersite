@@ -1,3 +1,4 @@
+import BrandLogo from './BrandLogo';
 import { Link } from 'react-router-dom';
 
 export default function CheckoutHeader({ step = 0 }) {
@@ -6,8 +7,8 @@ export default function CheckoutHeader({ step = 0 }) {
   return (
     <header className="ckh">
       <div className="wrap ckh-in">
-        <Link className="logo" to="/" style={{ height: 32 }}>
-          <img src="/assets/img/logo-ink.png" alt="Blumaq Diamonds" />
+        <Link className="logo" to="/">
+          <BrandLogo />
         </Link>
         <div className="steps">
           {steps.map((s, i) => (

@@ -1,3 +1,4 @@
+import BrandLogo from './BrandLogo';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SearchBar from './SearchBar';
@@ -34,7 +35,7 @@ export default function Header({ categories = [], rates, media }) {
 
         {/* Logo */}
         <Link className="logo" to="/" aria-label="Blumaq Diamonds home">
-          <img src="/assets/img/logo-ink.png" alt="Blumaq Diamonds" width="330" height="83" />
+          <BrandLogo />
         </Link>
 
         {/* Header icons (right) */}
