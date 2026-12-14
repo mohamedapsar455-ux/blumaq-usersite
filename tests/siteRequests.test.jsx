@@ -2,10 +2,37 @@ import { expect, it, vi } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import useSiteData from '../src/hooks/useSiteData';
 import useHomepageData from '../src/hooks/useHomepageData';
+import useStoreRefresh from '../src/hooks/useStoreRefresh';
 import api from '../src/api/client';
 import { getHomepage } from '../src/api/siteRequests';
 
 vi.mock('../src/api/client', () => ({ default: { get: vi.fn() } }));
+
+it('shares one background refresh timer across consumers and refreshes on focus', () => {
+  const hiddenDescriptor = Object.getOwnPropertyDescriptor(document, 'hidden');
+  vi.useFakeTimers();
+  Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+  const timer = vi.spyOn(window, 'setInterval');
+  const first = renderHook(useStoreRefresh);
+  const second = renderHook(useStoreRefresh);
+
+  try {
+    expect(timer).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(60000));
+    expect(first.result.current).toBe(1);
+    expect(second.result.current).toBe(1);
+    act(() => window.dispatchEvent(new Event('focus')));
+    expect(first.result.current).toBe(2);
+    expect(second.result.current).toBe(2);
+  } finally {
+    first.unmount();
+    second.unmount();
+    timer.mockRestore();
+    vi.useRealTimers();
+    if (hiddenDescriptor) Object.defineProperty(document, 'hidden', hiddenDescriptor);
+    else delete document.hidden;
+  }
+});
 
 it('allows another request after a failed read', async () => {
   api.get.mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce('retry');
