@@ -1,5 +1,5 @@
 export default {
-  "reviewsUrl": "https://www.google.com/maps/search/?api=1&query=Blumaq+Diamonds+Anna+Nagar+Madurai",
+  "reviewsUrl": "https://www.google.com/maps/place/Blumaq+Diamonds/@9.9190109,78.1484064,17z/data=!4m8!3m7!1s0x3b00c50670323db5:0xc6eaf5f0aa3ff278!8m2!3d9.9190109!4d78.1484064!9m1!1b1!16s%2Fg%2F11txlqtpkj?entry=ttu",
   "writeReviewUrl": "https://www.google.com/maps/search/?api=1&query=Blumaq+Diamonds+Anna+Nagar+Madurai",
   "instagramUrl": "https://www.instagram.com/blumaqdiamonds/",
   "faq": [

@@ -3,6 +3,27 @@ import ShopLink from '@/components/shop/ShopLink';
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
 
+const motifs = {
+  all: 'M2 5h20M2 5q10 23 20 0M5 11l-2 3m6 1-1 4m7-4 1 4m3-8 2 3M12 16l-2 3 2 3 2-3z',
+  rings: 'M8 5l2-3h4l2 3-4 4zM8 5h8M12 9a6.5 6.5 0 1 0 .01 0',
+  earrings: 'M6 3a2 2 0 1 0 .01 0M18 3a2 2 0 1 0 .01 0M6 8Q-2 21 6 21T6 8M18 8q-8 13 0 13t0-13',
+  jhumkas: 'M12 2a2.5 2.5 0 1 0 .01 0M12 7v2M4 17a8 8 0 0 1 16 0zM9 17q0-8 3-8t3 8M5 19v1m4-1v2m6-2v2m4-2v1',
+  necklaces: 'M2 3q0 10 10 13Q22 13 22 3M5 3q0 8 7 10 7-2 7-10M12 16l-3 3 3 3 3-3z',
+  pendants: 'M4 2l8 10 8-10M12 12l-4 5 4 5 4-5zM8 17h8',
+  bangles: 'M10 4a8 8 0 1 0 .01 0M14 4a8 8 0 1 0 .01 0',
+  bracelets: 'M9 4a8 8 0 1 0 6 0M9 4l3-2 3 2-3 3zM4 13h3m10 0h3m-8 5v3',
+  'nose-pins': 'M17 5a9 9 0 1 0 4 8M18 5l-3 4 3 3 4-3zM15 9h7',
+  bridal: 'M2 7l5 4 5-8 5 8 5-4-3 11H5zM6 21h12M12 11l-2 3 2 2 2-2z',
+  gifts: 'M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C-2 8 8-5 12 8c14 0 4-13 0 0',
+};
+
+function Motif({ name }) {
+  return <svg className="nav-motif" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.25" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+    <path d={motifs[name] || motifs.all} />
+  </svg>;
+}
+
 const PRICE_RANGES = [
   { key: 'u25', label: 'Under ₹25,000' },
   { key: '25-50', label: '₹25,000 – ₹50,000' },
@@ -141,14 +162,14 @@ export default function MegaMenu({ categories = [], rates, media }) {
       <div className="wrap navbar-in">
         {/* All Jewellery mega */}
         <div className="mi">
-          <ShopLink className="nl" to="/shop">All Jewellery</ShopLink>
+          <ShopLink className="nl" to="/shop"><Motif name="all" />All Jewellery</ShopLink>
           <AllJewelleryMega categories={categories} featured={allFeatured} />
         </div>
 
         {/* Per-category megas */}
         {categories.map((cat) => (
           <div className="mi" key={cat.slug}>
-            <ShopLink className="nl" to={`/shop?cat=${cat.slug}`}>{cat.name}</ShopLink>
+            <ShopLink className="nl" to={`/shop?cat=${cat.slug}`}><Motif name={cat.slug} />{cat.name}</ShopLink>
             <CategoryMega category={cat} featured={cat.featuredProducts?.map((product) => ({
               href: `/product/${product.slug}`,
               img: assetUrl(product.thumbnail, 's') || PLACEHOLDER_SRC,
@@ -158,8 +179,8 @@ export default function MegaMenu({ categories = [], rates, media }) {
         ))}
 
         {/* Standalone links */}
-        <Link className="nl" to="/shop?tag=Bridal">Bridal</Link>
-        <Link className="nl" to="/shop?price=u25">Gifts</Link>
+        <Link className="nl" to="/shop?tag=Bridal"><Motif name="bridal" />Bridal</Link>
+        <Link className="nl" to="/shop?price=u25"><Motif name="gifts" />Gifts</Link>
 
         {/* Gold rate */}
         {rateText && (

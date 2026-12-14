@@ -468,3 +468,44 @@
 .appointment-days [aria-pressed="true"] strong { color: white; }
 .appointment button:disabled { opacity: .45; cursor: default; }
 .appointment [role="alert"] { color: var(--err); }
+
+/* Storefront header */
+.hdr { --wine: #801e26; }
+.hdr .hi, .hdr .hsearch > svg { color: var(--wine); }
+.hdr .hi .bd { background: var(--wine); }
+.hdr .hi > svg { stroke-width: 1.4; }
+.hdr .logo { height: clamp(32px, 9vw, 40px); }
+.hdr .navbar { background: white; color: var(--ink); border-top: 1px solid #f4efed; }
+.hdr .navbar-in { justify-content: space-between; }
+.hdr .navbar a.nl { color: #332727; padding: 0 3px; gap: 5px; white-space: nowrap; font-weight: 400; letter-spacing: 0; }
+.hdr .navbar a.nl:hover, .hdr .mi:hover > a.nl { color: var(--wine); }
+.hdr .navbar a.nl::after { background: var(--wine); left: 3px; right: 3px; bottom: 2px; }
+.hdr .navbar .rate { margin-left: 0; color: var(--wine); white-space: nowrap; }
+.nav-motif { width: 19px; height: 19px; flex: none; }
+@media (min-width: 900px) {
+  .hdr .logo { height: 52px; }
+  .hdr .hl { width: min(100%, 380px); min-width: 0; }
+  .hdr .hsearch { border-radius: 30px; border-color: #ded9d8; min-width: 0; }
+  .hdr .hsearch input { min-width: 0; }
+  .hdr .hsearch:focus-within { border-color: var(--wine); }
+  .hdr .hicons .hi { display: flex !important; }
+}
+@media (max-width: 1280px) {
+  .hdr .nav-motif { width: 16px; height: 16px; }
+  .hdr .navbar a.nl { font-size: 12px; gap: 3px; padding: 0 1px; }
+  .hdr .navbar .rate { display: none; }
+}
+@media (max-width: 1000px) {
+  .hdr .nav-motif { display: none; }
+}
+@media (max-width: 899px) {
+  .hdr .hdr-top { gap: 4px; }
+  .hdr .logo { height: min(40px, calc((100vw - 210px) / 4)); }
+}
+
+#google-feedback { padding-top: 16px; font-size: 14px; }
+#google-feedback > a { display: inline-block; margin-top: 14px; text-decoration: underline; }
+.feedback-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+.feedback-grid article { background: white; padding: 22px; border: 1px solid var(--line); border-radius: var(--r); overflow-wrap: anywhere; }
+.feedback-grid [role=img] { display: block; color: #a46b10; font-size: 19px; letter-spacing: 2px; margin: 5px 0 10px; }
+.feedback-grid p { line-height: 1.7; white-space: pre-line; }

@@ -1,6 +1,28 @@
+import { useState } from 'react';
+import api from '@/api/client';
 import defaults from '@/utils/customerContentDefaults';
 
 export default function CustomerReviews({ links }) {
+  const [open, setOpen] = useState(false);
+  const [reviews, setReviews] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const url = links?.reviewsUrl || defaults.reviewsUrl;
+
+  async function toggleReviews() {
+    setOpen(!open);
+    if (open || loading || reviews?.length) return;
+    setLoading(true);
+    try {
+      const response = await api.get('/homepage/reviews');
+      const items = response.data?.data;
+      setReviews(Array.isArray(items) ? items : []);
+    } catch {
+      setReviews([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <section className="sec" aria-labelledby="customer-reviews-heading">
       <div className="wrap">
@@ -17,9 +39,24 @@ export default function CustomerReviews({ links }) {
             <p>Read what Madurai says about Blumaq</p>
           </div>
           <div className="customer-review-actions">
-            <a className="btn line sm" href={links?.reviewsUrl || defaults.reviewsUrl} target="_blank" rel="noreferrer">Read reviews</a>
+            <button type="button" className="btn line sm" aria-expanded={open}
+              aria-controls="google-feedback" onClick={toggleReviews}>{open ? 'Hide reviews' : 'Read reviews'}</button>
             <a className="btn navy sm" href={links?.writeReviewUrl || defaults.writeReviewUrl} target="_blank" rel="noreferrer">Write a review</a>
           </div>
+        </div>
+        <div id="google-feedback" hidden={!open} aria-live="polite">
+          {loading ? <p role="status">Loading reviews…</p> : reviews?.length ? (
+            <div className="feedback-grid">
+              {reviews.map(({ author, profile, rating, feedback }, i) => (
+                <article key={author + i}>
+                  <strong>{profile ? <a href={profile} target="_blank" rel="noreferrer">{author}</a> : author}</strong>
+                  <span role="img" aria-label={rating + ' out of 5 stars'}>{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
+                  <p>{feedback}</p>
+                </article>
+              ))}
+            </div>
+          ) : <p>Individual reviews are available on Google Maps.</p>}
+          <a className="lk" href={url} target="_blank" rel="noreferrer">View all reviews on Google Maps ↗</a>
         </div>
       </div>
     </section>
