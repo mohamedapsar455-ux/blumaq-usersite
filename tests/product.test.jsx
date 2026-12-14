@@ -1,3 +1,4 @@
+import PriceChart from '../src/pages/PriceChart.jsx';
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -148,7 +149,10 @@ describe('ProductPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
-    expect(screen.getByText('Select size')).toBeInTheDocument();
+    const options = screen.getByText('Select size').parentElement.options;
+    expect(Array.from(options, option => option.text).slice(1)).toEqual(
+      Array.from({ length: 21 }, (_, index) => String(index + 6)),
+    );
   });
 
   it('renders buy buttons', async () => {
@@ -261,4 +265,17 @@ describe('ProductPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { level: 1, name: mockProduct.name })).toBeInTheDocument();
   });
+});
+
+it('uses a dated matching reference only when the product has no gold rate', () => {
+  const rates = [{ metal: 'gold', karat: 18, ratePerG: { $numberDecimal: '10265' }, effectiveFrom: '2026-12-02T18:30:00Z' }];
+  const product = { goldKarat: 18, pricePaise: 4522400, taxPercent: 3 };
+  const { rerender } = render(<PriceChart product={product} purity="18 KT" rates={rates} />);
+  expect(screen.getByText('10265 ₹/g')).toBeInTheDocument();
+  expect(screen.getByText(/reference rate as of 3 Dec 2026/)).toBeInTheDocument();
+  expect(screen.queryByText('VA Charges')).toBeNull();
+  expect(screen.getByText('₹45,224')).toBeInTheDocument();
+  rerender(<PriceChart product={{ ...product, goldRatePerG: 9500 }} purity="18 KT" rates={rates} />);
+  expect(screen.getByText('9500 ₹/g')).toBeInTheDocument();
+  expect(screen.queryByText(/reference rate/)).toBeNull();
 });

@@ -9,9 +9,17 @@ const data = {
   sizes: ['12'], purities: ['18 KT'], solitaire: true,
 };
 
-it('requests an advance link without charging the budget', async () => {
+it.each(['12', '12.5'])('submits the requested size %s with the quote', async requested => {
+  api.post.mockClear();
   render(<Customization data={data} />);
   const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const dropdown = screen.getByLabelText(/Product size/);
+  change(/Other product size/, '12.5');
+  expect(dropdown.value).toBe('');
+  if (requested === '12') {
+    change(/Product size/, '12');
+    expect(screen.getByLabelText(/Other product size/).value).toBe('');
+  }
   change(/Gauge type/, 'Metal');
   change(/Diamond size/, '0.5');
   change(/Budget/, '25000');
@@ -24,7 +32,7 @@ it('requests an advance link without charging the budget', async () => {
   await waitFor(() => expect(api.post).toHaveBeenCalledOnce());
   const [url, body] = api.post.mock.calls[0];
   expect(url).toBe('/enquiries/product');
-  expect(body.message).toContain('18 KT Rose gold | GH-SI | Size 12 | Metal gauge | 0.5 ct solitaire | Budget INR 25000 | Send online advance payment link');
+  expect(body.message).toContain('18 KT Rose gold | GH-SI | Size ' + requested + ' | Metal gauge | 0.5 ct solitaire | Budget INR 25000 | Send online advance payment link');
   expect(await screen.findByText('Request received')).toBeInTheDocument();
 });
 
