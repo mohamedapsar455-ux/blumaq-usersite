@@ -228,6 +228,12 @@ describe('ShopPage', () => {
 });
 
 describe('CategoryPage', () => {
+  it('starts all six collections with real pictures while settings load', () => {
+    const { container } = render(<MemoryRouter><CategoryPage /></MemoryRouter>);
+    const images = [...container.querySelectorAll('.posters img')];
+    expect(images).toHaveLength(6);
+    expect(images.every(image => image.getAttribute('src').startsWith('/assets/b/'))).toBe(true);
+  });
   it('renders category heading', async () => {
     render(
       <MemoryRouter><CategoryPage /></MemoryRouter>,
