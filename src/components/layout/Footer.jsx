@@ -1,10 +1,8 @@
-import { assetUrl } from '@/utils/assets';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
 
-export default function Footer({ settings } = {}) {
-  const media = settings?.sections?.find(section => section.key === 'promo_strip')?.media;
+export default function Footer() {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
 
@@ -20,7 +18,7 @@ export default function Footer({ settings } = {}) {
         <div className="fgrid">
           {/* Brand column */}
           <div>
-            <img className="fl" src={assetUrl(media?.logo, 'm') || '/assets/img/bmd-logo.webp'} alt="Blumaq Diamonds" width="384" height="360" />
+            <img className="fl" src="/assets/img/logo-white.png" alt="Blumaq Diamonds" width="152" height="38" />
             <p className="ab">
               323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020<br />
               <a href="tel:+918807360600">+91 88073 60600</a> · <a href="tel:+919791200916">+91 97912 00916</a><br />

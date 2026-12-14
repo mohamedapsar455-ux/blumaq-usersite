@@ -18,7 +18,7 @@ const mockProduct = {
   shortDescription: 'A stunning solitaire ring with natural diamond.',
   isBridal: false,
   tags: ['Bestseller'],
-  category: { _id: 'c1', name: 'Rings', slug: 'rings' },
+  category: { _id: 'c1', name: 'Rings', slug: 'rings', lifestyleImage: 'shared', reelVideo: 'category-video' },
   images: [
     { asset: { _id: 'a1', filename: 'img1.webp', mimeType: 'image/webp', variants: {} } },
     { asset: { _id: 'a2', filename: 'img2.webp', mimeType: 'image/webp', variants: {} } },
@@ -123,7 +123,9 @@ describe('ProductPage', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
     expect(container.querySelector('.gal')).toBeInTheDocument();
-    expect(container.querySelectorAll('.gslide').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('.gslide')).toHaveLength(2);
+    expect(container.querySelectorAll('.gthumbs button')).toHaveLength(2);
+    expect(container.querySelector('.gal video')).toBeNull();
     expect(container.querySelectorAll('.gthumbs button').length).toBeGreaterThanOrEqual(2);
   });
 
@@ -273,7 +275,7 @@ it('uses a dated matching reference only when the product has no gold rate', () 
   const { rerender } = render(<PriceChart product={product} purity="18 KT" rates={rates} />);
   expect(screen.getByText('10265 ₹/g')).toBeInTheDocument();
   expect(screen.getByText(/reference rate as of 3 Dec 2026/)).toBeInTheDocument();
-  expect(screen.queryByText('VA Charges')).toBeNull();
+  expect(screen.getByText('VA Charges').closest('tr')).toHaveTextContent('On request');
   expect(screen.getByText('₹45,224')).toBeInTheDocument();
   rerender(<PriceChart product={{ ...product, goldRatePerG: 9500 }} purity="18 KT" rates={rates} />);
   expect(screen.getByText('9500 ₹/g')).toBeInTheDocument();

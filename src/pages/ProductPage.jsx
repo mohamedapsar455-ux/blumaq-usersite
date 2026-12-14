@@ -92,7 +92,6 @@ export default function ProductPage() {
   const [stickyShow, setStickyShow] = useState(false);
 
   const galleryRef = useRef(null);
-  const galleryVideoRef = useRef(null);
   const buyRef = useRef(null);
   const sizeRef = useRef(null);
   const recentRef = useRef(null);
@@ -104,6 +103,7 @@ export default function ProductPage() {
         const p = await loadProductDetails(productCode);
         if (!cancelled) {
           setProduct(p);
+          setGalleryIdx(0);
           setLoadedCode(productCode);
           setFailure(null);
           document.title = `${p.name} | Blumaq Diamonds`;
@@ -169,22 +169,6 @@ export default function ProductPage() {
     return () => obs.disconnect();
   }, [product]);
 
-  useEffect(() => {
-    const video = galleryVideoRef.current;
-    if (!video) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-        video.play().catch(() => { /* The browser may block autoplay. */ });
-      } else {
-        video.pause();
-      }
-    }, { threshold: 0.5 });
-    observer.observe(video);
-    return () => {
-      observer.disconnect();
-      video.pause();
-    };
-  }, [product, settings, loading]);
 
   if (loading) return (
     <main><div className="wrap" style={{ paddingTop: 14 }}>
@@ -214,11 +198,7 @@ export default function ProductPage() {
   if (!images.length && localProductImage) {
     images.push({ url: localProductImage, thumbUrl: staticProductImage(p.sku, 's') || localProductImage });
   }
-  const lifestyle = p.category?.lifestyleImage;
-  if (lifestyle) images.push({ url: assetUrl(lifestyle, 'l'), thumbUrl: assetUrl(lifestyle, 's') });
-  const reel = settings?.sections?.find((section) => section.key === 'reels')?.videos
-    ?.find((entry) => entry.video?._id === p.category?.reelVideo);
-  const totalSlides = images.length + (reel ? 1 : 0);
+  const totalSlides = images.length;
   const sizes = getSizes(catSlug);
   const showSize = needsSize(catSlug);
 
@@ -279,7 +259,7 @@ export default function ProductPage() {
         <div className="pdp">
           {/* Gallery */}
           <div className="gal">
-            <div className="gtrack" ref={galleryRef} onScroll={handleGalleryScroll}>
+            <div className="gtrack" key={p.sku} ref={galleryRef} onScroll={handleGalleryScroll}>
               {images.map((im, i) => (
                 <div className="gslide" key={i} onMouseMove={(event) => {
                   const slide = event.currentTarget;
@@ -292,26 +272,13 @@ export default function ProductPage() {
                   <div className="lens" style={{ backgroundImage: `url(${im.url})` }} />
                 </div>
               ))}
-              {reel && (
-                <div className="gslide" data-v>
-                  <video
-                    ref={galleryVideoRef}
-                    src={assetUrl(reel.video)}
-                    preload="none"
-                    poster={assetUrl(reel.poster) || undefined}
-                    muted
-                    loop
-                    playsInline
-                  />
-                </div>
-              )}
             </div>
 
             <button className={`wl${hasWish ? ' on' : ''}`} onClick={handleWish}>
               <Icon name="heart" />
             </button>
 
-            <span className="gcount">{galleryIdx + 1} / {totalSlides}</span>
+            {totalSlides > 1 && <span className="gcount">{galleryIdx + 1} / {totalSlides}</span>}
 
             <div className="gthumbs">
               {images.map((im, i) => (
@@ -319,15 +286,6 @@ export default function ProductPage() {
                   <MediaImage asset={im.thumbUrl} fallback={staticProductImage(p.sku, 's') || localProductImage} alt="" />
                 </button>
               ))}
-              {reel && (
-                <button
-                  className={galleryIdx === images.length ? 'on' : ''}
-                  onClick={() => scrollGallery(images.length)}
-                >
-                  <MediaImage asset={reel.poster} variant="s" />
-                  <span className="pl"><Icon name="play" className="s" /></span>
-                </button>
-              )}
             </div>
 
             <div className="certs">

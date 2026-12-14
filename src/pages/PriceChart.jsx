@@ -34,20 +34,19 @@ export default function PriceChart({ product, purity, rates }) {
     ['GST', measure(p.taxPercent, '%'), null, p.taxPaise],
   ];
 
-  const available = rows.filter(([, rate, weight, value]) => rate || weight || amount(value));
   return <div className="product-pricing">
     <table aria-label="Price breakdown">
       <thead><tr>{['Component', 'Rate', 'Weight', 'Final Value'].map(label =>
         <th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{available.map(([label, rate, weight, value]) =>
+      <tbody>{rows.map(([label, rate, weight, value]) =>
         <tr key={label}>
           <th scope="row">{label}</th><td>{rate ?? '—'}</td><td>{weight ?? '—'}</td>
-          <td>{amount(value) ?? '—'}</td>
+          <td>{amount(value) ?? 'On request'}</td>
         </tr>)}</tbody>
       <tfoot><tr><th scope="row" colSpan={3}>Grand Total</th><td>{amount(p.pricePaise) ?? '—'}</td></tr></tfoot>
     </table>
     {showReference && <p className="pnote">{gold} reference rate{date && ' as of ' + date}. The listed total is fixed.</p>}
-    {rows.some(row => row[3] == null) && <p className="pnote">Contact us for the full itemised quote.</p>}
+    {rows.some(row => row[3] == null) && <p className="pnote">Amounts marked “On request” are not itemised in the catalogue. Contact us for a breakdown.</p>}
     {gold !== 'Gold' && gold !== purity && <p role="status">Prices shown are for {gold}. Enquire for {purity} pricing.</p>}
   </div>;
 }
