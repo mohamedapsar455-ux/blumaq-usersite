@@ -85,7 +85,7 @@ export default function ShopPage() {
         setLoadingMore(false);
       }
     }
-  }, []);
+  }, [setLoading, setProducts, setTotal, setPageState]);
 
   useEffect(() => {
     const refresh = () => fetchProducts(queryKey, 1, false);
