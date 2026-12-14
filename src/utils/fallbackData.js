@@ -34,6 +34,8 @@ export const FALLBACK_CATEGORIES = [
 ];
 
 export const FALLBACK_POSTERS = {
+  categoryNew: '/assets/b/model-blue.webp',
+  categorySignature: '/assets/b/custom.webp',
   bridal: '/assets/b/bridal-blue.webp',
   everyday: '/assets/b/model-red2.webp',
   temple: '/assets/b/jhumka-hero.webp',

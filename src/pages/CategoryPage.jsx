@@ -1,3 +1,4 @@
+import { FALLBACK_POSTERS, FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import useSiteData from '@/hooks/useSiteData';
 import { formatPrice } from '@/utils/format';
@@ -48,7 +49,7 @@ export default function CategoryPage() {
                 style={{ '--d': `${(i % 2) * 90}ms` }}
               >
                 <Link className="im" to={`/shop?cat=${cat.slug}`}>
-                  <MediaImage asset={cat.thumbImage} variant="s" loading="lazy" alt={cat.name} />
+                  <MediaImage asset={cat.thumbImage} fallback={FALLBACK_CATEGORIES.find(item => item.slug === cat.slug)?.thumb} variant="s" loading="lazy" alt={cat.name} />
                 </Link>
                 <div className="tx">
                   <h3><Link to={`/shop?cat=${cat.slug}`}>{cat.name}</Link></h3>
@@ -84,7 +85,7 @@ export default function CategoryPage() {
         <div className="posters">
           {COLLECTIONS.map((col) => (
             <Link key={col.tag} className="poster" to={`/shop?tag=${col.tag}`}>
-              <MediaImage asset={media?.[col.slot]} variant="l" alt="" loading="lazy" />
+              <MediaImage asset={media?.[col.slot]} fallback={FALLBACK_POSTERS[col.slot]} variant="l" alt="" loading="lazy" />
               <div className="tx">
                 <span className="k">Collection</span>
                 <h3>{col.title}</h3>
