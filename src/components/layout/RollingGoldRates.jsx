@@ -31,8 +31,8 @@ export default function RollingGoldRates({ rates, compact = false }) {
   return <span className={`rolling-gold-rates${compact ? ' compact' : ''}`} aria-label={entries.map(({ karat, value }) => `Gold ${karat} karat ${numberFormat.format(Math.round(value))} rupees per gram, ${rateDate(rates, karat)}`).join('; ')}>
     {entries.map(({ karat, value }, index) => (
       <span className="rolling-gold-rate" key={karat}>
-        {index > 0 && <span className="rolling-rate-divider" aria-hidden="true">·</span>}
-        <b>Gold {karat}K</b><span className="rolling-currency" aria-hidden="true">₹</span><RollingNumber value={value} /><span>/g</span>
+        {index > 0 && <span className="rolling-rate-divider" aria-hidden="true">,</span>}
+        <b>Gold {karat}K</b><span className="rolling-currency" aria-hidden="true">{'\u20B9'}</span><RollingNumber value={value} /><span>/g</span>
         {rateDate(rates, karat) && <small>· {rateDate(rates, karat)}</small>}
       </span>
     ))}

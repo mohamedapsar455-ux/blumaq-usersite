@@ -72,10 +72,12 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .promo .pi.out{opacity:0;transform:translateY(-100%)}
 .promo b{color:var(--gold2);font-weight:500}
 .rolling-gold-rates{display:inline-flex;align-items:center;gap:clamp(8px,1.6vw,22px);white-space:nowrap;font-variant-numeric:tabular-nums}
-.rolling-gold-rate{display:inline-flex;align-items:center;gap:4px}
+.rolling-gold-rates{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+.rolling-gold-rates::-webkit-scrollbar{display:none}
+.rolling-gold-rate{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
 .rolling-gold-rate b{color:var(--gold2);font-weight:500}
 .rolling-gold-rate small{font-size:inherit;opacity:.8}
-.rolling-rate-divider{opacity:.55}
+.rolling-rate-divider{opacity:.7}
 .rolling-number{display:inline-flex;align-items:center;line-height:1em;vertical-align:bottom}
 .rolling-digit-window{display:inline-block;height:1em;overflow:hidden;vertical-align:bottom}
 .rolling-digit-strip{display:flex;flex-direction:column;transition:transform .85s cubic-bezier(.2,.75,.25,1)}
@@ -812,9 +814,10 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .product-current-price span { color:var(--mute); }
 .product-current-price strong { color:var(--navy); font-size:22px; font-weight:700; }
 .view-price-chart { min-height:40px; padding:8px 16px; }
-.price-chart-backdrop { position:fixed; z-index:1100; inset:0; display:grid; place-items:center; padding:20px; background:rgb(5 9 35 / 58%); }
-.price-chart-dialog { width:min(900px,100%); max-height:min(86vh,760px); overflow:auto; padding:clamp(18px,4vw,32px); border-radius:12px; background:#fff; box-shadow:0 24px 80px rgb(0 0 0 / 25%); }
-.price-chart-dialog header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
+.price-chart-backdrop { position:fixed; z-index:1100; inset:0; display:flex; align-items:center; justify-content:center; overflow-y:auto; overscroll-behavior:contain; padding:clamp(8px,3vh,24px); background:rgb(5 9 35 / 58%); }
+.price-chart-dialog { display:flex; flex-direction:column; width:min(1100px,100%); max-height:min(90vh,90dvh,820px); min-height:0; overflow:hidden; padding:clamp(18px,4vw,32px); border-radius:12px; background:#fff; box-shadow:0 24px 80px rgb(0 0 0 / 25%); }
+.price-chart-dialog header { display:flex; flex:0 0 auto; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
+.price-chart-content { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
 .price-chart-dialog h2 { margin:0 0 6px; color:var(--navy); font-size:clamp(22px,4vw,30px); }
 .price-chart-dialog header p,.price-chart-note { margin:0; color:var(--mute); }
 .price-chart-close { width:40px; height:40px; border:0; border-radius:50%; background:#f3f1ee; color:var(--navy); font-size:28px; cursor:pointer; }
@@ -827,7 +830,8 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .price-chart-note { margin-top:14px; font-size:12px; }
 @media (max-width: 520px) {
   .product-pricing { font-size:12px; }
-  .price-chart-dialog { padding:16px 12px; }
+  .price-chart-backdrop { align-items:flex-start; padding:8px; }
+  .price-chart-dialog { width:100%; max-height:calc(100dvh - 16px); padding:16px 12px; }
   .product-pricing :is(th,td) { padding:8px 5px; overflow-wrap:anywhere; }
   .product-pricing tr > :last-child { white-space:nowrap; }
 }
