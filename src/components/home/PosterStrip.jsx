@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FALLBACK_POSTERS } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
@@ -17,16 +17,55 @@ const POSTERS = [
 export default function PosterStrip({ media } = {}) {
   const headingId = useId();
   const [active, setActive] = useState(0);
+  const drag = useRef(null);
+  const suppressClick = useRef(false);
+  const wheel = useRef({ time: -Infinity, total: 0 });
+  const [dragging, setDragging] = useState(false);
   const rotating = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [cardFocused, setCardFocused] = useState(false);
   const count = POSTERS.length;
   const move = (step) => setActive((current) => (current + step + count) % count);
 
+  function startDrag(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick.current = false;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    event.target.setPointerCapture(event.pointerId);
+    setDragging(true);
+  }
+
+  function endDrag(event) {
+    const start = drag.current;
+    if (!start || event.pointerId !== start.id) return;
+    drag.current = null;
+    setDragging(false);
+    if (event.type === 'pointercancel') return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(event.clientY - start.y)) return;
+    suppressClick.current = true;
+    if (Math.abs(dx) >= 32) move(dx < 0 ? 1 : -1);
+  }
+
+  function scrollCards(event) {
+    if (event.ctrlKey) return;
+    const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+    if (!delta || (!event.shiftKey && Math.abs(delta) <= Math.abs(event.deltaY))) return;
+    const state = wheel.current;
+    if (event.timeStamp - state.time > 180) state.total = 0;
+    state.time = event.timeStamp;
+    if (state.total === null) return;
+    state.total += delta;
+    if (Math.abs(state.total) >= 24) {
+      move(Math.sign(state.total));
+      state.total = null;
+    }
+  }
+
   useEffect(() => {
-    if (!rotating || cardFocused) return;
+    if (!rotating || cardFocused || dragging) return;
     const timer = setTimeout(() => setActive((active + 1) % count), 5000);
     return () => clearTimeout(timer);
-  }, [active, cardFocused, count, rotating]);
+  }, [active, cardFocused, count, dragging, rotating]);
 
   return (
     <section className="sec collections-carousel" aria-labelledby={headingId} aria-roledescription="carousel">
@@ -34,7 +73,21 @@ export default function PosterStrip({ media } = {}) {
         <span className="k">Handpicked for you</span>
         <h2 id={headingId}>Our curated <em>collections</em></h2>
       </div>
-      <div className="posters collections-stage">
+      <div className="posters collections-stage" tabIndex={0} role="group" aria-label="Browse collections"
+        onPointerDown={startDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
+        onDragStart={event => event.preventDefault()} onWheel={scrollCards}
+        onClickCapture={event => {
+          if (suppressClick.current && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        onKeyDown={event => {
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            move(event.key === 'ArrowLeft' ? -1 : 1);
+          }
+        }}>
         {POSTERS.map((poster, index) => {
           const offset = (index - active + count + 3) % count - 3;
           const distance = Math.abs(offset);
