@@ -95,6 +95,6 @@ describe('CartPage', () => {
   it('renders logo link in checkout header', () => {
     render(<MemoryRouter><CartPage /></MemoryRouter>);
     const logo = screen.getByAltText('Blumaq Diamonds');
-    expect(logo).toBeInTheDocument();
+    expect(logo).toHaveAttribute('src', '/assets/img/logo-ink.png');
   });
 });

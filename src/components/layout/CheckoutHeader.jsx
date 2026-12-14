@@ -1,17 +1,13 @@
-import { assetUrl } from '@/utils/assets';
-import useSiteData from '@/hooks/useSiteData';
 import { Link } from 'react-router-dom';
 
 export default function CheckoutHeader({ step = 0 }) {
-  const { settings } = useSiteData();
-  const media = settings?.sections?.find(section => section.key === 'promo_strip')?.media;
   const steps = ['Cart', 'Delivery', 'Payment'];
 
   return (
     <header className="ckh">
       <div className="wrap ckh-in">
-        <Link className="logo" to="/" style={{ height: 50 }}>
-          <img src={assetUrl(media?.logo, 'm') || '/assets/img/bmd-logo.webp'} alt="Blumaq Diamonds" />
+        <Link className="logo" to="/" style={{ height: 32 }}>
+          <img src="/assets/img/logo-ink.png" alt="Blumaq Diamonds" />
         </Link>
         <div className="steps">
           {steps.map((s, i) => (
