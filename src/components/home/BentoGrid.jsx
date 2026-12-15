@@ -1,6 +1,5 @@
 import ShopLink from '@/components/shop/ShopLink';
 import MediaImage from '@/components/ui/MediaImage';
-import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 const BENTO_ORDER = ['rings', 'earrings', 'necklaces', 'jhumkas', 'bangles', 'bracelets', 'pendants', 'nosepins'];
 const TILE_CLASSES = { rings: 'bt big', earrings: 'bt tall' };
@@ -16,7 +15,7 @@ const BENTO_IMAGES = {
 };
 
 export default function BentoGrid({ categories, items }) {
-  const cats = Array.isArray(categories) ? categories : FALLBACK_CATEGORIES;
+  const cats = Array.isArray(categories) ? categories : [];
   const ordered = items?.length
     ? items.map(({ slug }) => cats.find((category) => category.slug === slug)).filter(Boolean)
     : BENTO_ORDER.map((slug) => cats.find((c) => c.slug === slug)).filter(Boolean);

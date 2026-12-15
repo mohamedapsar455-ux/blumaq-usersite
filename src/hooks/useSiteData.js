@@ -2,7 +2,6 @@ import useStoreRefresh from './useStoreRefresh';
 import { useEffect, useState } from 'react';
 import { getCategories, getHomepage } from '@/api/siteRequests';
 import api from '@/api/client';
-import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 let cache = null;
 let expires = 0;
@@ -85,7 +84,7 @@ export default function useSiteData() {
       const raw = response.data?.data || response.data;
       return publish({ categories: Array.isArray(raw) ? raw.map(mapCategory) : [] });
     }).catch(() => {
-      if (!cache) publish({ categories: FALLBACK_CATEGORIES.map(c => ({ ...c, _id: c.slug, showOnHome: true })) });
+      if (!cache) publish({ categories: [] });
     }).finally(() => { if (!cancelled) setCategoriesLoading(false); });
     const homepage = getHomepage().then(readHomepage).then(publish).catch(() => undefined);
     const customSettings = api.get('/custom-jewellery/settings').then((response) => publish({ ticker: response.data?.data?.ticker || null })).catch(() => publish({ ticker: null }));

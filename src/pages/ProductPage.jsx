@@ -13,7 +13,6 @@ import LoadingState from '@/components/ui/LoadingState';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
-import useSiteData from '@/hooks/useSiteData';
 
 const PUR = [
   { k: '18 KT' },
@@ -70,7 +69,6 @@ export default function ProductPage() {
   const error = failure?.code === productCode ? failure : null;
   const loading = loadedCode !== productCode && !error;
 
-  const { settings } = useSiteData();
   const addItem = useCartStore((s) => s.addItem);
   const toggleWish = useWishlistStore((s) => s.toggle);
   const hasWish = useWishlistStore((s) => s.has(productCode));
@@ -140,6 +138,8 @@ export default function ProductPage() {
     if (!product || loadedCode !== productCode) return undefined;
     const controller = new AbortController();
     const karat = Number.parseInt(sel.pur, 10);
+    // Reset the previous product/karat quote before requesting a new one.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPriceQuote(null);
     setPriceQuoteError('');
     setPriceQuoteLoading(true);
