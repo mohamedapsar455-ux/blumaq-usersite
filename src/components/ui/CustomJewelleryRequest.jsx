@@ -15,6 +15,7 @@ export default function CustomJewelleryRequest() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [values, setValues] = useState({});
+  const [sampleImage, setSampleImage] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -45,7 +46,8 @@ export default function CustomJewelleryRequest() {
   const fields = useMemo(() => enabled(settings?.form?.fields || []), [settings]);
   const options = settings?.options || {};
   const categorySlug = values.productCategory || '';
-  const sizeRule = options.sizeRules?.find((rule) => rule.categorySlug === categorySlug);
+  const sizeCategory = /ring|bangle/.test(categorySlug);
+  const sizeChoices = Array.from({ length: 21 }, (_, index) => ({ key: String(index + 6), label: String(index + 6), enabled: true, displayOrder: index }));
   const guideImages = enabled(settings?.guide?.images || []);
   const setValue = (key, value) => setValues((current) => ({ ...current, [key]: value }));
   const field = (key) => fields.find((item) => item.key === key) || {};
@@ -87,7 +89,7 @@ export default function CustomJewelleryRequest() {
     const selections = [
       ['Product category', chosenCategory?.name], ['Product or design name', get('productName')],
       ['Gold purity', lookup(options.purities, 'goldPurity')], ['Gold colour', lookup(options.goldColours, 'goldColour')],
-      [sizeRule?.label || 'Product size', sizeRule?.options?.find((item) => item.key === get('productSize'))?.label || get('productSize')],
+      [categorySlug.includes('ring') ? 'Ring size' : 'Bangle size', get('productSize') === 'other' ? get('otherSize') : get('productSize')],
       ['Type / gauge', lookup(options.typeGauge, 'typeGauge')], ['Diamond type', lookup(options.diamondTypes, 'diamondType')],
       ['Diamond size', lookup(options.solitaireSizes, 'diamondSize') || get('diamondSize')],
       ['Budget', options.budget?.enabled ? `₹${get('budget')}` : ''], ['Design notes', get('sampleDesign')],
@@ -98,7 +100,7 @@ export default function CustomJewelleryRequest() {
     try {
       await api.post('/enquiries/general', {
         name: get('customerName'), phone: get('customerPhone'), email: get('customerEmail'),
-        location: get('city'), message,
+        location: get('city'), message, sample: sampleImage ? sampleImage.split(',')[1] : undefined,
       }, { timeout: 30000 });
       setSubmitted(true);
     } catch (requestError) {
@@ -111,10 +113,9 @@ export default function CustomJewelleryRequest() {
   if (submitted) return <div className="custom-request-success" role="status"><span><Check aria-hidden="true" /></span><h4>Thank you for your request</h4><p>Our jewellery team will contact you to discuss your design.</p><button className="btn navy bl" type="button" onClick={closeModal}>Done</button></div>;
 
   const show = (key) => visible(field(key));
-  const sizeOptions = sizeRule?.options || [];
   const budget = options.budget || {};
   const guideEnabled = Boolean(settings?.guide?.enabled && guideImages.length);
-  const usablePurities = enabled(options.purities || []);
+  const usablePurities = enabled(options.purities || []).filter((item) => String(item.key).trim() !== '14' && !/\b14\s*kt\b/i.test(item.label));
   const usableColours = enabled(options.goldColours || []);
 
   return <div className="custom-request-wrap">
@@ -125,21 +126,22 @@ export default function CustomJewelleryRequest() {
         <div className="custom-request-section-title"><span>01</span><div><h4>Your design</h4><p>Choose the category and the details you already know.</p></div></div>
         <div className="custom-request-grid">
           <label className="custom-request-field" htmlFor="custom-productCategory"><span>{field('productCategory').label || 'Jewellery category'} *</span>
-            <span className="custom-request-select"><select id="custom-productCategory" name="productCategory" required value={categorySlug} onChange={(event) => { setValue('productCategory', event.target.value); setValue('productSize', ''); }}><option value="">Select a category</option>{categories.map((category) => <option key={category._id || category.slug} value={category.slug}>{category.name}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></span>
+            <span className="custom-request-select"><select id="custom-productCategory" name="productCategory" required value={categorySlug} onChange={(event) => { setValue('productCategory', event.target.value); setValue('productSize', ''); setValue('otherSize', ''); }}><option value="">Select a category</option>{categories.map((category) => <option key={category._id || category.slug} value={category.slug}>{category.name}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></span>
           </label>
           <label className="custom-request-field" htmlFor="custom-productName"><span>Product or design name</span><input id="custom-productName" name="productName" value={values.productName || ''} onChange={(event) => setValue('productName', event.target.value)} placeholder="For example, a diamond ring" maxLength={140} /></label>
           {show('goldPurity') && renderSelect(field('goldPurity'), 'goldPurity', usablePurities, 'Choose gold purity')}
           {show('goldColour') && renderSelect(field('goldColour'), 'goldColour', usableColours, 'Choose gold colour')}
-          {show('productSize') && (sizeOptions.length
-            ? renderSelect(field('productSize'), 'productSize', sizeOptions, `Choose ${sizeRule.label.toLowerCase()}`)
-            : renderText(field('productSize'), 'productSize', 'text', field('productSize').placeholder || 'Enter size or measurement'))}
+          {sizeCategory && <>
+            {renderSelect({ label: categorySlug.includes('ring') ? 'Ring size' : 'Bangle size', required: true }, 'productSize', [...sizeChoices, { key: 'other', label: 'Other', enabled: true, displayOrder: 21 }], 'Choose size')}
+            {values.productSize === 'other' && <label className="custom-request-field" htmlFor="custom-otherSize"><span>Enter your size</span><input id="custom-otherSize" name="otherSize" required value={values.otherSize || ''} onChange={(event) => setValue('otherSize', event.target.value)} placeholder="Enter your size or measurement" maxLength={80} /></label>}
+          </>}
           {show('typeGauge') && renderSelect(field('typeGauge'), 'typeGauge', options.typeGauge || [])}
           {enabled(options.diamondTypes || []).length > 0 && renderSelect({ label: 'Diamond type' }, 'diamondType', options.diamondTypes, 'Choose diamond type')}
           {show('diamondSize') && (values.diamondType === 'solitaire' && enabled(options.solitaireSizes || []).length
             ? renderSelect(field('diamondSize'), 'diamondSize', options.solitaireSizes, 'Choose diamond size')
             : renderText(field('diamondSize'), 'diamondSize', 'text', field('diamondSize').placeholder || 'Enter diamond size'))}
           {show('budget') && budget.enabled && <label className="custom-request-field" htmlFor="custom-budget"><span>{field('budget').label || 'Estimated budget'} (₹)</span><input id="custom-budget" name="budget" type="number" min={budget.minPaise / 100} max={budget.maxPaise / 100} step={budget.stepPaise / 100 || 'any'} value={values.budget || ''} onChange={(event) => setValue('budget', event.target.value)} placeholder="Enter your budget" />{field('budget').helperText && <small>{field('budget').helperText}</small>}</label>}
-          {show('sampleDesign') && <label className="custom-request-field custom-request-wide" htmlFor="custom-sampleDesign"><span>{field('sampleDesign').label || 'Design reference'}</span><textarea id="custom-sampleDesign" name="sampleDesign" rows={2} value={values.sampleDesign || ''} onChange={(event) => setValue('sampleDesign', event.target.value)} placeholder={field('sampleDesign').placeholder || 'Describe a reference design or style'} maxLength={400} /></label>}
+          {show('sampleDesign') && <div className="custom-request-field custom-request-wide"><label htmlFor="custom-sampleDesign">{field('sampleDesign').label || 'Design reference'}</label><textarea id="custom-sampleDesign" name="sampleDesign" rows={2} value={values.sampleDesign || ''} onChange={(event) => setValue('sampleDesign', event.target.value)} placeholder={field('sampleDesign').placeholder || 'Describe a reference design or style'} maxLength={400} /><label className="custom-request-upload" htmlFor="custom-sampleImage"><span>{sampleImage ? 'Change reference image' : 'Attach a reference image'}</span><small>JPG, PNG, or WebP · up to 700 KB</small><input id="custom-sampleImage" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (!file) return; if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 700 * 1024) { setError('Choose a JPG, PNG, or WebP image up to 700 KB.'); return; } const reader = new FileReader(); reader.onload = () => { setSampleImage(String(reader.result || '')); setError(''); }; reader.onerror = () => setError('The reference image could not be read. Please try again.'); reader.readAsDataURL(file); }} /></label>{sampleImage && <div className="custom-request-image-preview"><img src={sampleImage} alt="Your design reference" /><button type="button" onClick={() => setSampleImage('')}>Remove image</button></div>}</div>}
           {show('requirements') && <label className="custom-request-field custom-request-wide" htmlFor="custom-requirements"><span>{field('requirements').label || 'Anything else we should know?'}</span><textarea id="custom-requirements" name="requirements" rows={3} value={values.requirements || ''} onChange={(event) => setValue('requirements', event.target.value)} placeholder={field('requirements').placeholder || 'Share any preferences or details'} maxLength={1000} /></label>}
         </div>
       </section>

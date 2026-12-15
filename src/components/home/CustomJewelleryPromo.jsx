@@ -67,7 +67,7 @@ export default function CustomJewelleryPromo({ fallbackMedia }) {
     {heroImage ? <picture className="custom-jewellery-promo-media">
       {image('mobileImage') && <source media="(max-width: 600px)" srcSet={image('mobileImage')} />}
       {image('tabletImage') && <source media="(max-width: 1000px)" srcSet={image('tabletImage')} />}
-      <img src={heroImage} alt="" style={{ objectPosition: slide.focalPosition || 'center' }} />
+      <img src={heroImage} alt="" style={{ objectPosition: slide.focalPosition === 'center' ? 'center 42%' : slide.focalPosition || 'center 42%' }} />
     </picture> : <div className="custom-jewellery-promo-placeholder" aria-hidden="true"><Gem /><span>Made to be yours</span></div>}
     <div className="custom-jewellery-promo-shade" style={{ opacity: banner.overlayOpacity }} />
     <div className="custom-jewellery-promo-content">

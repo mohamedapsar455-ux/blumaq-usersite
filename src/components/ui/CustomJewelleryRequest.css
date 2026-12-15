@@ -14,6 +14,13 @@
 .custom-request-field textarea { min-height: 82px; resize: vertical; }
 .custom-request-field :is(input,textarea,select):focus-visible { outline: 2px solid #b28a4d; outline-offset: 1px; }
 .custom-request-field small { color: var(--mute); font-size: 11px; font-weight: 400; }
+.custom-request-upload { display: grid; gap: 3px; padding: 11px 12px; border: 1px dashed #c9b48e; border-radius: 8px; background: #fcfaf6; color: #7d5c28; cursor: pointer; }
+.custom-request-upload span { font-size: 12px; font-weight: 600; }
+.custom-request-upload small { color: var(--mute); font-size: 11px; font-weight: 400; }
+.custom-request-upload input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.custom-request-image-preview { display: flex; align-items: center; gap: 10px; }
+.custom-request-image-preview img { width: 68px; height: 68px; border: 1px solid var(--line); border-radius: 8px; object-fit: cover; }
+.custom-request-image-preview button { border: 0; background: transparent; color: #8b4a34; font: 500 12px var(--sans); cursor: pointer; }
 .custom-request-select { position: relative; display: block; }
 .custom-request-select select { appearance: none; padding-right: 38px; }
 .custom-request-select svg { position: absolute; top: 13px; right: 12px; color: var(--mute); pointer-events: none; }
