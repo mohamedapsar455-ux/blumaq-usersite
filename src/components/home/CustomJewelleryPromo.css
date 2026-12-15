@@ -3,19 +3,25 @@
   isolation: isolate;
   display: grid;
   align-items: center;
-  width: min(1180px, calc(100% - 40px));
-  min-height: clamp(340px, 37vw, 470px);
-  margin: clamp(38px, 6vw, 76px) auto;
+  width: min(1320px, calc(100% - 56px));
+  min-height: clamp(370px, 38vw, 500px);
+  margin: clamp(42px, 6vw, 78px) auto;
   overflow: hidden;
   border-radius: 22px;
   color: var(--cj-text, #fff);
-  box-shadow: 0 24px 60px #0c1b2f1c;
+  box-shadow: 0 26px 70px #0c1b2f22;
+  background: var(--cj-start, #0c1b2f);
 }
+.custom-jewellery-promo::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(110deg, transparent 0 55%, var(--cj-end, #f7efe1) 55% 100%); }
 .custom-jewellery-promo-media,
-.custom-jewellery-promo-shade { position: absolute; z-index: -1; inset: 0; }
-.custom-jewellery-promo-media img { width: 100%; height: 100%; object-fit: cover; opacity: .46; }
-.custom-jewellery-promo-shade { background: linear-gradient(90deg, #071426 5%, #071426dc 54%, transparent 100%); }
-.custom-jewellery-promo-content { width: min(720px, 75%); padding: clamp(28px, 5vw, 64px); }
+.custom-jewellery-promo-shade { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 48%; }
+.custom-jewellery-promo-media { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 47%; overflow: hidden; border-left: 1px solid #d4b17780; }
+.custom-jewellery-promo-media img { width: 100%; height: 100%; object-fit: cover; opacity: .96; }
+.custom-jewellery-promo-shade { background: linear-gradient(90deg, var(--cj-start, #0c1b2f) 0%, #0c1b2f44 30%, transparent 72%); }
+.custom-jewellery-promo-placeholder { position: absolute; z-index: -1; inset: 0 0 0 auto; display: grid; align-content: center; justify-items: center; gap: 15px; width: 44%; color: #a17b42; background: radial-gradient(ellipse at 50% 44%, #ffffff 0, var(--cj-end, #f7efe1) 65%); }
+.custom-jewellery-promo-placeholder svg { width: clamp(110px, 15vw, 190px); height: clamp(110px, 15vw, 190px); stroke-width: .8; opacity: .72; }
+.custom-jewellery-promo-placeholder span { color: #4e3b20; font-family: Georgia, serif; font-size: 18px; letter-spacing: .04em; }
+.custom-jewellery-promo-content { width: 64%; max-width: 790px; padding: clamp(32px, 5vw, 64px); }
 .custom-jewellery-promo-eyebrow { margin: 0 0 13px; color: #d4b177; font-size: 11px; letter-spacing: .2em; font-weight: 600; }
 .custom-jewellery-promo-heading {
   display: block; max-width: 700px; margin: 0; padding: 0; border: 0; background: transparent;
@@ -37,10 +43,13 @@
 .custom-jewellery-promo.has-motion .custom-jewellery-promo-content { animation: cj-rise .7s both; }
 @keyframes cj-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 700px) {
-  .custom-jewellery-promo { width: calc(100% - 28px); min-height: 420px; margin: 34px auto; border-radius: 16px; }
-  .custom-jewellery-promo-content { width: 100%; padding: 30px 23px 50px; }
-  .custom-jewellery-promo-media img { opacity: .28; }
-  .custom-jewellery-promo-shade { background: linear-gradient(90deg, #071426ef, #071426ad); }
+  .custom-jewellery-promo { width: calc(100% - 28px); min-height: 520px; margin: 34px auto; border-radius: 16px; }
+  .custom-jewellery-promo::before { background: linear-gradient(180deg, transparent 0 67%, var(--cj-end, #f7efe1) 67% 100%); }
+  .custom-jewellery-promo-content { width: 100%; padding: 28px 23px 235px; }
+  .custom-jewellery-promo-media { inset: auto 0 0; width: 100%; height: 220px; border-left: 0; border-top: 1px solid #d4b17780; }
+  .custom-jewellery-promo-placeholder { inset: auto 0 0; width: 100%; height: 220px; }
+  .custom-jewellery-promo-placeholder svg { width: 104px; height: 104px; }
+  .custom-jewellery-promo-shade { inset: auto 0 0; width: 100%; height: 220px; background: linear-gradient(180deg, var(--cj-start, #0c1b2f) 0%, transparent 65%); }
   .custom-jewellery-promo-trust { gap: 10px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -32,7 +32,7 @@ export default function HomePage() {
       <HeroSlider banners={settings?.banners} />
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
-      <CustomJewelleryPromo />
+      <CustomJewelleryPromo fallbackMedia={section('posters')?.media} />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"

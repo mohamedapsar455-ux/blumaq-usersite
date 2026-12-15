@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, PenTool, ShieldCheck, Sparkles } from 'lucide-react';
+import { BadgeCheck, Gem, PenTool, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '@/api/client';
 import { assetUrl } from '@/utils/assets';
 import useUiStore from '@/stores/uiStore';
@@ -15,7 +15,7 @@ function HighlightedHeading({ heading, highlight }) {
   return <>{split[0]}{split[1] && <em>{split[1]}</em>}{split[2]}</>;
 }
 
-export default function CustomJewelleryPromo() {
+export default function CustomJewelleryPromo({ fallbackMedia }) {
   const openModal = useUiStore((state) => state.openModal);
   const [banner, setBanner] = useState(null);
   const [active, setActive] = useState(0);
@@ -56,20 +56,22 @@ export default function CustomJewelleryPromo() {
     sizes: [], purities: ['18K', '22K'], solitaire: false,
   });
   const image = (key) => assetUrl(slide?.[key], 'l');
-  const heroImage = image('desktopImage') || image('tabletImage') || image('mobileImage');
+  const fallbackImage = ['bridal', 'signature', 'temple', 'hands', 'everyday', 'pendants', 'gift']
+    .map((key) => assetUrl(fallbackMedia?.[key], 'l')).find(Boolean) || '';
+  const heroImage = image('desktopImage') || image('tabletImage') || image('mobileImage') || fallbackImage;
   const trustPoints = [...(banner.trustPoints || [])].sort((a, b) => a.displayOrder - b.displayOrder);
-  const background = `linear-gradient(115deg, ${banner.backgroundStart}, ${banner.backgroundEnd})`;
+  const background = banner.backgroundStart;
 
   return <section className={`custom-jewellery-promo${banner.animationEnabled && !reducedMotion ? ' has-motion' : ''}`}
     aria-label={banner.heading} style={{ '--cj-start': banner.backgroundStart, '--cj-end': banner.backgroundEnd, '--cj-text': banner.textColor, '--cj-cta': banner.ctaColor, background }}
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
     onFocus={() => setPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}
     onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
-    {heroImage && <picture className="custom-jewellery-promo-media">
+    {heroImage ? <picture className="custom-jewellery-promo-media">
       {image('mobileImage') && <source media="(max-width: 600px)" srcSet={image('mobileImage')} />}
       {image('tabletImage') && <source media="(max-width: 1000px)" srcSet={image('tabletImage')} />}
       <img src={heroImage} alt="" style={{ objectPosition: slide.focalPosition || 'center' }} />
-    </picture>}
+    </picture> : <div className="custom-jewellery-promo-placeholder" aria-hidden="true"><Gem /><span>Made to be yours</span></div>}
     <div className="custom-jewellery-promo-shade" style={{ opacity: banner.overlayOpacity }} />
     <div className="custom-jewellery-promo-content">
       {banner.eyebrow && <p className="custom-jewellery-promo-eyebrow">{banner.eyebrow}</p>}
