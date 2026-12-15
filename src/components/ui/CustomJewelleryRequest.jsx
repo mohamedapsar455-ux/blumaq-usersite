@@ -121,7 +121,8 @@ export default function CustomJewelleryRequest() {
   return <div className="custom-request-wrap">
     <p className="custom-request-intro">Tell us what you have in mind. Our team will help you shape the details.</p>
     {guideEnabled && <button type="button" className="custom-request-guide" onClick={() => setGuideOpen(true)}><BookOpen size={17} aria-hidden="true" />{settings.guide.buttonText || 'View guide'}</button>}
-    <form className="custom-request-form" onSubmit={submit}>
+    <div className="custom-request-top-action"><small>Ready to share your design?</small><button className="btn gold" type="submit" form="custom-request-form">Send customization request <span aria-hidden="true">→</span></button></div>
+    <form id="custom-request-form" className="custom-request-form" onSubmit={submit}>
       <section className="custom-request-section">
         <div className="custom-request-section-title"><span>01</span><div><h4>Your design</h4><p>Choose the category and the details you already know.</p></div></div>
         <div className="custom-request-grid">
