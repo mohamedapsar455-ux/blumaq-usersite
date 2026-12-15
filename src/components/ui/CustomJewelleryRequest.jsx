@@ -50,7 +50,11 @@ export default function CustomJewelleryRequest() {
   const fields = useMemo(() => enabled(settings?.form?.fields || []), [settings]);
   const options = settings?.options || {};
   const categorySlug = values.productCategory || '';
-  const sizeCategory = /ring|bangle/.test(categorySlug);
+  const selectedCategory = categories.find((category) => category.slug === categorySlug);
+  const categoryDetails = `${categorySlug} ${selectedCategory?.name || ''}`.toLowerCase();
+  const isRingCategory = /(^|[^a-z])rings?([^a-z]|$)/.test(categoryDetails);
+  const isBangleCategory = /(^|[^a-z])bangles?([^a-z]|$)/.test(categoryDetails);
+  const sizeCategory = isRingCategory || isBangleCategory;
   const sizeChoices = Array.from({ length: 21 }, (_, index) => ({ key: String(index + 6), label: String(index + 6), enabled: true, displayOrder: index }));
   const guideImages = [...includedGuideImages, ...(settings?.guide?.enabled ? enabled(settings.guide.images || []) : [])];
   const setValue = (key, value) => setValues((current) => ({ ...current, [key]: value }));
@@ -93,7 +97,7 @@ export default function CustomJewelleryRequest() {
     const selections = [
       ['Product category', chosenCategory?.name], ['Product or design name', get('productName')],
       ['Gold purity', lookup(options.purities, 'goldPurity')], ['Gold colour', lookup(options.goldColours, 'goldColour')],
-      [categorySlug.includes('ring') ? 'Ring size' : 'Bangle size', get('productSize') === 'other' ? get('otherSize') : get('productSize')],
+      [isRingCategory ? 'Ring size' : 'Bangle size', get('productSize') === 'other' ? get('otherSize') : get('productSize')],
       ['Type / gauge', lookup(options.typeGauge, 'typeGauge')], ['Diamond type', lookup(options.diamondTypes, 'diamondType')],
       ['Diamond size', lookup(options.solitaireSizes, 'diamondSize') || get('diamondSize')],
       ['Budget', options.budget?.enabled ? `₹${get('budget')}` : ''], ['Design notes', get('sampleDesign')],
@@ -136,7 +140,7 @@ export default function CustomJewelleryRequest() {
           {show('goldPurity') && renderSelect(field('goldPurity'), 'goldPurity', usablePurities, 'Choose gold purity')}
           {show('goldColour') && renderSelect(field('goldColour'), 'goldColour', usableColours, 'Choose gold colour')}
           {sizeCategory && <>
-            {renderSelect({ label: categorySlug.includes('ring') ? 'Ring size' : 'Bangle size', required: true }, 'productSize', [...sizeChoices, { key: 'other', label: 'Other', enabled: true, displayOrder: 21 }], 'Choose size')}
+            {renderSelect({ label: isRingCategory ? 'Ring size' : 'Bangle size', required: true }, 'productSize', [...sizeChoices, { key: 'other', label: 'Other', enabled: true, displayOrder: 21 }], 'Choose size')}
             {values.productSize === 'other' && <label className="custom-request-field" htmlFor="custom-otherSize"><span>Enter your size</span><input id="custom-otherSize" name="otherSize" required value={values.otherSize || ''} onChange={(event) => setValue('otherSize', event.target.value)} placeholder="Enter your size or measurement" maxLength={80} /></label>}
           </>}
           {show('typeGauge') && renderSelect(field('typeGauge'), 'typeGauge', options.typeGauge || [])}
