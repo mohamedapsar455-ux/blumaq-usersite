@@ -28,7 +28,7 @@ function RateSet({ entries, rates }) {
         <span className="rolling-gold-rate" key={karat}>
           {index > 0 && <span className="rolling-rate-divider" aria-hidden="true">,</span>}
           <b>Gold {karat}K</b><span className="rolling-currency" aria-hidden="true">{'\u20B9'}</span><RollingNumber value={value} /><span>/g</span>
-          {rateDate(rates, karat) && <small>· {rateDate(rates, karat)}</small>}
+          {rateDate(rates, karat) && <small className="rolling-rate-date">as of {rateDate(rates, karat)}</small>}
         </span>
       ))}
     </span>

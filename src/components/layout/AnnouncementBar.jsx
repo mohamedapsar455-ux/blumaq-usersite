@@ -6,12 +6,12 @@ export default function AnnouncementBar({ items, rates, ticker }) {
   const [exiting, setExiting] = useState(null);
   const current = useRef(0);
   const managed = ticker !== null && ticker !== undefined;
-  const messages = managed ? (ticker.messages || []).filter((item) => item.enabled && item.text?.trim()).sort((a, b) => a.displayOrder - b.displayOrder) : [];
-  const activeItems = managed ? messages.map((item) => item.text) : items;
+  const messages = managed ? (ticker.enabled ? (ticker.messages || []).filter((item) => item.enabled && item.text?.trim()).sort((a, b) => a.displayOrder - b.displayOrder) : []) : [];
+  const activeItems = managed ? messages.map((item) => item.text) : (items || []);
   const intervalMs = managed ? (ticker.intervalMs || 4000) : 3800;
   const hasRates = Boolean(rates?.gold18 && rates?.gold22);
-  const promoOffset = !managed && hasRates ? 1 : 0;
-  const count = (activeItems?.length || 0) + (managed ? 0 : promoOffset);
+  const promoOffset = hasRates ? 1 : 0;
+  const count = activeItems.length + promoOffset;
   const activeIndex = count ? idx % count : 0;
 
   useEffect(() => {
@@ -27,11 +27,12 @@ export default function AnnouncementBar({ items, rates, ticker }) {
     return () => { clearInterval(interval); clearTimeout(transition); };
   }, [count, intervalMs]);
 
-  if (count === 0 || (managed && !ticker.enabled)) return null;
+  if (count === 0) return null;
 
   return (
     <div className="promo">
-      {!managed && hasRates && <div className={`pi rate-promo${activeIndex === 0 ? ' on' : ''}${exiting === 0 ? ' out' : ''}`}>
+      {hasRates && <div className="promo-mobile-rate"><RollingGoldRates rates={rates} compact /></div>}
+      {hasRates && <div className={`pi rate-promo${activeIndex === 0 ? ' on' : ''}${exiting === 0 ? ' out' : ''}`}>
         <RollingGoldRates rates={rates} />
       </div>}
       {(activeItems || []).map((item, i) => (

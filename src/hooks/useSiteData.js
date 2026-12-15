@@ -40,7 +40,7 @@ function mapRates(ratesArr) {
     const key = `${r.metal}${r.karat || ''}`;
     map[key] = parseDecimal(r.ratePerG);
     if (r.effectiveFrom) dates[key] = new Date(r.effectiveFrom).toLocaleDateString('en-IN', {
-      day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata',
+      day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
     });
   });
   return {
