@@ -7,6 +7,7 @@ import BentoGrid from '@/components/home/BentoGrid';
 import ProductRail from '@/components/home/ProductRail';
 import PromoDuo from '@/components/home/PromoDuo';
 import PosterStrip from '@/components/home/PosterStrip';
+import CustomJewelleryPromo from '@/components/home/CustomJewelleryPromo';
 import BrandVideo from '@/components/home/BrandVideo';
 import PromiseBand from '@/components/home/PromiseBand';
 import FourCs from '@/components/home/FourCs';
@@ -31,6 +32,7 @@ export default function HomePage() {
       <HeroSlider banners={settings?.banners} />
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
+      <CustomJewelleryPromo />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"
