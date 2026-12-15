@@ -64,10 +64,10 @@ export default function CustomJewelleryPromo({ fallbackMedia }) {
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
     onFocus={() => setPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}
     onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
-    {heroImage ? <picture className="custom-jewellery-promo-media">
+    {heroImage ? <picture className="custom-jewellery-promo-media" style={{ '--cj-image': `url("${heroImage}")` }}>
       {image('mobileImage') && <source media="(max-width: 600px)" srcSet={image('mobileImage')} />}
       {image('tabletImage') && <source media="(max-width: 1000px)" srcSet={image('tabletImage')} />}
-      <img src={heroImage} alt="" style={{ objectPosition: slide.focalPosition === 'center' ? 'center 42%' : slide.focalPosition || 'center 42%' }} />
+      <img src={heroImage} alt="" style={{ objectPosition: slide.focalPosition || 'center' }} />
     </picture> : <div className="custom-jewellery-promo-placeholder" aria-hidden="true"><Gem /><span>Made to be yours</span></div>}
     <div className="custom-jewellery-promo-shade" style={{ opacity: banner.overlayOpacity }} />
     <div className="custom-jewellery-promo-content">
