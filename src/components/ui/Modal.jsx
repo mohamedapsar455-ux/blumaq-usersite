@@ -209,11 +209,15 @@ function LoginPanel() {
   const syncWishlist = useWishlistStore((s) => s.syncRemote);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [values, setValues] = useState({ name: '', email: '', mobile: '', password: '' });
+  const [values, setValues] = useState({ name: '', email: '', mobile: '', pan: '', password: '' });
   const [error, setError] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const mobile = values.mobile.replace(/\D/g, '').slice(0, 10);
+    const pan = values.pan.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    if (!/^\d{10}$/.test(mobile)) { setError('Enter a 10-digit mobile number.'); return; }
+    if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
     setError(''); setBusy(true);
     try {
       // Ensure the guest session exists and combine its persisted cart with local items
@@ -240,8 +244,8 @@ function LoginPanel() {
         useCartStore.getState().replaceItems([...combined.values()]);
       } catch { /* Authentication remains available when guest cart sync is unavailable. */ }
 
-      if (register) await api.post('/customer/register', { name: values.name.trim(), email: values.email.trim(), phone: values.mobile || undefined, password: values.password });
-      const response = await api.post('/customer/login', { email: values.email.trim(), password: values.password });
+      if (register) await api.post('/customer/register', { name: values.name.trim(), email: values.email.trim(), phone: mobile, pan, password: values.password });
+      const response = await api.post('/customer/login', { email: values.email.trim(), phone: mobile, pan, password: values.password });
       storage.set('user', { id: response.data.data.id, name: response.data.data.name, email: response.data.data.email, m: response.data.data.phone || '' });
       await api.post('/customer/cart/merge', {}).catch(() => {});
       try {
@@ -266,10 +270,12 @@ function LoginPanel() {
     <div style={{ padding: 16 }}>
       <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>{register ? 'Create your Blumaq customer account.' : 'Sign in to your Blumaq account.'}</p>
       <form noValidate onSubmit={handleSubmit}>
-        {register && <ModalField name="name" label="Full name" type="text" placeholder="Your name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />}
-        <ModalField name="email" label="Email" type="email" placeholder="you@email.com" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
-        {register && <ModalField name="mobile" label="Mobile number (optional)" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(-10) })} />}
-        <ModalField name="password" label="Password" type="password" placeholder={register ? 'At least 10 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} />
+        {register && <ModalField name="name" label="Full name *" type="text" placeholder="Your name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} required />}
+        <ModalField name="email" label="Email *" type="email" placeholder="you@email.com" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} required />
+        <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} required />
+        <ModalField name="pan" label="PAN card number *" type="text" placeholder="ABCDE1234F" value={values.pan} onChange={(e) => setValues({ ...values, pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })} maxLength={10} autoCapitalize="characters" required />
+        <small className="account-pan-note">Your PAN is stored as a one-way secure hash and is not shown in your account.</small>
+        <ModalField name="password" label="Password *" type="password" placeholder={register ? 'At least 10 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} required />
         {error && <div className="er" role="alert">{error}</div>}
         <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
         <button className="btn line bl" type="button" style={{ marginTop: 8 }} onClick={() => { setRegister(!register); setError(''); }}>{register ? 'Already registered? Sign in' : 'Create an account'}</button>
@@ -652,7 +658,7 @@ function GiftPanel() {
 }
 
 /* ---------- Shared field component ---------- */
-function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange }) {
+function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange, maxLength, autoCapitalize, required }) {
   const id = `f-modal-${name}`;
   const fieldValue = value !== undefined ? { value, onChange } : { defaultValue: defaultValue || '' };
   return (
@@ -663,7 +669,7 @@ function ModalField({ name, label, type, placeholder, prefix, inputMode, error, 
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} {...fieldValue} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} {...fieldValue} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} autoCapitalize={autoCapitalize} required={required} {...fieldValue} />
         )}
       </div>
       {error && <div className="er">{error}</div>}

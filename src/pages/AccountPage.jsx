@@ -115,7 +115,7 @@ export default function AccountPage() {
     try {
       const [account, orderList] = await Promise.all([api.get('/customer/me'), api.get('/customer/orders', { params: { page: 1, limit: 10 } })]);
       setProfile(account.data.data); setAddresses(account.data.data.addresses || []); setOrders(orderList.data.data || []);
-      setProfileForm({ name: account.data.data.name || '', phone: account.data.data.phone || '' }); setStatus('ready');
+      setProfileForm({ name: account.data.data.name || '', phone: String(account.data.data.phone || '').replace(/\D/g, '').slice(-10) }); setStatus('ready');
     } catch (err) { setStatus(err?.response?.status === 401 ? 'signed-out' : 'error'); setError(err?.response?.data?.error?.message || 'Unable to load your account.'); }
   }, []);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load, modal]);
@@ -173,7 +173,7 @@ export default function AccountPage() {
       <form className="account-form" onSubmit={saveProfile}>
         <label>Name<input required maxLength={120} value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></label>
         <label>Email<input type="email" disabled value={profile.email || ''} /></label>
-        <label>Phone<input type="tel" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} /></label>
+        <label>Phone *<input type="tel" required inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} /></label>
         <button className="btn navy" disabled={busy}>Save profile</button>
       </form>
     </section>
