@@ -1,6 +1,7 @@
 import useStoreRefresh from './useStoreRefresh';
 import { useEffect, useState } from 'react';
 import { getCategories, getHomepage } from '@/api/siteRequests';
+import api from '@/api/client';
 import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 let cache = null;
@@ -66,7 +67,7 @@ function readHomepage(response) {
 }
 
 export default function useSiteData() {
-  const [data, setData] = useState(cache || { categories: [], rates: null, announcements: [], settings: null });
+  const [data, setData] = useState(cache || { categories: [], rates: null, announcements: [], settings: null, ticker: null });
   const [categoriesLoading, setCategoriesLoading] = useState(!cache);
   const [loading, setLoading] = useState(!cache);
 
@@ -87,11 +88,12 @@ export default function useSiteData() {
       if (!cache) publish({ categories: FALLBACK_CATEGORIES.map(c => ({ ...c, _id: c.slug, showOnHome: true })) });
     }).finally(() => { if (!cancelled) setCategoriesLoading(false); });
     const homepage = getHomepage().then(readHomepage).then(publish).catch(() => undefined);
+    const customSettings = api.get('/custom-jewellery/settings').then((response) => publish({ ticker: response.data?.data?.ticker || null })).catch(() => publish({ ticker: null }));
 
-    Promise.all([categories, homepage]).then(([catalogue, home]) => {
+    Promise.all([categories, homepage, customSettings]).then(([catalogue, home, custom]) => {
       if (cancelled) return;
       if (catalogue && home) {
-        cache = { ...catalogue, ...home };
+        cache = { ...catalogue, ...home, ...custom };
         expires = Date.now() + 30000;
       }
       setLoading(false);

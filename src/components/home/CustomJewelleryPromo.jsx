@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Gem, PenTool, ShieldCheck, Sparkles } from 'lucide-react';
+import { BadgeCheck, PenTool, ShieldCheck, Sparkles } from 'lucide-react';
 import api from '@/api/client';
 import useUiStore from '@/stores/uiStore';
 import './CustomJewelleryPromo.css';
@@ -45,7 +45,7 @@ export default function CustomJewelleryPromo() {
 
   return <section className={`custom-jewellery-promo${banner.animationEnabled && !reducedMotion ? ' has-motion' : ''}`}
     aria-label={banner.heading} style={{ '--cj-start': banner.backgroundStart, '--cj-end': banner.backgroundEnd, '--cj-text': banner.textColor, '--cj-cta': banner.ctaColor }}>
-    <div className="custom-jewellery-promo-art" aria-hidden="true"><span className="custom-jewellery-promo-art-glow" /><Gem className="custom-jewellery-promo-gem" strokeWidth={0.8} /><Sparkles className="custom-jewellery-promo-sparkle custom-jewellery-promo-sparkle-one" /><Sparkles className="custom-jewellery-promo-sparkle custom-jewellery-promo-sparkle-two" /></div>
+    <div className="custom-jewellery-promo-art" aria-hidden="true"><span className="custom-jewellery-promo-art-glow" /><img className="custom-jewellery-promo-diamond" src="/assets/b/custom-diamond.webp" alt="" /></div>
     <div className="custom-jewellery-promo-content">
       {banner.eyebrow && <p className="custom-jewellery-promo-eyebrow">{banner.eyebrow}</p>}
       <button className="custom-jewellery-promo-heading" type="button" onClick={openCustomization}>

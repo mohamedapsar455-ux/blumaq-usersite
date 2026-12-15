@@ -71,6 +71,7 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .promo .pi.on{opacity:1;transform:none}
 .promo .pi.out{opacity:0;transform:translateY(-100%)}
 .promo b{color:var(--gold2);font-weight:500}
+@media(max-width:600px){.promo{height:30px;font-size:10px;letter-spacing:.015em}.promo .pi{width:100%;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .rolling-gold-rates{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rolling-gold-rates::-webkit-scrollbar{display:none}
 .rolling-gold-track{display:flex;align-items:center;width:100%;min-width:100%;margin-inline:auto}

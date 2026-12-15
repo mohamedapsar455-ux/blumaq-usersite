@@ -15,7 +15,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect } from 'react';
 
 export default function DefaultLayout({ showSeo = true, showFooter = true } = {}) {
-  const { categories, rates, announcements, settings } = useSiteData();
+  const { categories, rates, announcements, settings, ticker } = useSiteData();
   const location = useLocation();
   useLenis();
   useScrollReveal({ pathname: location.pathname, search: location.search });
@@ -33,7 +33,7 @@ export default function DefaultLayout({ showSeo = true, showFooter = true } = {}
 
   return (
     <>
-      <AnnouncementBar items={promoItems} rates={rates} />
+      <AnnouncementBar items={promoItems} rates={rates} ticker={ticker} />
       <Header categories={categories} rates={rates} media={settings?.sections?.find((section) => section.key === 'promo_strip')?.media} />
       <Outlet />
       {showSeo && <SeoSection />}

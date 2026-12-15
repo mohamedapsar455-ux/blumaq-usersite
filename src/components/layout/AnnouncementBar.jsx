@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import RollingGoldRates from './RollingGoldRates';
 
-export default function AnnouncementBar({ items, rates }) {
+export default function AnnouncementBar({ items, rates, ticker }) {
   const [idx, setIdx] = useState(0);
   const [exiting, setExiting] = useState(null);
   const current = useRef(0);
+  const managed = ticker !== null && ticker !== undefined;
+  const messages = managed ? (ticker.messages || []).filter((item) => item.enabled && item.text?.trim()).sort((a, b) => a.displayOrder - b.displayOrder) : [];
+  const activeItems = managed ? messages.map((item) => item.text) : items;
+  const intervalMs = managed ? (ticker.intervalMs || 4000) : 3800;
   const hasRates = Boolean(rates?.gold18 && rates?.gold22);
-  const promoOffset = hasRates ? 1 : 0;
-  const count = (items?.length || 0) + promoOffset;
+  const promoOffset = !managed && hasRates ? 1 : 0;
+  const count = (activeItems?.length || 0) + (managed ? 0 : promoOffset);
   const activeIndex = count ? idx % count : 0;
 
   useEffect(() => {
@@ -21,20 +25,20 @@ export default function AnnouncementBar({ items, rates }) {
       transition = setTimeout(() => setExiting(null), 700);
     }, 3800);
     return () => { clearInterval(interval); clearTimeout(transition); };
-  }, [count]);
+  }, [count, intervalMs]);
 
-  if (count === 0) return null;
+  if (count === 0 || (managed && !ticker.enabled)) return null;
 
   return (
     <div className="promo">
-      {hasRates && <div className={`pi rate-promo${activeIndex === 0 ? ' on' : ''}${exiting === 0 ? ' out' : ''}`}>
+      {!managed && hasRates && <div className={`pi rate-promo${activeIndex === 0 ? ' on' : ''}${exiting === 0 ? ' out' : ''}`}>
         <RollingGoldRates rates={rates} />
       </div>}
-      {(items || []).map((item, i) => (
+      {(activeItems || []).map((item, i) => (
         <div
           key={i}
           className={`pi${i + promoOffset === activeIndex ? ' on' : ''}${i + promoOffset === exiting ? ' out' : ''}`}
-          dangerouslySetInnerHTML={{ __html: item }}
+          {...(managed ? { children: item } : { dangerouslySetInnerHTML: { __html: item } })}
         />
       ))}
     </div>
