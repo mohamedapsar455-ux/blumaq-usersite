@@ -17,7 +17,8 @@ function HighlightedHeading({ heading, highlight }) {
 
 export default function CustomJewelleryPromo({ fallbackMedia }) {
   const openModal = useUiStore((state) => state.openModal);
-  const [banner, setBanner] = useState(null);
+  const [customSettings, setCustomSettings] = useState(null);
+  const banner = customSettings?.banner;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -28,9 +29,9 @@ export default function CustomJewelleryPromo({ fallbackMedia }) {
     let current = true;
     api.get('/custom-jewellery/settings')
       .then((response) => {
-        if (current) setBanner(response.data?.data?.banner || null);
+        if (current) setCustomSettings(response.data?.data || null);
       })
-      .catch(() => { if (current) setBanner(null); });
+      .catch(() => { if (current) setCustomSettings(null); });
     return () => { current = false; };
   }, []);
 
@@ -50,11 +51,7 @@ export default function CustomJewelleryPromo({ fallbackMedia }) {
   }, [active, paused, reducedMotion, slides.length]);
 
   if (!banner?.enabled || slides.length === 0) return null;
-  const openCustomization = () => openModal('custom', {
-    code: 'CUSTOM-DESIGN', name: 'Custom diamond jewellery', image: '',
-    selection: { pur: '18K', col: 'yellow', q: 'Natural diamond', size: '' },
-    sizes: [], purities: ['18K', '22K'], solitaire: false,
-  });
+  const openCustomization = () => openModal('custom', { mode: 'bespoke', popupHeading: customSettings?.form?.popupHeading });
   const image = (key) => assetUrl(slide?.[key], 'l');
   const fallbackImage = ['bridal', 'signature', 'temple', 'hands', 'everyday', 'pendants', 'gift']
     .map((key) => assetUrl(fallbackMedia?.[key], 'l')).find(Boolean) || '';

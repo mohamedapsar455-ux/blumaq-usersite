@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Customization from './Customization';
+import CustomJewelleryRequest from './CustomJewelleryRequest';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
@@ -62,10 +63,10 @@ export default function Modal() {
   return (
     <>
       <div className="ov open" onClick={closeModal} />
-      <div className={`modal open pan-${modal}${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={modalTitle(modal)} ref={panelRef}>
+      <div className={`modal open pan-${modal}${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={modalTitle(modal, modalData)} ref={panelRef}>
         <div className="mh">
           <div>
-            <h3>{modalTitle(modal)}</h3>
+            <h3>{modalTitle(modal, modalData)}</h3>
             {modal === 'vcall' && <small>Free, no obligation &mdash; see any design before you buy</small>}
           </div>
           <button className="mx" onClick={closeModal} aria-label="Close">
@@ -80,7 +81,8 @@ export default function Modal() {
   );
 }
 
-function modalTitle(name) {
+function modalTitle(name, data) {
+  if (name === 'custom' && data?.mode === 'bespoke' && data.popupHeading) return data.popupHeading;
   const titles = {
     login: 'Account',
     wish: 'Wishlist',
@@ -101,7 +103,7 @@ function ModalContent({ modal, data }) {
   switch (modal) {
     case 'wish': return <WishlistPanel />;
     case 'login': return <LoginPanel />;
-    case 'custom': return <Customization data={data} />;
+    case 'custom': return data?.mode === 'bespoke' ? <CustomJewelleryRequest /> : <Customization data={data} />;
     case 'vcall': return <AppointmentPanel data={data} />;
     case 'sizer': return <RingSizerPanel />;
     case 'pin': return <PincodePanel />;
