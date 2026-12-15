@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
@@ -21,9 +21,9 @@ function rateDate(rates, karat) {
   return rates?.[`gold${karat}Date`] || rates?.date || '';
 }
 
-function RateSet({ entries, rates, duplicate = false }) {
+function RateSet({ entries, rates }) {
   return (
-    <span className="rolling-gold-set" aria-hidden={duplicate || undefined}>
+    <span className="rolling-gold-set">
       {entries.map(({ karat, value }, index) => (
         <span className="rolling-gold-rate" key={karat}>
           {index > 0 && <span className="rolling-rate-divider" aria-hidden="true">,</span>}
@@ -36,59 +36,35 @@ function RateSet({ entries, rates, duplicate = false }) {
 }
 
 export default function RollingGoldRates({ rates, compact = false }) {
-  const ratesRef = useRef(null);
-  const [overflowing, setOverflowing] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const validRates = Boolean(rates?.gold18 && rates?.gold22);
-  const gold18Date = rateDate(rates, 18);
-  const gold22Date = rateDate(rates, 22);
   const entries = [
     { karat: 18, value: rates?.gold18 },
     { karat: 22, value: rates?.gold22 },
   ];
 
   useEffect(() => {
-    const container = ratesRef.current;
-    const rateSet = container?.querySelector('.rolling-gold-set');
-    if (!validRates || compact || !container || !rateSet) return undefined;
-
-    let frame;
-    const measure = () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        const next = rateSet.scrollWidth > container.clientWidth + 1;
-        setOverflowing((current) => current === next ? current : next);
-      });
-    };
-
-    measure();
-    const observer = window.ResizeObserver ? new window.ResizeObserver(measure) : null;
-    observer?.observe(container);
-    observer?.observe(rateSet);
-    if (!observer) window.addEventListener('resize', measure);
-
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [compact, validRates, rates?.gold18, rates?.gold22, gold18Date, gold22Date]);
+    if (!validRates) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % 2), 5000);
+    return () => window.clearInterval(timer);
+  }, [validRates, rates?.gold18, rates?.gold22]);
 
   if (!validRates) return null;
 
   const label = entries.map(({ karat, value }) =>
     `Gold ${karat} karat ${numberFormat.format(Math.round(value))} rupees per gram, ${rateDate(rates, karat)}`
   ).join('; ');
+  const activeEntry = entries[activeIndex];
 
   return (
     <span
-      ref={ratesRef}
-      className={`rolling-gold-rates${compact ? ' compact' : ''}${overflowing && !compact ? ' is-overflowing' : ''}`}
+      className={`rolling-gold-rates${compact ? ' compact' : ''}`}
       aria-label={label}
-      tabIndex={overflowing && !compact ? 0 : undefined}
+      aria-live="polite"
+      aria-atomic="true"
     >
       <span className="rolling-gold-track">
-        <RateSet entries={entries} rates={rates} />
-        {overflowing && !compact && <RateSet entries={entries} rates={rates} duplicate />}
+        <RateSet key={activeEntry.karat} entries={[activeEntry]} rates={rates} />
       </span>
     </span>
   );

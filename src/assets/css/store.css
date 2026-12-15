@@ -81,6 +81,8 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .rolling-gold-rates.is-overflowing:hover .rolling-gold-track,.rolling-gold-rates.is-overflowing:focus-within .rolling-gold-track,.rolling-gold-rates.is-overflowing:active .rolling-gold-track{animation-play-state:paused}
 @keyframes gold-rate-roll{to{transform:translateX(-50%)}}
 .rolling-gold-rate{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.rolling-gold-rate{animation:gold-rate-change .55s var(--ease) both}
+@keyframes gold-rate-change{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .rolling-gold-rate b{color:var(--gold2);font-weight:500}
 .rolling-gold-rate small{font-size:inherit;opacity:.8}
 .rolling-rate-divider{opacity:.7}
@@ -91,7 +93,7 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .rolling-number-group{line-height:1em}
 .rate .rolling-gold-rates{width:auto}
 .rate .rolling-gold-set{gap:10px;padding-right:0}
-@media(prefers-reduced-motion:reduce){.rolling-digit-strip{transition:none}.rolling-gold-track{animation:none!important}.rolling-gold-set[aria-hidden="true"]{display:none}}
+@media(prefers-reduced-motion:reduce){.rolling-digit-strip{transition:none}.rolling-gold-rate{animation:none}.rolling-gold-track{animation:none!important}.rolling-gold-set[aria-hidden="true"]{display:none}}
 
 /* ---------- header ---------- */
 .hdr{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 0 var(--line);transition:box-shadow .3s}
