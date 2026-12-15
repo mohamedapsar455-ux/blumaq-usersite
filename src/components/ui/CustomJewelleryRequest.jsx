@@ -7,6 +7,10 @@ import './CustomJewelleryRequest.css';
 
 const responseData = (response) => response?.data?.data ?? response?.data;
 const enabled = (items = []) => items.filter((item) => item.enabled !== false).sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+const includedGuideImages = [
+  { _id: 'included-cut-guide', image: '/assets/b/4c-cut.webp', caption: 'Diamond cut guide', static: true },
+  { _id: 'included-carat-guide', image: '/assets/b/4c-carat.webp', caption: 'Diamond carat and size guide', static: true },
+];
 
 export default function CustomJewelleryRequest() {
   const closeModal = useUiStore((state) => state.closeModal);
@@ -48,7 +52,7 @@ export default function CustomJewelleryRequest() {
   const categorySlug = values.productCategory || '';
   const sizeCategory = /ring|bangle/.test(categorySlug);
   const sizeChoices = Array.from({ length: 21 }, (_, index) => ({ key: String(index + 6), label: String(index + 6), enabled: true, displayOrder: index }));
-  const guideImages = enabled(settings?.guide?.images || []);
+  const guideImages = [...includedGuideImages, ...(settings?.guide?.enabled ? enabled(settings.guide.images || []) : [])];
   const setValue = (key, value) => setValues((current) => ({ ...current, [key]: value }));
   const field = (key) => fields.find((item) => item.key === key) || {};
   const applicable = (item) => !item.applicableCategorySlugs?.length || !categorySlug || item.applicableCategorySlugs.includes(categorySlug);
@@ -114,14 +118,13 @@ export default function CustomJewelleryRequest() {
 
   const show = (key) => visible(field(key));
   const budget = options.budget || {};
-  const guideEnabled = Boolean(settings?.guide?.enabled && guideImages.length);
+  const guideEnabled = guideImages.length > 0;
   const usablePurities = enabled(options.purities || []).filter((item) => String(item.key).trim() !== '14' && !/\b14\s*kt\b/i.test(item.label));
   const usableColours = enabled(options.goldColours || []);
 
   return <div className="custom-request-wrap">
     <p className="custom-request-intro">Tell us what you have in mind. Our team will help you shape the details.</p>
-    {guideEnabled && <button type="button" className="custom-request-guide" onClick={() => setGuideOpen(true)}><BookOpen size={17} aria-hidden="true" />{settings.guide.buttonText || 'View guide'}</button>}
-    <div className="custom-request-top-action"><small>Ready to share your design?</small><button className="btn gold" type="submit" form="custom-request-form">Send customization request <span aria-hidden="true">→</span></button></div>
+    {guideEnabled && <button type="button" className="custom-request-guide" onClick={() => setGuideOpen(true)}><BookOpen size={17} aria-hidden="true" />Guide</button>}
     <form id="custom-request-form" className="custom-request-form" onSubmit={submit}>
       <section className="custom-request-section">
         <div className="custom-request-section-title"><span>01</span><div><h4>Your design</h4><p>Choose the category and the details you already know.</p></div></div>
@@ -163,7 +166,7 @@ export default function CustomJewelleryRequest() {
       <section className="custom-guide-dialog" role="dialog" aria-modal="true" aria-label="Jewellery size guide" onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); setGuideOpen(false); } }}>
         <header><div><small>BLUMAQ JEWELLERY GUIDE</small><h3>{settings.guide.buttonText || 'Size guide'}</h3></div><button type="button" className="custom-guide-close" onClick={() => setGuideOpen(false)} aria-label="Close guide"><X /></button></header>
         <div className="custom-guide-gallery">{guideImages.map((item, index) => <figure key={item._id || index}>
-          <img src={assetUrl(item.image, 'l')} alt={item.caption || `Jewellery guide ${index + 1}`} />
+          <img src={item.static ? item.image : assetUrl(item.image, 'l')} alt={item.caption || `Jewellery guide ${index + 1}`} />
           {item.caption && <figcaption>{item.caption}</figcaption>}
         </figure>)}</div>
       </section>

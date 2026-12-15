@@ -21,7 +21,13 @@
   background: radial-gradient(ellipse at 90% 12%, #ffffff12, transparent 55%), linear-gradient(90deg, transparent 55%, #00000012);
   pointer-events: none;
 }
-.custom-jewellery-promo-content { width: min(100%, 960px); padding: clamp(34px, 6vw, 76px); }
+.custom-jewellery-promo-art { position: absolute; z-index: 0; top: 50%; right: clamp(38px, 9vw, 140px); display: grid; place-items: center; width: clamp(170px, 24vw, 330px); aspect-ratio: 1; transform: translateY(-50%); color: #dfbd79; }
+.custom-jewellery-promo-art-glow { position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle, #e0bf7930 0, #e0bf7915 42%, transparent 72%); filter: blur(5px); }
+.custom-jewellery-promo-gem { width: 72%; height: 72%; filter: drop-shadow(0 0 24px #d4b17738); }
+.custom-jewellery-promo-sparkle { position: absolute; width: 9%; height: 9%; color: #fff3d5; }
+.custom-jewellery-promo-sparkle-one { top: 13%; right: 17%; }
+.custom-jewellery-promo-sparkle-two { bottom: 18%; left: 13%; width: 6%; height: 6%; }
+.custom-jewellery-promo-content { position: relative; z-index: 1; width: min(72%, 910px); padding: clamp(34px, 6vw, 76px); }
 .custom-jewellery-promo-eyebrow { margin: 0 0 13px; color: #d4b177; font-size: 11px; letter-spacing: .2em; font-weight: 600; }
 .custom-jewellery-promo-heading {
   display: block;
@@ -52,6 +58,8 @@
 @media (max-width: 760px) {
   .custom-jewellery-promo { width: calc(100% - 28px); min-height: 0; margin: 28px auto; border-radius: 16px; }
   .custom-jewellery-promo-content { padding: clamp(28px, 7vw, 42px) clamp(22px, 6vw, 34px); }
+  .custom-jewellery-promo-art { right: 3%; bottom: 3%; top: auto; width: 100px; transform: none; opacity: .28; }
+  .custom-jewellery-promo-content { width: 100%; }
   .custom-jewellery-promo-heading { font-size: clamp(34px, 8.5vw, 48px); }
   .custom-jewellery-promo-tagline { margin-top: 14px; }
   .custom-jewellery-promo-description { font-size: 15px; line-height: 1.65; }
@@ -62,6 +70,7 @@
   .custom-jewellery-promo { width: calc(100% - 20px); }
   .custom-jewellery-promo-content { padding-inline: 19px; }
   .custom-jewellery-promo-heading { font-size: 32px; }
+  .custom-jewellery-promo-art { width: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .custom-jewellery-promo *, .custom-jewellery-promo *::before, .custom-jewellery-promo *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
