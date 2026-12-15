@@ -40,7 +40,7 @@ export default function PriceChart({ product, purity, quote, loading, error, onR
     {open && <div className="price-chart-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section className="price-chart-dialog" role="dialog" aria-modal="true" aria-labelledby="price-chart-title">
         <header><div><h2 id="price-chart-title">Price breakdown</h2><p>{product.name} · {purity}{quote?.rateEffectiveFrom && ` · Rate as of ${dateLabel(quote.rateEffectiveFrom)}`}</p></div><button type="button" className="price-chart-close" aria-label="Close price chart" onClick={() => setOpen(false)}>×</button></header>
-        <div className="price-chart-content">
+        <div className="price-chart-content" data-lenis-prevent="">
         {loading ? <p role="status">Loading current price…</p> : error ? <p role="alert">{error} <button type="button" className="lk" onClick={onRetry}>Retry</button></p> : <div className="price-chart-table-wrap"><table aria-label="Price breakdown">
           <thead><tr>{['Component', 'Rate', 'Weight', 'Final Value'].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{rows.map((row, index) => <tr key={`${row.component}-${index}`}><th scope="row">{row.component}</th><td>{row.rate ?? '—'}</td><td>{row.weight ?? '—'}</td><td>{amount(row.valuePaise)}</td></tr>)}</tbody>

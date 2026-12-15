@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Icon } from '../src/components/icons/Icons.jsx';
 import AnnouncementBar from '../src/components/layout/AnnouncementBar.jsx';
+import RollingGoldRates from '../src/components/layout/RollingGoldRates.jsx';
 import Footer from '../src/components/layout/Footer.jsx';
 import MobileBottomNav from '../src/components/layout/MobileBottomNav.jsx';
 import CheckoutHeader from '../src/components/layout/CheckoutHeader.jsx';
@@ -227,6 +228,30 @@ describe('State components', () => {
     expect(screen.getByText('Gold 22K')).toBeInTheDocument();
     expect(screen.getAllByText(/03 Dec/)).toHaveLength(2);
     expect(container.querySelectorAll('.rolling-digit-strip').length).toBeGreaterThan(8);
+  });
+
+  it('duplicates the rate line for continuous scrolling only when it overflows', async () => {
+    const clientWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function () {
+      return this.classList?.contains('rolling-gold-rates') ? 180 : 0;
+    });
+    const scrollWidth = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function () {
+      return this.classList?.contains('rolling-gold-set') ? 360 : 0;
+    });
+
+    try {
+      const { container } = render(<RollingGoldRates rates={{
+        gold18: 10265, gold22: 12540, gold18Date: '03 Dec', gold22Date: '03 Dec',
+      }} />);
+
+      await waitFor(() => {
+        expect(container.querySelector('.rolling-gold-rates')).toHaveClass('is-overflowing');
+      });
+      expect(container.querySelectorAll('.rolling-gold-set')).toHaveLength(2);
+      expect(container.querySelector('.rolling-gold-rates')).toHaveAttribute('tabindex', '0');
+    } finally {
+      clientWidth.mockRestore();
+      scrollWidth.mockRestore();
+    }
   });
 
   it('LoadingState renders skeleton cards', () => {

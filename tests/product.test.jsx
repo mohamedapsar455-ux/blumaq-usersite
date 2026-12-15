@@ -301,6 +301,7 @@ it('opens a rate-based chart and shows the dynamic product total', () => {
   render(<PriceChart product={{ name: 'Test Ring' }} purity="18 KT" quote={quote} fallbackPricePaise={4522400} />);
   fireEvent.click(screen.getByRole('button', { name: 'View chart' }));
   expect(screen.getByRole('dialog', { name: 'Price breakdown' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog').querySelector('.price-chart-content')).toHaveAttribute('data-lenis-prevent', '');
   expect(screen.getAllByText('18 KT').length).toBeGreaterThan(0);
   expect(screen.getByText('₹10,265/g')).toBeInTheDocument();
   expect(screen.getAllByText('₹10,572.95').length).toBeGreaterThan(0);
