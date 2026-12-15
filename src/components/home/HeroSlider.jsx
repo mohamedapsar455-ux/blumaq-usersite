@@ -90,6 +90,12 @@ export default function HeroSlider({ banners = [] } = {}) {
       >
         {SLIDES.map((s, i) => {
           const banner = banners.find((item) => item.displayOrder === i);
+          const cta1 = banner?.button1?.name && banner?.button1?.link
+            ? { text: banner.button1.name, href: banner.button1.link }
+            : s.cta1;
+          const cta2 = banner?.button2?.name && banner?.button2?.link
+            ? { text: banner.button2.name, href: banner.button2.link }
+            : s.cta2;
           const mobileImage = mobile && banner?.mobileImage;
           const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
           const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
@@ -121,20 +127,22 @@ export default function HeroSlider({ banners = [] } = {}) {
                 )}
                 <p>{s.desc}</p>
                 <div className="acts">
-                  {s.cta1.href ? (
-                    <Link className="btn gold" to={s.cta1.href}>
-                      {s.cta1.text} <Icon name="arr" className="s" />
-                    </Link>
+                  {cta1.href ? (
+                    /^https:\/\//i.test(cta1.href)
+                      ? <a className="btn gold" href={cta1.href} target="_blank" rel="noreferrer">{cta1.text} <Icon name="arr" className="s" /></a>
+                      : <Link className="btn gold" to={cta1.href}>{cta1.text} <Icon name="arr" className="s" /></Link>
                   ) : (
-                    <button className="btn gold" onClick={() => handleAction(s.cta1.action)}>
-                      {s.cta1.text} <Icon name="arr" className="s" />
+                    <button className="btn gold" onClick={() => handleAction(cta1.action)}>
+                      {cta1.text} <Icon name="arr" className="s" />
                     </button>
                   )}
-                  {s.cta2.href ? (
-                    <Link className="btn lt" to={s.cta2.href}>{s.cta2.text}</Link>
+                  {cta2.href ? (
+                    /^https:\/\//i.test(cta2.href)
+                      ? <a className="btn lt" href={cta2.href} target="_blank" rel="noreferrer">{cta2.text}</a>
+                      : <Link className="btn lt" to={cta2.href}>{cta2.text}</Link>
                   ) : (
-                    <button className="btn lt" onClick={() => handleAction(s.cta2.action)}>
-                      {s.cta2.text}
+                    <button className="btn lt" onClick={() => handleAction(cta2.action)}>
+                      {cta2.text}
                     </button>
                   )}
                 </div>
