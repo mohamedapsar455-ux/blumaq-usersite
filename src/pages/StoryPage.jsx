@@ -166,7 +166,7 @@ export default function StoryPage() {
           <p>Sit with our family, hold the stones in your hand and design the piece you have always imagined.</p>
         </div>
         <div className="st-visit-cta" data-up style={{ '--d': '120ms' }}>
-          <button type="button" className="st-btn" onClick={() => openModal('enquiry')}>Book an appointment</button>
+          <button type="button" className="st-btn" onClick={() => openModal('vcall')}>Book an appointment</button>
           <a className="st-btn ghost" href={telephoneUrl(t.phone)}>Call {t.phone}</a>
           <Link className="st-link" to="/contact">Directions &amp; store hours <span aria-hidden="true">→</span></Link>
         </div>

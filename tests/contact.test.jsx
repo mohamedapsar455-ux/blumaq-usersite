@@ -70,7 +70,7 @@ describe('ContactPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/Thank you, Test!/)).toBeInTheDocument();
     });
-    expect(api.post).toHaveBeenCalledWith('/enquiries/general', { name: 'Test User', phone: '9876543210', email: 'test@test.com', location: 'Madurai', message: '' });
+    expect(api.post).toHaveBeenCalledWith('/enquiries/general', { name: 'Test User', phone: '9876543210', email: 'test@test.com', location: 'Madurai', message: '', source: 'contact' });
     expect(screen.getByText(/We'll call you on/)).toBeInTheDocument();
   });
 

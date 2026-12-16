@@ -108,7 +108,7 @@ export default function CustomJewelleryRequest() {
     try {
       await api.post('/enquiries/general', {
         name: get('customerName'), phone: get('customerPhone'), email: get('customerEmail'),
-        location: get('city'), message, sample: sampleImage ? sampleImage.split(',')[1] : undefined,
+        location: get('city'), message, source: 'custom_jewellery', sample: sampleImage ? sampleImage.split(',')[1] : undefined,
       }, { timeout: 30000 });
       setSubmitted(true);
     } catch (requestError) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { assetUrl } from '@/utils/assets';
 import './OfferPopup.css';
 
@@ -7,7 +8,7 @@ export default function OfferPopup({ config }) {
 
   useEffect(() => {
     setOpen(false);
-    if (!config?.enabled || !config.heading) return undefined;
+    if (!config?.enabled || !(config.image || config.mobileImage)) return undefined;
 
     const key = `blumaq-offer-popup-${config._id || 'home'}-${config.version ?? 0}`;
     try { if (window.sessionStorage.getItem(key)) return undefined; } catch { /* Continue when storage is unavailable. */ }
@@ -51,19 +52,25 @@ export default function OfferPopup({ config }) {
   }, [open]);
 
   if (!open) return null;
-  const image = assetUrl(config.image, 'l') || assetUrl(config.image);
+  const desktop = assetUrl(config.image, 'l') || assetUrl(config.image) || assetUrl(config.mobileImage, 'l') || assetUrl(config.mobileImage);
+  const mobile = assetUrl(config.mobileImage, 'l') || assetUrl(config.mobileImage) || desktop;
+  const close = () => setOpen(false);
+  const picture = (
+    <picture>
+      <source media="(max-width: 700px)" srcSet={mobile} />
+      <img src={desktop} alt="Special offer" />
+    </picture>
+  );
+  const link = config.ctaLink || '';
+  const target = !link ? <div className="offer-popup-media">{picture}</div>
+    : /^\/(?!\/)/.test(link) ? <Link className="offer-popup-media" to={link} onClick={close} aria-label="View offer">{picture}</Link>
+      : <a className="offer-popup-media" href={link} onClick={close} aria-label="View offer">{picture}</a>;
 
   return (
-    <div className="offer-popup-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="offer-popup-dialog" role="dialog" aria-modal="true" aria-labelledby="offer-popup-heading">
-        <button className="offer-popup-close" type="button" aria-label="Close offer" onClick={() => setOpen(false)}><span aria-hidden="true">&times;</span></button>
-        {image && <div className="offer-popup-image"><img src={image} alt={config.heading} /></div>}
-        <div className="offer-popup-copy">
-          <span className="offer-popup-kicker">A special offer</span>
-          <h2 id="offer-popup-heading">{config.heading}</h2>
-          {config.description && <p>{config.description}</p>}
-          {config.ctaText && config.ctaLink && <a className="offer-popup-cta" href={config.ctaLink} onClick={() => setOpen(false)}>{config.ctaText}<span aria-hidden="true">→</span></a>}
-        </div>
+    <div className="offer-popup-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <section className="offer-popup-dialog image-only" role="dialog" aria-modal="true" aria-label="Special offer">
+        <button className="offer-popup-close" type="button" aria-label="Close offer" onClick={close}><span aria-hidden="true">&times;</span></button>
+        {target}
       </section>
     </div>
   );

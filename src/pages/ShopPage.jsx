@@ -13,7 +13,7 @@ import useUiStore from '@/stores/uiStore';
 
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { categories, settings } = useSiteData();
+  const { categories, tags = [], settings } = useSiteData();
   const openModal = useUiStore((s) => s.openModal);
 
   // Each category has its own page (/category/:slug); /shop lists all jewellery.
@@ -163,17 +163,22 @@ export default function ShopPage() {
   }));
   if (filters.q) activeFilters.push({ key: 'q', value: filters.q, label: `"${filters.q}"` });
 
+  // A single tag (e.g. /shop?tag=Bridal) gets that tag's admin-managed banner and name.
+  const activeTag = !activeCat && !filters.q && filters.tag.length === 1
+    ? tags.find((tag) => tag.name.toLowerCase() === filters.tag[0].toLowerCase())
+    : null;
+
   const pageTitle = filters.q
     ? `Results for "${filters.q}"`
     : activeCat
       ? `Diamond ${activeCat.name}`
       : filters.tag.length === 1
-        ? `${filters.tag[0]} Jewellery`
+        ? `${activeTag?.name || filters.tag[0]} Jewellery`
         : 'All Jewellery';
 
   // Admin-managed banners: each category's page banner, and the All Jewellery banner for /shop.
   const shopMedia = settings?.sections?.find((section) => section.key === 'promo_duo')?.media;
-  const banner = activeCat ? activeCat.bannerImage : shopMedia?.shop;
+  const banner = activeCat ? activeCat.bannerImage : activeTag?.bannerImage || shopMedia?.shop;
   const bannerImg = assetUrl(banner, 'original');
 
   const breadcrumbLabel = activeCat ? activeCat.name : 'All Jewellery';
@@ -190,7 +195,7 @@ export default function ShopPage() {
     <main className="listing-page">
       {bannerImg && (
         <div className="cban">
-          <img src={bannerImg} alt={`${activeCat ? activeCat.name : 'All jewellery'} – Blumaq Diamonds`} fetchPriority="high" />
+          <img src={bannerImg} alt={`${activeCat ? activeCat.name : activeTag ? activeTag.name : 'All jewellery'} – Blumaq Diamonds`} fetchPriority="high" />
         </div>
       )}
       <div className="wrap">
@@ -200,6 +205,7 @@ export default function ShopPage() {
 
         <div className="ltitle center">
           <h1>{pageTitle}</h1>
+          {activeTag?.description && <p className="ltitle-desc">{activeTag.description}</p>}
           <span>{total} Designs</span>
         </div>
 

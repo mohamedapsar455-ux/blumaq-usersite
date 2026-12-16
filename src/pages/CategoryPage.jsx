@@ -1,9 +1,10 @@
-import { FALLBACK_POSTERS, FALLBACK_CATEGORIES } from '@/utils/fallbackData';
+import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import useSiteData from '@/hooks/useSiteData';
 import { formatPrice } from '@/utils/format';
 import MediaImage from '@/components/ui/MediaImage';
 import { PriceLinks } from '@/components/home/PriceGrid';
+import TagCollections from '@/components/home/TagCollections';
 
 const PRICE_STEPS = [
   { key: 'u25', label: 'Under 25K' },
@@ -13,16 +14,11 @@ const PRICE_STEPS = [
 ];
 
 const COLLECTIONS = [
-  { tag: 'Bridal', slot: 'bridal', title: 'Bridal' },
-  { tag: 'Bestseller', slot: 'everyday', title: 'Bestsellers' },
-  { tag: 'New', slot: 'categoryNew', title: 'New arrivals' },
-  { tag: 'Signature', slot: 'categorySignature', title: 'Signature' },
-  { tag: 'For Him', slot: 'hands', title: 'For Him' },
-  { tag: 'Gift', slot: 'gift', title: 'Gifts' },
+  { tag: 'Bridal' }, { tag: 'Bestseller' }, { tag: 'New' }, { tag: 'Signature' }, { tag: 'For Him' }, { tag: 'Gift' },
 ];
 
 export default function CategoryPage() {
-  const { categories, categoriesLoading: loading, settings } = useSiteData();
+  const { categories, tags = [], categoriesLoading: loading, settings } = useSiteData();
   const media = settings?.sections?.find((section) => section.key === 'posters')?.media;
   const totalDesigns = categories.reduce((s, c) => s + (c.productCount || 0), 0);
 
@@ -74,30 +70,8 @@ export default function CategoryPage() {
         </div>
       </div>
 
-      {/* Collections section */}
-      <section className="sec">
-        <div className="wrap shr" data-up>
-          <div>
-            <span className="k">Curated</span>
-            <h2>Shop by <em>collection</em></h2>
-          </div>
-        </div>
-        <div className="posters">
-          {COLLECTIONS.map((col) => (
-            <Link key={col.tag} className="poster" to={`/shop?tag=${col.tag}`}>
-              <MediaImage asset={media?.[col.slot]} fallback={FALLBACK_POSTERS[col.slot]} variant="l" alt="" loading="lazy" />
-              <div className="tx">
-                <span className="k">Collection</span>
-                <h3>{col.title}</h3>
-                <span className="lnk">
-                  Explore{' '}
-                  <svg className="i s" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* Collections section: admin-managed tags (the original six until the tags request returns). */}
+      <TagCollections tags={tags.length ? tags : COLLECTIONS.map(({ tag }) => ({ name: tag }))} posterMedia={media} />
 
       {/* Price section */}
       <section className="sec">

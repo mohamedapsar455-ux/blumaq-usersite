@@ -55,7 +55,6 @@ export default function ProductPage() {
   const [priceQuoteError, setPriceQuoteError] = useState('');
   const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
   const [priceQuoteAttempt, setPriceQuoteAttempt] = useState(0);
-  const [showPriceCalculation, setShowPriceCalculation] = useState(false);
   const [loadedCode, setLoadedCode] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [recent, setRecent] = useState(null);
@@ -352,18 +351,6 @@ export default function ProductPage() {
             </div>
 
             <PriceChart product={p} purity={sel.pur} quote={priceQuote} loading={priceQuoteLoading} error={priceQuoteError} fallbackPricePaise={p.pricePaise} onRetry={() => setPriceQuoteAttempt((count) => count + 1)} />
-            <button type="button" className="btn line pdp-calculation-toggle" aria-expanded={showPriceCalculation} onClick={() => setShowPriceCalculation((visible) => !visible)}>
-              {showPriceCalculation ? 'Hide price calculation' : 'Price calculation'}
-            </button>
-            {showPriceCalculation && <section className="pbox pdp-price-calculation" aria-label="Product price calculation">
-              <h3>How this price is calculated</h3>
-              {p.grossWeightG != null && <div><span>Gross weight</span><b>{Number(p.grossWeightG).toFixed(3)} g</b></div>}
-              {p.diamondWeightCt != null && <div><span>Diamond weight</span><b>{Number(p.diamondWeightCt).toFixed(3)} ct</b></div>}
-              {p.grossWeightG != null && <div><span>Net weight (gross − diamond weight ÷ 5)</span><b>{Number(p.netWeightG ?? (Number(p.grossWeightG) - Number(p.diamondWeightCt || 0) / 5)).toFixed(3)} g</b></div>}
-              {priceQuote?.rows?.map((row, index) => <div key={`${row.component}-${index}`}><span>{row.component}{row.kind === 'gold' && row.ratePerG ? ` · ₹${Number(row.ratePerG).toLocaleString('en-IN')}/g` : ''}</span><b>{formatPrice(row.valuePaise)}</b></div>)}
-              {priceQuote && <><div><span>Subtotal</span><b>{formatPrice(priceQuote.subtotalPaise)}</b></div><div><span>GST ({priceQuote.gstPercent}%)</span><b>{formatPrice(priceQuote.gstPaise)}</b></div><div className="pdp-calculation-total"><span>Final price</span><b>{formatPrice(priceQuote.grandTotalPaise)}</b></div></>}
-              {!priceQuote && <p>{priceQuoteLoading ? 'Loading the latest product calculation…' : priceQuoteError || 'Price calculation is unavailable for this product.'}</p>}
-            </section>}
 
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>

@@ -4,11 +4,13 @@ import defaults from '@/utils/customerContentDefaults';
 import { useRef, useEffect, useState } from 'react';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
+import { instagramEmbedUrl } from '@/utils/instagram';
 
 function Reel({ reel, icon, index }) {
   const videoRef = useRef(null);
   const openModal = useUiStore((state) => state.openModal);
   const openReel = () => openModal('video', reel);
+  const embedUrl = instagramEmbedUrl(reel.instagramUrl);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -16,13 +18,15 @@ function Reel({ reel, icon, index }) {
   }, []);
 
   return (
-    <div className="reel" data-reel-index={index} role="button" tabIndex={0} aria-label={reel.heading || reel.caption} onClick={openReel}
+    <div className={`reel${embedUrl ? ' reel-ig' : ''}`} data-reel-index={index} role="button" tabIndex={0} aria-label={reel.heading || reel.caption} onClick={openReel}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         openReel();
       }}>
-      <video
+      {embedUrl ? (
+        <iframe src={embedUrl} title={reel.heading || reel.caption || 'Instagram reel'} loading="lazy" scrolling="no" tabIndex={-1} aria-hidden="true" />
+      ) : <video
         ref={videoRef}
         src={assetUrl(reel.video)}
         poster={assetUrl(reel.poster) || undefined}
@@ -34,7 +38,7 @@ function Reel({ reel, icon, index }) {
         autoPlay
         onCanPlay={(event) => { event.currentTarget.play().catch(() => {}); }}
         fetchPriority="auto"
-      />
+      />}
       <div className="rh">
         <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
         blumaqdiamonds
@@ -48,7 +52,7 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
   const stripRef = useRef(null);
   const [scrollState, setScrollState] = useState({ start: true, end: false });
     
-  const playable = videos.filter(({ video }) => video);
+  const playable = videos.filter(({ video, instagramUrl }) => video || instagramEmbedUrl(instagramUrl));
   const items = playable.length ? playable : FALLBACK_REELS;
 
   const scrollOne = (direction) => {
@@ -90,7 +94,7 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
       </div>
       <div className="reels" ref={stripRef}>
         {items.map((r, index) => (
-          <Reel key={r._id || r.video || index} reel={r} icon={icon} index={index} />
+          <Reel key={r._id || r.instagramUrl || r.video?._id || r.video || index} reel={r} icon={icon} index={index} />
         ))}
       </div>
     </section>

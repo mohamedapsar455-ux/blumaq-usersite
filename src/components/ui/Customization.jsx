@@ -54,7 +54,7 @@ export default function Customization({ data }) {
       ].filter(Boolean).join(' | ');
       await api.post('/enquiries/product', {
         productCode: data.code, name: value('name'), phone: value('phone'),
-        email: value('email'), location: value('city'), message, sample,
+        email: value('email'), location: value('city'), message, sample, source: 'customization',
       }, { timeout: 30000 });
       setDone(true);
     } catch (err) {

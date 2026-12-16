@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import api from '../src/api/client';
 import Modal from '../src/components/ui/Modal';
 import useUiStore from '../src/stores/uiStore';
 
@@ -9,7 +10,9 @@ afterEach(() => {
   useUiStore.getState().closeModal();
 });
 
-it('validates appointments and prepares a product-specific WhatsApp request', () => {
+vi.mock('../src/api/client', () => ({ default: { post: vi.fn(() => Promise.resolve({ data: { data: { id: 'a1' } } })), get: vi.fn(() => Promise.resolve({ data: { data: [] } })), put: vi.fn(() => Promise.resolve({})) } }));
+
+it('validates appointments, saves them for the admin and offers a WhatsApp copy', async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-12-07T12:00:00+05:30'));
   const open = vi.spyOn(window, 'open').mockImplementation(() => null);
@@ -35,8 +38,11 @@ it('validates appointments and prepares a product-specific WhatsApp request', ()
   fireEvent.click(button('11:00 AM'));
   fireEvent.change(screen.getByLabelText(/Full name/), { target: { value: 'Test' } });
   fireEvent.change(screen.getByLabelText(/Mobile number/), { target: { value: '9000000000' } });
-  fireEvent.click(button(/Confirm appointment/));
-  const message = new URL(open.mock.calls[0][0]).searchParams.get('text');
+  await act(async () => { fireEvent.click(button(/Confirm appointment/)); });
+  expect(api.post).toHaveBeenCalledWith('/enquiries/appointment', { name: 'Test', phone: '9000000000', mode: 'virtual', channel: 'Google Meet', date: '2026-12-08', time: '11:00 AM', productCode: 'R123' });
+  expect(screen.getByText(/Appointment requested, Test!/)).toBeInTheDocument();
+  expect(open).not.toHaveBeenCalled();
+  const message = new URL(screen.getByRole('link', { name: /Also send on WhatsApp/ }).getAttribute('href')).searchParams.get('text');
   expect(message).toContain('Google Meet');
   expect(message).toContain('2026-12-08 at 11:00 AM IST');
   expect(message).toContain('Ring R123');

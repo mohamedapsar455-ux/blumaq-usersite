@@ -9,3 +9,8 @@
 .offer-popup-copy p{margin:0;color:#68717d;font-size:15px;line-height:1.65;white-space:pre-line}
 .offer-popup-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;max-width:100%;min-height:48px;padding:12px 20px;border-radius:9px;background:linear-gradient(135deg,#d8b77c,#b38a4a);color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;text-align:center;text-transform:uppercase;overflow-wrap:anywhere}
 @media(max-width:700px){.offer-popup-overlay{align-items:center;padding:12px}.offer-popup-dialog{grid-template-columns:minmax(0,1fr);width:min(460px,100%);max-height:calc(100dvh - 24px);border-radius:18px}.offer-popup-image{min-height:0;max-height:38dvh}.offer-popup-image img{max-height:38dvh;object-fit:contain}.offer-popup-copy{gap:11px;padding:22px 20px 24px}.offer-popup-copy h2{font-size:clamp(28px,8vw,38px)}.offer-popup-copy p{font-size:14px}.offer-popup-cta{align-self:stretch}}
+/* Image-only popup: landscape image on desktop, portrait image on phones. */
+.offer-popup-dialog.image-only{display:block;width:min(960px,100%);max-height:none;overflow:hidden;border:0;border-radius:18px;background:#0c1b2f}
+.offer-popup-dialog.image-only .offer-popup-media{display:block;line-height:0}
+.offer-popup-dialog.image-only img{display:block;width:100%;height:auto;max-height:calc(100dvh - 40px);object-fit:contain}
+@media(max-width:700px){.offer-popup-dialog.image-only{width:min(440px,100%);border-radius:16px}.offer-popup-dialog.image-only img{max-height:calc(100dvh - 24px)}}

@@ -5,6 +5,7 @@ import HeroSlider from '@/components/home/HeroSlider';
 import OfferPopup from '@/components/home/OfferPopup';
 import StoriesStrip from '@/components/home/StoriesStrip';
 import BentoGrid from '@/components/home/BentoGrid';
+import TagCollections from '@/components/home/TagCollections';
 import ProductRail from '@/components/home/ProductRail';
 import PromoDuo from '@/components/home/PromoDuo';
 import PosterStrip from '@/components/home/PosterStrip';
@@ -19,7 +20,7 @@ import StoreBlock from '@/components/home/StoreBlock';
 import { homepageCategories as filterHomepageCategories } from '@/utils/categoryVisibility';
 
 export default function HomePage() {
-  const { categories, settings } = useSiteData();
+  const { categories, tags = [], settings } = useSiteData();
   const homepageCategories = filterHomepageCategories(categories);
   const { trending, loading } = useHomepageData();
   const section = (key) => settings?.sections?.find((item) => item.key === key);
@@ -33,10 +34,11 @@ export default function HomePage() {
       <HeroSlider banners={settings?.banners} />
       <OfferPopup config={settings?.offerPopup} />
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
-      <PosterStrip media={section('posters')?.media} />
+      <PosterStrip media={section('posters')?.media} items={section('posters')?.items} />
       <CustomJewelleryPromo fallbackMedia={section('posters')?.media} />
       <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} heading={customerContent?.reelsHeading} description={customerContent?.reelsDescription} />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
+      <TagCollections tags={tags} homeOnly posterMedia={section('posters')?.media} kicker="Collections" />
       <ProductRail
         id="trend"
         kick="Trending now"

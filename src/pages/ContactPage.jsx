@@ -41,7 +41,7 @@ export default function ContactPage() {
     setSubmittedMsg(msg);
     setSubmitting(true); setSubmitError('');
     try {
-      await api.post('/enquiries/general', { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: v('msg') });
+      await api.post('/enquiries/general', { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: v('msg'), source: 'contact' });
       setSubmitted(true);
       e.target.reset();
     } catch (error) {

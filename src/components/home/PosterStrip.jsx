@@ -14,7 +14,18 @@ const POSTERS = [
   { href: '/category/pendants', slot: 'pendants', kick: 'Pendants', title: 'Light & lovely' },
 ];
 
-export default function PosterStrip({ media } = {}) {
+// Admin-managed cards (Banners → Collections) replace the original seven once saved.
+function collectionCards(items, media) {
+  if (Array.isArray(items) && items.length) {
+    return items.filter((item) => item?.title && item?.link).map((item, index) => ({
+      key: `${index}-${item.title}`, href: item.link, kick: item.kicker || '', title: item.title, image: item.image, fallback: undefined,
+    }));
+  }
+  return POSTERS.map((poster) => ({ key: poster.slot, href: poster.href, kick: poster.kick, title: poster.title, image: media?.[poster.slot], fallback: FALLBACK_POSTERS[poster.slot] }));
+}
+
+export default function PosterStrip({ media, items } = {}) {
+  const cards = collectionCards(items, media);
   const headingId = useId();
   const [active, setActive] = useState(0);
   const drag = useRef(null);
@@ -23,7 +34,7 @@ export default function PosterStrip({ media } = {}) {
   const [dragging, setDragging] = useState(false);
   const rotating = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [cardFocused, setCardFocused] = useState(false);
-  const count = POSTERS.length;
+  const count = cards.length;
   const move = (step) => setActive((current) => (current + step + count) % count);
 
   function startDrag(event) {
@@ -88,17 +99,17 @@ export default function PosterStrip({ media } = {}) {
             move(event.key === 'ArrowLeft' ? -1 : 1);
           }
         }}>
-        {POSTERS.map((poster, index) => {
+        {cards.map((poster, index) => {
           const offset = (index - active + count + 3) % count - 3;
           const distance = Math.abs(offset);
           return (
-            <div key={poster.slot} className="poster" data-distance={distance} inert={distance > 2}
+            <div key={poster.key} className="poster" data-distance={distance} inert={distance > 2}
               style={{ '--offset': offset, '--distance': distance }}>
-              <MediaImage asset={media?.[poster.slot]} variant="l" fallback={FALLBACK_POSTERS[poster.slot]} loading="lazy" />
+              <MediaImage asset={poster.image} variant="l" fallback={poster.fallback} loading="lazy" />
               {distance === 0 ? (
-                <Link className="collection-link" to={poster.href} onFocus={() => setCardFocused(true)} onBlur={() => setCardFocused(false)}>
+                <Link className="collection-link" to={poster.href} {...(/^https?:/i.test(poster.href) ? { reloadDocument: true } : {})} onFocus={() => setCardFocused(true)} onBlur={() => setCardFocused(false)}>
                   <div className="tx">
-                    <span className="k">{poster.kick}</span>
+                    {poster.kick && <span className="k">{poster.kick}</span>}
                     <h3>{poster.title}</h3>
                     <span className="lnk">Explore <Icon name="arr" className="s" /></span>
                   </div>
@@ -113,13 +124,13 @@ export default function PosterStrip({ media } = {}) {
       <div className="collection-controls">
         <button className="collection-arrow" type="button" onClick={() => move(-1)} aria-label="Previous collection"><Icon name="arr" className="s" /></button>
         <div className="collection-dots">
-          {POSTERS.map(({ slot, title }, index) => (
-            <button key={slot} type="button" onClick={() => setActive(index)} aria-label={`Go to ${title}`} aria-current={index === active ? 'true' : undefined} />
+          {cards.map(({ key, title }, index) => (
+            <button key={key} type="button" onClick={() => setActive(index)} aria-label={`Go to ${title}`} aria-current={index === active ? 'true' : undefined} />
           ))}
         </div>
         <button className="collection-arrow" type="button" onClick={() => move(1)} aria-label="Next collection"><Icon name="arr" className="s" /></button>
       </div>
-      <span className="collection-status" aria-live={rotating ? 'off' : 'polite'}>{POSTERS[active].title}, {active + 1} of {count}</span>
+      <span className="collection-status" aria-live={rotating ? 'off' : 'polite'}>{cards[active]?.title}, {active + 1} of {count}</span>
     </section>
   );
 }

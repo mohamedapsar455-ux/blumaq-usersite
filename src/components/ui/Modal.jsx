@@ -11,6 +11,7 @@ import useCartStore from '@/stores/cartStore';
 import { storage } from '@/utils/storage';
 import api from '@/api/client';
 import { getLenis } from '@/hooks/useLenis';
+import { instagramEmbedUrl } from '@/utils/instagram';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -60,12 +61,17 @@ export default function Modal() {
               style={{ position: 'absolute', zIndex: 3, top: 10, right: 10, background: 'rgba(0,0,0,.4)' }}>
               <Icon name="x" className="s" />
             </button>
+            {instagramEmbedUrl(modalData?.instagramUrl) ? (
+              <iframe className="reel-ig-player" src={instagramEmbedUrl(modalData.instagramUrl)} title={modalData.heading || modalData.caption || 'Instagram reel'}
+                allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowFullScreen scrolling="no" />
+            ) : <>
             <video ref={videoRef} autoPlay muted src={assetUrl(modalData?.video) || undefined} poster={assetUrl(modalData?.poster) || undefined}
               loop playsInline controls preload="metadata" fetchPriority="high" onLoadedMetadata={() => setVideoState('ready')} onCanPlay={() => setVideoState('ready')} onWaiting={() => setVideoState('loading')}
               onPlaying={() => setVideoState('ready')} onError={() => setVideoState('error')} />
             <div className={`video-load-indicator${videoState === 'ready' ? ' ready' : videoState === 'error' ? ' error' : ''}`} role="status">
               {videoState === 'error' ? 'This video could not be loaded.' : 'Loading video…'}
             </div>
+            </>}
           </div>
         </div>
       </>
@@ -333,8 +339,11 @@ function AppointmentPanel({ data }) {
   const [virtual, setVirtual] = useState(true);
   const [channel, setChannel] = useState('WhatsApp video');
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [booked, setBooked] = useState(null);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const name = fields.get('name').trim();
@@ -353,7 +362,29 @@ function AppointmentPanel({ data }) {
       name + ' (+91 ' + mobile + ')',
       [data?.name, data?.code].filter(Boolean).join(' '),
     ].filter(Boolean).join('\n');
-    window.open(WA + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+    setSubmitting(true); setSubmitError('');
+    try {
+      await api.post('/enquiries/appointment', {
+        name, phone: mobile, mode: virtual ? 'virtual' : 'in_store', ...(virtual ? { channel } : {}),
+        date, time, ...(data?.code ? { productCode: data.code } : {}),
+      });
+      setBooked({ name: name.split(' ')[0], mobile, message, when: (() => { const day = dates.find(item => item.iso === date); return `${day ? `${day.weekday} ${day.number} ${day.month}` : date} at ${time}`; })() });
+    } catch (error) {
+      setSubmitError(error?.response?.data?.error?.message || 'We could not book your appointment. Please try again.');
+    } finally { setSubmitting(false); }
+  }
+
+  if (booked) {
+    return (
+      <div className="ok" style={{ padding: '20px 16px', textAlign: 'center' }}>
+        <div className="tick"><Icon name="check" /></div>
+        <h3>Appointment requested, {booked.name}!</h3>
+        <p>{booked.when} IST · {virtual ? channel : 'In store'}. We&apos;ll call +91 {booked.mobile} to confirm.</p>
+        <a className="btn wa bl" target="_blank" rel="noopener" href={WA + encodeURIComponent(booked.message)}>
+          <Icon name="wa" className="s" /> Also send on WhatsApp
+        </a>
+      </div>
+    );
   }
 
   return (
@@ -409,7 +440,8 @@ function AppointmentPanel({ data }) {
       </div>
       <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
       <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
-      <button className="btn gold bl" type="submit">Confirm appointment</button>
+      {submitError && <small role="alert">{submitError}</small>}
+      <button className="btn gold bl" type="submit" disabled={submitting}>{submitting ? 'Booking…' : 'Confirm appointment'}</button>
     </form>
   );
 }
@@ -528,9 +560,9 @@ function EnquiryPanel({ data }) {
     try {
       const body = { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
       if (data?.code) {
-        await api.post('/enquiries/product', { ...body, productCode: data.code });
+        await api.post('/enquiries/product', { ...body, productCode: data.code, source: 'product_enquiry' });
       } else {
-        const generalBody = { name: body.name, phone: body.phone, email: body.email, location: body.location, message: body.message };
+        const generalBody = { name: body.name, phone: body.phone, email: body.email, location: body.location, message: body.message, source: 'enquiry' };
         await api.post('/enquiries/general', generalBody);
       }
       setSubmitted({ name: v('name').split(' ')[0], mobile: v('mobile'), msg });

@@ -66,7 +66,7 @@ function readHomepage(response) {
 }
 
 export default function useSiteData() {
-  const [data, setData] = useState(cache || { categories: [], rates: null, announcements: [], settings: null, ticker: null });
+  const [data, setData] = useState(cache || { categories: [], tags: [], rates: null, announcements: [], settings: null, ticker: null });
   const [categoriesLoading, setCategoriesLoading] = useState(!cache);
   const [loading, setLoading] = useState(!cache);
 
@@ -87,12 +87,15 @@ export default function useSiteData() {
       if (!cache) publish({ categories: [] });
     }).finally(() => { if (!cancelled) setCategoriesLoading(false); });
     const homepage = getHomepage().then(readHomepage).then(publish).catch(() => undefined);
+    // Admin-managed tags (Bridal, Bestseller, …): listed like categories and used for tag page banners.
+    const tags = api.get('/tags').then((response) => publish({ tags: Array.isArray(response.data?.data) ? response.data.data : [] }))
+      .catch(() => (cache ? undefined : publish({ tags: [] })));
     const customSettings = api.get('/custom-jewellery/settings').then((response) => publish({ ticker: response.data?.data?.ticker || null })).catch(() => publish({ ticker: null }));
 
-    Promise.all([categories, homepage, customSettings]).then(([catalogue, home, custom]) => {
+    Promise.all([categories, homepage, customSettings, tags]).then(([catalogue, home, custom, tagList]) => {
       if (cancelled) return;
       if (catalogue && home) {
-        cache = { ...catalogue, ...home, ...custom };
+        cache = { ...catalogue, ...home, ...custom, ...tagList };
         expires = Date.now() + 30000;
       }
       setLoading(false);
