@@ -920,8 +920,10 @@ h1,h2,h3,h4{margin:0;font-weight:500}
   .hs.has-mobile-photo-banner { height:max(74svh,calc(var(--hero-banner-height,62vw) + 370px)); min-height:0; }
   .hslide.has-mobile-photo-banner .bg { inset:0 0 auto; height:var(--hero-banner-height,62vw); }
   .hslide.has-mobile-photo-banner .bg img { object-fit:contain; object-position:center top; }
-  .hslide.has-mobile-photo-banner .tx { top:calc(var(--hero-banner-height,62vw) + 20px); bottom:54px; }
-  .hslide.has-mobile-photo-banner .tx p { font-size:14px; margin-bottom:16px; }
+  .hslide.has-mobile-photo-banner .tx { top:calc(var(--hero-banner-height,62vw) + 4px); bottom:auto; }
+  .hslide.has-mobile-photo-banner .kick { margin-bottom:8px; }
+  .hslide.has-mobile-photo-banner .tx :is(h1,h2) { margin-bottom:8px; }
+  .hslide.has-mobile-photo-banner .tx p { font-size:14px; margin-bottom:10px; }
   .hslide.on .bg img { animation:none; transform:none; }
   .bento { gap:10px; }
   .bt,.bt.big,.bt.tall { flex-basis:min(78vw,320px); aspect-ratio:4/5; }
