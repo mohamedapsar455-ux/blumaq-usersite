@@ -19,6 +19,7 @@ export default function Modal() {
   const modalData = useUiStore((s) => s.modalData);
   const closeModal = useUiStore((s) => s.closeModal);
   const panelRef = useRef(null);
+  const videoRef = useRef(null);
   const [videoState, setVideoState] = useState('loading');
 
   useEffect(() => {
@@ -40,7 +41,11 @@ export default function Modal() {
   }, [closeModal]);
 
   useEffect(() => {
-    if (modal === 'video') setVideoState('loading');
+    if (modal !== 'video') return;
+    setVideoState('loading');
+    const video = videoRef.current;
+    if (!video) return;
+    video.play().catch(() => setVideoState('ready'));
   }, [modal, modalData?.video]);
 
   if (!modal) return null;
@@ -55,7 +60,7 @@ export default function Modal() {
               style={{ position: 'absolute', zIndex: 3, top: 10, right: 10, background: 'rgba(0,0,0,.4)' }}>
               <Icon name="x" className="s" />
             </button>
-            <video src={assetUrl(modalData?.video) || undefined} poster={assetUrl(modalData?.poster) || undefined}
+            <video ref={videoRef} autoPlay src={assetUrl(modalData?.video) || undefined} poster={assetUrl(modalData?.poster) || undefined}
               loop playsInline controls preload="metadata" fetchPriority="high" onLoadedMetadata={() => setVideoState('ready')} onCanPlay={() => setVideoState('ready')} onWaiting={() => setVideoState('loading')}
               onPlaying={() => setVideoState('ready')} onError={() => setVideoState('error')} />
             <div className={`video-load-indicator${videoState === 'ready' ? ' ready' : videoState === 'error' ? ' error' : ''}`} role="status">

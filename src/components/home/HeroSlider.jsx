@@ -123,7 +123,7 @@ export default function HeroSlider({ banners = [] } = {}) {
           const usePhotoBackground = banner?.layout?.theme === 'photo' || Boolean(mobileImage) || (!s.gemClass && Boolean(banner?.image));
           const heading = banner?.bigTitle || s.heading;
           return (
-            <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
+            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (usesDesktopImageOnMobile ? ' has-desktop-banner' : '')}>
               <div className="bg">
                 {usePhotoBackground || s.bgStyle ? (
                   <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes="100vw" asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={{ objectPosition: usesDesktopImageOnMobile ? undefined : banner?.layout?.objectPosition || s.bgStyle?.objectPosition }} />

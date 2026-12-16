@@ -917,6 +917,10 @@ h1,h2,h3,h4{margin:0;font-weight:500}
   .hslide .bg { inset:0; }
   .hslide .bg img { object-fit:cover; object-position:center; transform:none; }
   .hslide .bg img.hero-desktop-image-on-mobile { object-fit:contain; object-position:center top; }
+  .hs:has(.hslide.has-desktop-banner) { height:max(74svh,calc(clamp(190px,62vw,280px) + 370px)); min-height:0; }
+  .hslide.has-desktop-banner .bg { inset:0 0 auto; height:clamp(190px,62vw,280px); }
+  .hslide.has-desktop-banner .tx { top:calc(clamp(190px,62vw,280px) + 20px); bottom:54px; }
+  .hslide.has-desktop-banner .tx p { font-size:14px; margin-bottom:16px; }
   .hslide.on .bg img { animation:none; transform:none; }
   .bento { gap:10px; }
   .bt,.bt.big,.bt.tall { flex-basis:min(78vw,320px); aspect-ratio:4/5; }
