@@ -43,12 +43,12 @@ function Reel({ reel, icon }) {
         <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
         blumaqdiamonds
       </div>
-      <div className="rf">{reel.caption}</div>
+      <div className="rf"><strong>{reel.heading || reel.caption}</strong>{reel.content && <span>{reel.content}</span>}</div>
     </div>
   );
 }
 
-export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.instagramUrl } = {}) {
+export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.instagramUrl, heading, description } = {}) {
   const playable = videos.filter(({ video }) => video);
   const items = playable.length ? playable : FALLBACK_REELS;
 
@@ -57,7 +57,8 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
       <div className="wrap shr" data-up>
         <div>
           <span className="k">@blumaqdiamonds on Instagram</span>
-          <h2>Watch the <em>sparkle</em></h2>
+          <h2>{heading || <>Watch the <em>sparkle</em></>}</h2>
+          {description && <p className="reels-description">{description}</p>}
         </div>
         <a className="lnk" href={instagramUrl} target="_blank" rel="noreferrer">
           Follow us <Icon name="arr" className="s" />

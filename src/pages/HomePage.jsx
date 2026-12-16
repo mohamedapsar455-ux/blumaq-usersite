@@ -33,7 +33,7 @@ export default function HomePage() {
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
       <CustomJewelleryPromo fallbackMedia={section('posters')?.media} />
-      <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
+      <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} heading={customerContent?.reelsHeading} description={customerContent?.reelsDescription} />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"
