@@ -35,8 +35,10 @@ export default function PriceChart({ product, purity, quote, loading, error, onR
   ] : [];
   const trigger = <button type="button" className="btn line view-price-chart" onClick={() => setOpen(true)}>View chart</button>;
 
+  const compareAtPaise = quote?.originalPricePaise ?? product.compareAtPaise;
+  const currentPaise = quote?.grandTotalPaise ?? fallbackPricePaise;
   return <div className="product-pricing">
-    <div className="product-current-price"><span>{purity} price</span><strong>{loading ? 'Updating…' : amount(quote?.grandTotalPaise ?? fallbackPricePaise)}</strong>{trigger}</div>
+    <div className="product-current-price"><span>{purity} price</span>{Number(compareAtPaise) > Number(currentPaise) && <s className="product-compare-price">{amount(compareAtPaise)}</s>}<strong>{loading ? 'Updating…' : amount(currentPaise)}</strong>{trigger}</div>
     {open && <div className="price-chart-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section className="price-chart-dialog" role="dialog" aria-modal="true" aria-labelledby="price-chart-title">
         <header><div><h2 id="price-chart-title">Price breakdown</h2><p>{product.name} · {purity}{quote?.rateEffectiveFrom && ` · Rate as of ${dateLabel(quote.rateEffectiveFrom)}`}</p></div><button type="button" className="price-chart-close" aria-label="Close price chart" onClick={() => setOpen(false)}>×</button></header>

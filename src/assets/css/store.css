@@ -832,7 +832,15 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .product-current-price { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 .product-current-price span { color:var(--mute); }
 .product-current-price strong { color:var(--navy); font-size:22px; font-weight:700; }
+.product-compare-price { color:var(--mute); font-size:16px; }
 .view-price-chart { min-height:40px; padding:8px 16px; }
+.pdp-calculation-toggle { min-height:40px; margin:0 0 12px; padding:8px 16px; }
+.pdp-price-calculation { display:grid; gap:9px; margin:0 0 16px; padding:16px; }
+.pdp-price-calculation h3 { margin:0 0 4px; color:var(--navy); font-size:16px; }
+.pdp-price-calculation>div { display:flex; justify-content:space-between; gap:16px; padding-bottom:7px; border-bottom:1px solid #ece7e0; }
+.pdp-price-calculation>div span { color:var(--mute); }
+.pdp-price-calculation>div b { color:var(--navy); text-align:right; }
+.pdp-price-calculation .pdp-calculation-total { padding-top:8px; border-bottom:0; font-size:17px; }
 .price-chart-backdrop { position:fixed; z-index:1100; inset:0; display:flex; align-items:center; justify-content:center; overflow-y:auto; overscroll-behavior:contain; padding:clamp(8px,3vh,24px); background:rgb(5 9 35 / 58%); }
 .price-chart-dialog { display:flex; flex-direction:column; width:min(1100px,100%); max-height:min(90vh,90dvh,820px); min-height:0; overflow:hidden; padding:clamp(18px,4vw,32px); border-radius:12px; background:#fff; box-shadow:0 24px 80px rgb(0 0 0 / 25%); }
 .price-chart-dialog header { display:flex; flex:0 0 auto; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
