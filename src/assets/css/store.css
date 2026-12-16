@@ -912,9 +912,12 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .bento .bt:last-child { grid-column:auto; grid-row:auto; aspect-ratio:4/5; }
 .bt b { right:14px; bottom:38px; }
 .bt small { left:14px; right:auto; bottom:14px; }
-@media(max-width:600px) {
+@media(max-width:899px) {
   .hs { height:clamp(500px,74svh,680px); min-height:500px; }
-  .hslide .bg img { object-fit:cover; }
+  .hslide .bg { inset:0; }
+  .hslide .bg img { object-fit:cover; object-position:center; transform:none; }
+  .hslide .bg img.hero-desktop-image-on-mobile { object-fit:contain; object-position:center top; }
+  .hslide.on .bg img { animation:none; transform:none; }
   .bento { gap:10px; }
   .bt,.bt.big,.bt.tall { flex-basis:min(78vw,320px); aspect-ratio:4/5; }
   .modal.vid { top:50%; bottom:auto; left:50%; width:min(420px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); border-radius:16px; transform:translate(-50%,-46%) scale(.96); opacity:0; visibility:hidden; }

@@ -9,13 +9,14 @@ function Reel({ reel, icon, index, active }) {
   const videoRef = useRef(null);
   const openModal = useUiStore((state) => state.openModal);
   const openReel = () => openModal('video', reel);
+  const previewAutoplay = active && Number(reel.video?.size || 0) <= 5 * 1024 * 1024;
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !active) { video?.pause(); return; }
+    if (!video || !previewAutoplay) { video?.pause(); return; }
     video.play().catch(() => {});
     return () => video.pause();
-  }, [active]);
+  }, [previewAutoplay]);
 
   return (
     <div className="reel" data-reel-index={index} role="button" tabIndex={0} aria-label={reel.heading || reel.caption} onClick={openReel}
@@ -32,7 +33,8 @@ function Reel({ reel, icon, index, active }) {
         loop
         playsInline
         preload={active ? 'metadata' : 'none'}
-        autoPlay={active}
+        autoPlay={previewAutoplay}
+        fetchPriority={active ? 'low' : 'auto'}
       />
       <div className="rh">
         <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
