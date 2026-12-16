@@ -319,6 +319,10 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .reel .rf strong{font-size:13px;font-weight:700}
 .reel .rf span{font-size:11px;font-weight:400;line-height:1.35}
 .reels-description{max-width:620px;margin:6px 0 0;color:var(--text-muted);font-size:14px;line-height:1.5}
+.reels-actions{display:flex;align-items:center;gap:10px;flex:none}
+.reels-count{color:var(--text-muted);font-size:12px;white-space:nowrap}
+.reels-nav{display:grid;width:36px;height:36px;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--navy);cursor:pointer}
+
 
 /* ---------- store block ---------- */
 .store{display:grid;background:#fff;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line)}
@@ -947,3 +951,5 @@ h1,h2,h3,h4{margin:0;font-weight:500}
   .hslide .acts .btn { flex:0 1 auto; max-width:100%; min-width:0; height:auto; min-height:48px; padding:12px 16px; line-height:1.25; text-align:center; white-space:normal; }
 }
 @media(min-width:900px){.hslide .bg{inset:0}.hslide .bg img.hero-banner-image{transform:none;animation:none}}
+
+@media(max-width:600px){.reels-heading{align-items:flex-start;flex-wrap:wrap}.reels-heading .reels-actions{width:100%;justify-content:flex-end}.reels-heading .reels-count{margin-right:auto}}

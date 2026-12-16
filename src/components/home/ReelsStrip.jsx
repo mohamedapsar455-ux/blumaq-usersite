@@ -30,10 +30,12 @@ function Reel({ reel, icon, index, active }) {
         src={active ? assetUrl(reel.video) : undefined}
         poster={assetUrl(reel.poster) || undefined}
         muted
+        defaultMuted
         loop
         playsInline
         preload={active ? 'auto' : 'none'}
         autoPlay={previewAutoplay}
+        onCanPlay={(event) => { if (active) event.currentTarget.play().catch(() => {}); }}
         fetchPriority={active ? 'auto' : 'low'}
       />
       <div className="rh">
@@ -48,8 +50,32 @@ function Reel({ reel, icon, index, active }) {
 export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.instagramUrl, heading, description } = {}) {
   const stripRef = useRef(null);
   const [activeReel, setActiveReel] = useState(null);
+  const [scrollState, setScrollState] = useState({ start: true, end: false });
+    
   const playable = videos.filter(({ video }) => video);
   const items = playable.length ? playable : FALLBACK_REELS;
+
+  const scrollOne = (direction) => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const card = strip.querySelector(".reel");
+    const gap = Number.parseFloat(window.getComputedStyle(strip).columnGap) || 12;
+    strip.scrollBy({ left: direction * ((card?.getBoundingClientRect().width || strip.clientWidth * 0.8) + gap), behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return undefined;
+    const updateScrollState = () => {
+      const maxScroll = strip.scrollWidth - strip.clientWidth;
+      setScrollState({ start: strip.scrollLeft <= 2, end: maxScroll <= 2 || strip.scrollLeft >= maxScroll - 2 });
+    };
+    updateScrollState();
+    strip.addEventListener("scroll", updateScrollState, { passive: true });
+    const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateScrollState);
+    resizeObserver?.observe(strip);
+    return () => { strip.removeEventListener("scroll", updateScrollState); resizeObserver?.disconnect(); };
+  }, [items.length]);
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -68,15 +94,18 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
 
   return (
     <section className="sec">
-      <div className="wrap shr" data-up>
+      <div className="wrap shr reels-heading" data-up>
         <div>
           <span className="k">@blumaqdiamonds on Instagram</span>
           <h2>{heading || <>Watch the <em>sparkle</em></>}</h2>
           {description && <p className="reels-description">{description}</p>}
         </div>
-        <a className="lnk" href={instagramUrl} target="_blank" rel="noreferrer">
-          Follow us <Icon name="arr" className="s" />
-        </a>
+        <div className="reels-actions">
+          <span className="reels-count">{playable.length} videos</span>
+          <button className="reels-nav" type="button" aria-label="Previous videos" onClick={() => scrollOne(-1)} disabled={scrollState.start}><Icon name="arl" className="s" /></button>
+          <button className="reels-nav" type="button" aria-label="More videos" onClick={() => scrollOne(1)} disabled={scrollState.end}><Icon name="arr" className="s" /></button>
+          <a className="lnk" href={instagramUrl} target="_blank" rel="noreferrer">Follow us <Icon name="arr" className="s" /></a>
+        </div>
       </div>
       <div className="reels" ref={stripRef}>
         {items.map((r, index) => (
