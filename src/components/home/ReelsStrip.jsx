@@ -9,7 +9,7 @@ function Reel({ reel, icon, index, active }) {
   const videoRef = useRef(null);
   const openModal = useUiStore((state) => state.openModal);
   const openReel = () => openModal('video', reel);
-  const previewAutoplay = active && Number(reel.video?.size || 0) <= 5 * 1024 * 1024;
+  const previewAutoplay = active;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -32,9 +32,9 @@ function Reel({ reel, icon, index, active }) {
         muted
         loop
         playsInline
-        preload={active ? 'metadata' : 'none'}
+        preload={active ? 'auto' : 'none'}
         autoPlay={previewAutoplay}
-        fetchPriority={active ? 'low' : 'auto'}
+        fetchPriority={active ? 'auto' : 'low'}
       />
       <div className="rh">
         <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
