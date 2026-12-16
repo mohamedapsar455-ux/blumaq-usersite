@@ -946,3 +946,4 @@ h1,h2,h3,h4{margin:0;font-weight:500}
   .hslide .acts { display:flex; width:100%; max-width:100%; min-width:0; justify-content:flex-start; align-items:flex-start; }
   .hslide .acts .btn { flex:0 1 auto; max-width:100%; min-width:0; height:auto; min-height:48px; padding:12px 16px; line-height:1.25; text-align:center; white-space:normal; }
 }
+@media(min-width:900px){.hslide .bg{inset:0}.hslide .bg img.hero-banner-image{transform:none;animation:none}}

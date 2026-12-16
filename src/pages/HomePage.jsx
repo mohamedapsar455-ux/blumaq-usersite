@@ -2,6 +2,7 @@ import useSiteData from '@/hooks/useSiteData';
 import useHomepageData from '@/hooks/useHomepageData';
 import useGsapAnimations from '@/hooks/useGsapAnimations';
 import HeroSlider from '@/components/home/HeroSlider';
+import OfferPopup from '@/components/home/OfferPopup';
 import StoriesStrip from '@/components/home/StoriesStrip';
 import BentoGrid from '@/components/home/BentoGrid';
 import ProductRail from '@/components/home/ProductRail';
@@ -30,6 +31,7 @@ export default function HomePage() {
   return (
     <main>
       <HeroSlider banners={settings?.banners} />
+      <OfferPopup config={settings?.offerPopup} />
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
       <CustomJewelleryPromo fallbackMedia={section('posters')?.media} />
