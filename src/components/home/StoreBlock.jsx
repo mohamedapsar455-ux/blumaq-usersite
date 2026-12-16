@@ -33,7 +33,7 @@ export default function StoreBlock({ media } = {}) {
                 </span>
                 WhatsApp
               </a>
-              <a href="https://maps.google.com/?q=AK+Towers+80+Feet+Road+Anna+Nagar+Madurai" target="_blank" rel="noopener">
+              <a href="https://www.google.com/maps/place/Blumaq+Diamonds/@9.9190109,78.1484064,17z/data=!3m1!4b1!4m6!3m5!1s0x3b00c50670323db5:0xc6eaf5f0aa3ff278!8m2!3d9.9190109!4d78.1484064!16s%2Fg%2F11txlqtpkj?entry=ttu" target="_blank" rel="noopener noreferrer">
                 <span className="ic">
                   <svg className="i s" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
                 </span>

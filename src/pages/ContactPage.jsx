@@ -85,7 +85,7 @@ export default function ContactPage() {
                 <a className="w" href="https://wa.me/918807360600" target="_blank" rel="noopener">
                   <span className="ic"><Icon name="wa" className="s" /></span>WhatsApp
                 </a>
-                <a href="https://maps.google.com/?q=AK+Towers+80+Feet+Road+Anna+Nagar+Madurai" target="_blank" rel="noopener">
+                <a href="https://www.google.com/maps/place/Blumaq+Diamonds/@9.9190109,78.1484064,17z/data=!3m1!4b1!4m6!3m5!1s0x3b00c50670323db5:0xc6eaf5f0aa3ff278!8m2!3d9.9190109!4d78.1484064!16s%2Fg%2F11txlqtpkj?entry=ttu" target="_blank" rel="noopener noreferrer">
                   <span className="ic"><Icon name="pin" className="s" /></span>Directions
                 </a>
                 <a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>
@@ -98,7 +98,7 @@ export default function ContactPage() {
               <iframe
                 loading="lazy"
                 title="Blumaq Diamonds on Google Maps"
-                src="https://maps.google.com/maps?q=AK%20Towers%2080%20Feet%20Road%20Anna%20Nagar%20Madurai&z=15&output=embed"
+                src="https://maps.google.com/maps?q=9.9190109%2C78.1484064&z=17&output=embed"
               />
             </div>
           </div>
