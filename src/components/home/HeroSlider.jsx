@@ -72,6 +72,12 @@ export default function HeroSlider({ banners = [] } = {}) {
     ? liveBanners.map((banner, index) => ({ ...SLIDES[index % SLIDES.length], banner }))
     : SLIDES.map((slide) => ({ ...slide, banner: null }));
 
+  const activeBanner = slides[current]?.banner;
+  const activeBannerImage = mobile && (activeBanner?.mobileImage || activeBanner?.image);
+  const activeBannerHeight = activeBannerImage?.width && activeBannerImage?.height
+    ? ((100 * activeBannerImage.height / activeBannerImage.width).toFixed(3) + 'vw')
+    : undefined;
+
   const go = useCallback((n) => {
     const idx = ((n % slides.length) + slides.length) % slides.length;
     setCurrent(idx);
@@ -102,7 +108,7 @@ export default function HeroSlider({ banners = [] } = {}) {
   return (
     <section className="hero">
       <div
-        className="hs"
+        className={'hs' + (activeBannerImage ? ' has-mobile-photo-banner' : '')} style={activeBannerHeight ? { '--hero-banner-height': activeBannerHeight } : undefined}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -121,9 +127,10 @@ export default function HeroSlider({ banners = [] } = {}) {
           const fb = STATIC_HERO[i] || {};
           const scatterSrc = scatter || fb.scatter;
           const usePhotoBackground = banner?.layout?.theme === 'photo' || Boolean(mobileImage) || (!s.gemClass && Boolean(banner?.image));
+          const hasMobilePhotoBanner = Boolean(mobile && usePhotoBackground && (mobileImage || banner?.image));
           const heading = banner?.bigTitle || s.heading;
           return (
-            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (usesDesktopImageOnMobile ? ' has-desktop-banner' : '')}>
+            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (hasMobilePhotoBanner ? ' has-mobile-photo-banner' : '')}>
               <div className="bg">
                 {usePhotoBackground || s.bgStyle ? (
                   <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes="100vw" asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={{ objectPosition: usesDesktopImageOnMobile ? undefined : banner?.layout?.objectPosition || s.bgStyle?.objectPosition }} />
