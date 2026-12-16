@@ -206,7 +206,7 @@ export default function ShopPage() {
           <button className={`tb hide-m${storeMode ? '' : ' on'}`} data-mode="all" aria-pressed={!storeMode} onClick={() => setStoreMode(false)}>All designs</button>
           <button className={`tb hide-m${storeMode ? ' on' : ''}`} data-mode="store" aria-pressed={storeMode} onClick={() => {
             setStoreMode(true);
-            useUiStore.getState().showToast('Showing designs available at our Anna Nagar store');
+            useUiStore.getState().showToast('Showing designs available at our Madurai store');
           }}>Designs in store</button>
           <button className="tb" aria-label="Pincode" onClick={() => openModal('pin')}>
             <svg className="i s" viewBox="0 0 24 24">

@@ -17,7 +17,7 @@ export default function SeoSection() {
         </p>
         <h6>About Blumaq Diamonds</h6>
         <p style={{ margin: 0 }}>
-          Blumaq Diamonds, Anna Nagar, Madurai, crafts certified natural diamond jewellery — solitaire rings,
+          Blumaq Diamonds at AK Towers, Vaigai Colony, Madurai, crafts certified natural diamond jewellery — solitaire rings,
           diamond jhumkas, bridal necklaces, bangles, pendants and nose pins — in 18K gold, with IGI
           certification, dosham-free diamonds, lifetime exchange and free try-at-home in Madurai.
         </p>
