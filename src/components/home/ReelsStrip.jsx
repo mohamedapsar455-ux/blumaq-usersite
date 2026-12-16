@@ -5,18 +5,15 @@ import { useRef, useEffect, useState } from 'react';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 
-function Reel({ reel, icon, index, active }) {
+function Reel({ reel, icon, index }) {
   const videoRef = useRef(null);
   const openModal = useUiStore((state) => state.openModal);
   const openReel = () => openModal('video', reel);
-  const previewAutoplay = active;
-
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !previewAutoplay) { video?.pause(); return; }
+    if (!video) return;
     video.play().catch(() => {});
-    return () => video.pause();
-  }, [previewAutoplay]);
+  }, []);
 
   return (
     <div className="reel" data-reel-index={index} role="button" tabIndex={0} aria-label={reel.heading || reel.caption} onClick={openReel}
@@ -27,16 +24,16 @@ function Reel({ reel, icon, index, active }) {
       }}>
       <video
         ref={videoRef}
-        src={active ? assetUrl(reel.video) : undefined}
+        src={assetUrl(reel.video)}
         poster={assetUrl(reel.poster) || undefined}
         muted
         defaultMuted
         loop
         playsInline
-        preload={active ? 'auto' : 'none'}
-        autoPlay={previewAutoplay}
-        onCanPlay={(event) => { if (active) event.currentTarget.play().catch(() => {}); }}
-        fetchPriority={active ? 'auto' : 'low'}
+        preload="auto"
+        autoPlay
+        onCanPlay={(event) => { event.currentTarget.play().catch(() => {}); }}
+        fetchPriority="auto"
       />
       <div className="rh">
         <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
@@ -49,7 +46,6 @@ function Reel({ reel, icon, index, active }) {
 
 export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.instagramUrl, heading, description } = {}) {
   const stripRef = useRef(null);
-  const [activeReel, setActiveReel] = useState(null);
   const [scrollState, setScrollState] = useState({ start: true, end: false });
     
   const playable = videos.filter(({ video }) => video);
@@ -77,21 +73,6 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
     return () => { strip.removeEventListener("scroll", updateScrollState); resizeObserver?.disconnect(); };
   }, [items.length]);
 
-  useEffect(() => {
-    const strip = stripRef.current;
-    if (!strip || !items.length) return undefined;
-    if (!('IntersectionObserver' in window)) { setActiveReel(0); return undefined; }
-    const ratios = new Map();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => ratios.set(Number(entry.target.dataset.reelIndex), entry.intersectionRatio));
-      const mostVisible = [...ratios.entries()].filter(([, ratio]) => ratio > 0.25)
-        .sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
-      setActiveReel(mostVisible ? mostVisible[0] : null);
-    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
-    strip.querySelectorAll('[data-reel-index]').forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [items.length]);
-
   return (
     <section className="sec">
       <div className="wrap shr reels-heading" data-up>
@@ -109,7 +90,7 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
       </div>
       <div className="reels" ref={stripRef}>
         {items.map((r, index) => (
-          <Reel key={r._id || r.video || index} reel={r} icon={icon} index={index} active={activeReel === index} />
+          <Reel key={r._id || r.video || index} reel={r} icon={icon} index={index} />
         ))}
       </div>
     </section>
