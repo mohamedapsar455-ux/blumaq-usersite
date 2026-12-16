@@ -369,7 +369,7 @@ function DeliveryStep({ addr, errors, onSubmit }) {
         </div>
         <label className="chk">
           <input type="checkbox" name="store" defaultChecked={addr.store} />
-          {' '}I&apos;ll pick up from the Blumaq store, Anna Nagar, Madurai
+          {' '}I&apos;ll pick up from Blumaq Diamonds, Madurai
         </label>
       </form>
     </>
@@ -418,7 +418,7 @@ function PaymentStep({ addr, goStep }) {
         <b>{addr.name}</b> · +91 {addr.mobile}<br />
         <span className="mute">
           {addr.store
-            ? 'Store pickup — 323, AK Towers, 80 Feet Road, Anna Nagar, Madurai'
+            ? 'Store pickup — Blumaq Diamonds, Madurai'
             : `${addr.addr}, ${addr.city} – ${addr.pin}`}
         </span>
       </div>
