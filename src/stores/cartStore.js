@@ -7,7 +7,7 @@ function normalizeCartItem(item) {
     pur: item.pur || '18 KT',
     size: item.size || '',
     col: item.col || 'Yellow',
-    diamondQuality: item.diamondQuality || 'GH-SI',
+    diamondQuality: item.diamondQuality || 'EF-VVS',
   };
   normalized.k = [normalized.c, normalized.pur, normalized.size, normalized.col, normalized.diamondQuality].join('|');
   return normalized;
@@ -26,7 +26,7 @@ const useCartStore = create((set, get) => ({
   },
 
   addItem(code, options = {}) {
-    const { pur = '18 KT', size = '', col = 'Yellow', diamondQuality = 'GH-SI' } = options;
+    const { pur = '18 KT', size = '', col = 'Yellow', diamondQuality = 'EF-VVS' } = options;
     const item = normalizeCartItem({ c: code, pur, size, col, diamondQuality, q: 1 });
     const key = item.k;
     set((state) => {

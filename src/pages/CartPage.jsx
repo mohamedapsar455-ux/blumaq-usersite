@@ -65,7 +65,7 @@ export default function CartPage() {
       const remote = (res.data?.data?.items || []).filter((row) => row.product?.sku || row.product?.slug).map((row) => {
         const code = row.product.sku || row.product.slug;
         const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
-        const diamondQuality = row.diamondQuality || 'GH-SI';
+        const diamondQuality = row.diamondQuality || 'EF-VVS';
         return { k: `${code}|${pur}|${size}|${col}|${diamondQuality}`, c: code, pur, size, col, diamondQuality, q: row.qty || 1 };
       });
       const local = useCartStore.getState().items;
@@ -102,7 +102,7 @@ export default function CartPage() {
       product: products[item.c]._id,
       purity: item.pur,
       colour: item.col,
-      diamondQuality: item.diamondQuality || 'GH-SI',
+      diamondQuality: item.diamondQuality || 'EF-VVS',
       size: item.size,
       qty: item.q,
     }));
@@ -327,7 +327,7 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
       <div>
         <h3>{x.p.name}</h3>
         <div className="code">
-          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold{x.i.size ? ` · Size ${x.i.size}` : ''}
+          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold · {x.i.diamondQuality || 'EF-VVS'}{x.i.size ? ` · Size ${x.i.size}` : ''}
         </div>
         <div className="rw">
           <label>

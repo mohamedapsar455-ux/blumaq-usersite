@@ -78,7 +78,7 @@ export default function ProductPage() {
   const addRecentlyViewed = useUiStore((s) => s.addRecentlyViewed);
   const recentlyViewed = useUiStore((s) => s.recentlyViewed);
 
-  const [sel, setSel] = useState({ pur: '18 KT', col: 'Yellow', size: '' });
+  const [sel, setSel] = useState({ pur: '18 KT', col: 'Yellow', q: 'EF-VVS', size: '' });
   const [galleryIdx, setGalleryIdx] = useState(0);
   const [custOpen, setCustOpen] = useState(true);
   const [pincode, setPincode] = useState(() => {
@@ -409,6 +409,10 @@ export default function ProductPage() {
                         </button>
                       ))}
                     </div>
+                    <div className="ogrp">
+                      <span>Diamond quality</span>
+                      <button type="button" className="opt on" aria-pressed="true">EF-VVS</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -484,7 +488,7 @@ export default function ProductPage() {
               <dt>Product code</dt><dd>{p.sku}</dd>
               <dt>Category</dt><dd>{catName}</dd>
               <dt>Metal</dt><dd>{p.metalLabel}</dd>
-              <dt>Diamond</dt><dd>Natural diamond</dd>
+              <dt>Diamond</dt><dd>Natural · EF colour · VVS clarity (EF-VVS)</dd>
               <dt>Certification</dt><dd>IGI certified · BIS hallmarked</dd>
               <dt>Dosham</dt><dd>Dosham-free diamonds</dd>
               {p.isBridal && <><dt>Occasion</dt><dd>Bridal · Engagement</dd></>}

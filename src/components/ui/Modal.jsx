@@ -243,7 +243,7 @@ function LoginPanel() {
           const code = row.product?.sku || row.product?.slug;
           if (!code) continue;
           const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
-          const diamondQuality = row.diamondQuality || 'GH-SI';
+          const diamondQuality = row.diamondQuality || 'EF-VVS';
           const key = [code, pur, size, col, diamondQuality].join('|');
           const localItem = combined.get(key);
           combined.set(key, { k: key, c: code, pur, size, col, diamondQuality, q: Math.max(localItem?.q || 0, row.qty || 1) });
@@ -251,7 +251,7 @@ function LoginPanel() {
         const guestItems = await Promise.all([...combined.values()].map(async (item) => {
           try {
             const product = (await api.get(`/products/${encodeURIComponent(item.c)}`)).data?.data;
-            return product?._id ? { product: product._id, purity: item.pur, colour: item.col, diamondQuality: item.diamondQuality || 'GH-SI', size: item.size, qty: item.q } : null;
+            return product?._id ? { product: product._id, purity: item.pur, colour: item.col, diamondQuality: item.diamondQuality || 'EF-VVS', size: item.size, qty: item.q } : null;
           } catch { return null; }
         }));
         await api.put('/customer/cart', { items: guestItems.filter(Boolean) });
@@ -267,7 +267,7 @@ function LoginPanel() {
         const remoteItems = (accountCart.data?.data?.items || []).filter((row) => row.product?.sku || row.product?.slug).map((row) => {
           const code = row.product.sku || row.product.slug;
           const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
-          const diamondQuality = row.diamondQuality || 'GH-SI';
+          const diamondQuality = row.diamondQuality || 'EF-VVS';
           return { k: [code, pur, size, col, diamondQuality].join('|'), c: code, pur, size, col, diamondQuality, q: row.qty || 1 };
         });
         useCartStore.getState().replaceItems(remoteItems);
