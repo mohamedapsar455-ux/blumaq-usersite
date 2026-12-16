@@ -327,7 +327,7 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
       <div>
         <h3>{x.p.name}</h3>
         <div className="code">
-          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold · {x.i.diamondQuality || 'GH-SI'}{x.i.size ? ` · Size ${x.i.size}` : ''}
+          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold{x.i.size ? ` · Size ${x.i.size}` : ''}
         </div>
         <div className="rw">
           <label>

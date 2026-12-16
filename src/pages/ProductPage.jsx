@@ -78,7 +78,7 @@ export default function ProductPage() {
   const addRecentlyViewed = useUiStore((s) => s.addRecentlyViewed);
   const recentlyViewed = useUiStore((s) => s.recentlyViewed);
 
-  const [sel, setSel] = useState({ pur: '18 KT', col: 'Yellow', q: 'GH-SI', size: '' });
+  const [sel, setSel] = useState({ pur: '18 KT', col: 'Yellow', size: '' });
   const [galleryIdx, setGalleryIdx] = useState(0);
   const [custOpen, setCustOpen] = useState(true);
   const [pincode, setPincode] = useState(() => {
@@ -409,15 +409,6 @@ export default function ProductPage() {
                         </button>
                       ))}
                     </div>
-                    <div className="ogrp">
-                      <span>Diamond</span>
-                      <button className={`opt${sel.q === 'GH-SI' ? ' on' : ''}`} onClick={() => setSel((s) => ({ ...s, q: 'GH-SI' }))}>
-                        GH-SI
-                      </button>
-                      <button className={`opt${sel.q === 'EF-VVS' ? ' on' : ''}`} onClick={() => setSel((s) => ({ ...s, q: 'EF-VVS' }))}>
-                        EF-VVS
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -493,7 +484,7 @@ export default function ProductPage() {
               <dt>Product code</dt><dd>{p.sku}</dd>
               <dt>Category</dt><dd>{catName}</dd>
               <dt>Metal</dt><dd>{p.metalLabel}</dd>
-              <dt>Diamond</dt><dd>Natural · GH colour · SI clarity</dd>
+              <dt>Diamond</dt><dd>Natural diamond</dd>
               <dt>Certification</dt><dd>IGI certified · BIS hallmarked</dd>
               <dt>Dosham</dt><dd>Dosham-free diamonds</dd>
               {p.isBridal && <><dt>Occasion</dt><dd>Bridal · Engagement</dd></>}
@@ -532,7 +523,7 @@ export default function ProductPage() {
       {/* Sticky bottom bar (mobile) */}
       <div className={`pbar${stickyShow ? ' show' : ''}`}>
         <div className="pp">
-          <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
+          <small>{sel.pur} · {sel.col} Gold</small>
           <b>{formatPrice(shownPricePaise)}</b>
         </div>
         <button className="btn line sm" aria-label="Product enquiry" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
@@ -548,7 +539,7 @@ export default function ProductPage() {
           {p.name}
         </div>
         <div className="pu">
-          <span>{sel.pur} · {sel.col} Gold · {sel.q}</span>
+          <span>{sel.pur} · {sel.col} Gold</span>
           <b>{formatPrice(shownPricePaise)}</b>
         </div>
         <button className="btn gold" onClick={doAdd}>Add to cart</button>
