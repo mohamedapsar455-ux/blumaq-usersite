@@ -33,6 +33,7 @@ export default function HomePage() {
       <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
       <PosterStrip media={section('posters')?.media} />
       <CustomJewelleryPromo fallbackMedia={section('posters')?.media} />
+      <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
       <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"
@@ -48,7 +49,6 @@ export default function HomePage() {
       <PromiseBand media={section('promise_band')?.media} />
       <FourCs media={section('know_4cs')?.media} cards={section('know_4cs')?.items} />
       <CustomerReviews summary={settings?.reviewSummary} links={customerContent?.rule} />
-      <ReelsStrip icon={section('promo_strip')?.media?.reelIcon} videos={customerContent?.videos || section('reels')?.videos} instagramUrl={customerContent?.rule?.instagramUrl} />
       <CustomerFaq items={customerContent?.items} />
       <StoreBlock media={section('store_block')?.media} />
     </main>
