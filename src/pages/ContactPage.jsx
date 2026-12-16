@@ -69,7 +69,7 @@ export default function ContactPage() {
             <div className="ccard" data-up>
               <h3>Blumaq Diamonds</h3>
               <h5>Store</h5>
-              <p>AK Towers, Vaigai Colony, Madurai, Sathamangalam, Tamil Nadu 625020</p>
+              <p>323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020</p>
               <h5>Phone</h5>
               <p>
                 <a href="tel:+918807360600">+91 88073 60600</a> ·{' '}
@@ -85,7 +85,7 @@ export default function ContactPage() {
                 <a className="w" href="https://wa.me/918807360600" target="_blank" rel="noopener">
                   <span className="ic"><Icon name="wa" className="s" /></span>WhatsApp
                 </a>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=9.919036%2C78.1458737" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.google.com/maps/dir/?api=1&destination=9.9190109%2C78.1484064" target="_blank" rel="noopener noreferrer">
                   <span className="ic"><Icon name="pin" className="s" /></span>Directions
                 </a>
                 <a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>
@@ -98,7 +98,7 @@ export default function ContactPage() {
               <iframe
                 loading="lazy"
                 title="Blumaq Diamonds on Google Maps"
-                src="https://maps.google.com/maps?q=9.919036%2C78.1458737&z=17&output=embed"
+                src="https://maps.google.com/maps?q=9.9190109%2C78.1484064&z=17&output=embed"
               />
             </div>
           </div>

@@ -16,8 +16,8 @@ export default function StoreBlock({ media } = {}) {
             <span className="k" style={{ fontSize: '10.5px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold3)' }}>
               Visit us
             </span>
-            <h3>Blumaq Diamonds at AK Towers</h3>
-            <p>AK Towers, Vaigai Colony, Madurai, Sathamangalam, Tamil Nadu 625020. Try on any design in store or at home.</p>
+            <h3>Blumaq Diamonds, Anna Nagar</h3>
+            <p>323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020. Try on any design in store or at home.</p>
             <div className="qgrid">
               <a href="tel:+918807360600">
                 <span className="ic">
@@ -33,7 +33,7 @@ export default function StoreBlock({ media } = {}) {
                 </span>
                 WhatsApp
               </a>
-              <a href="https://www.google.com/maps/dir/?api=1&destination=9.919036%2C78.1458737" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.google.com/maps/dir/?api=1&destination=9.9190109%2C78.1484064" target="_blank" rel="noopener noreferrer">
                 <span className="ic">
                   <svg className="i s" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
                 </span>

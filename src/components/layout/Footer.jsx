@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
 
 const defaultContact = {
-  address: 'AK Towers, Vaigai Colony, Madurai, Sathamangalam, Tamil Nadu 625020',
+  address: '323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020',
   phone: '+91 88073 60600',
   secondPhone: '+91 97912 00916',
   email: 'blumaqdiamonds@gmail.com',
