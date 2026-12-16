@@ -1,30 +1,24 @@
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_REELS } from '@/utils/fallbackData';
 import defaults from '@/utils/customerContentDefaults';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 
-function Reel({ reel, icon }) {
+function Reel({ reel, icon, index, active }) {
   const videoRef = useRef(null);
   const openModal = useUiStore((state) => state.openModal);
   const openReel = () => openModal('video', reel);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries[0].isIntersecting ? video.play().catch(() => {}) : video.pause();
-      },
-      { threshold: 0.5 },
-    );
-    obs.observe(video);
-    return () => obs.disconnect();
-  }, []);
+    if (!video || !active) { video?.pause(); return; }
+    video.play().catch(() => {});
+    return () => video.pause();
+  }, [active]);
 
   return (
-    <div className="reel" role="button" tabIndex={0} aria-label={reel.caption} onClick={openReel}
+    <div className="reel" data-reel-index={index} role="button" tabIndex={0} aria-label={reel.heading || reel.caption} onClick={openReel}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
@@ -32,12 +26,13 @@ function Reel({ reel, icon }) {
       }}>
       <video
         ref={videoRef}
-        src={assetUrl(reel.video)}
+        src={active ? assetUrl(reel.video) : undefined}
         poster={assetUrl(reel.poster) || undefined}
         muted
         loop
         playsInline
-        preload="none"
+        preload={active ? 'metadata' : 'none'}
+        autoPlay={active}
       />
       <div className="rh">
         <img src={assetUrl(icon, 's') || '/assets/img/icon-192.png'} alt="" />
@@ -49,8 +44,25 @@ function Reel({ reel, icon }) {
 }
 
 export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.instagramUrl, heading, description } = {}) {
+  const stripRef = useRef(null);
+  const [activeReel, setActiveReel] = useState(null);
   const playable = videos.filter(({ video }) => video);
   const items = playable.length ? playable : FALLBACK_REELS;
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || !items.length) return undefined;
+    if (!('IntersectionObserver' in window)) { setActiveReel(0); return undefined; }
+    const ratios = new Map();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => ratios.set(Number(entry.target.dataset.reelIndex), entry.intersectionRatio));
+      const mostVisible = [...ratios.entries()].filter(([, ratio]) => ratio > 0.25)
+        .sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+      setActiveReel(mostVisible ? mostVisible[0] : null);
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    strip.querySelectorAll('[data-reel-index]').forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [items.length]);
 
   return (
     <section className="sec">
@@ -64,9 +76,9 @@ export default function ReelsStrip({ icon, videos = [], instagramUrl = defaults.
           Follow us <Icon name="arr" className="s" />
         </a>
       </div>
-      <div className="reels">
-        {items.map((r) => (
-          <Reel key={r._id} reel={r} icon={icon} />
+      <div className="reels" ref={stripRef}>
+        {items.map((r, index) => (
+          <Reel key={r._id || r.video || index} reel={r} icon={icon} index={index} active={activeReel === index} />
         ))}
       </div>
     </section>
