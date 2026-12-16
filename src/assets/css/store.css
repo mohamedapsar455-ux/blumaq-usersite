@@ -938,3 +938,11 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .video-load-indicator.ready { display:none; }
 .video-load-indicator.error::before { display:none; }
 @keyframes video-spin { to { transform:rotate(360deg); } }
+
+/* Keep reel card geometry stable while each video loads. */
+.reel { contain:layout paint; }
+.reel video { position:absolute; inset:0; width:100%; height:100%; aspect-ratio:9/16; object-fit:cover; }
+@media(max-width:899px) {
+  .hslide .acts { display:flex; width:100%; max-width:100%; min-width:0; justify-content:flex-start; align-items:flex-start; }
+  .hslide .acts .btn { flex:0 1 auto; max-width:100%; min-width:0; height:auto; min-height:48px; padding:12px 16px; line-height:1.25; text-align:center; white-space:normal; }
+}
