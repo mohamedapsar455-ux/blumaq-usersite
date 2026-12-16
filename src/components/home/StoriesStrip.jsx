@@ -17,7 +17,7 @@ export default function StoriesStrip({ categories, bridalImage }) {
       {cats.map((cat) => {
         const slug = cat.slug || cat.name?.toLowerCase();
         return (
-          <ShopLink key={cat._id || slug} className="story" to={`/shop?cat=${slug}`}>
+          <ShopLink key={cat._id || slug} className="story" to={`/category/${slug}`}>
             <div className="rg">
               <span><MediaImage asset={cat.thumbImage} variant="s" alt="" /></span>
             </div>

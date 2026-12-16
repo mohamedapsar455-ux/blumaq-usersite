@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { assetUrl } from '@/utils/assets';
 import MediaImage from '@/components/ui/MediaImage';
@@ -34,12 +34,14 @@ const SLIDES = [
     heading: 'Light, lovely & <em>yours</em>',
     headingTag: 'h2',
     desc: 'Earrings and pendants for every day — starting at ₹17,986.',
-    cta1: { text: 'Shop earrings', href: '/shop?cat=earrings' },
+    cta1: { text: 'Shop earrings', href: '/category/earrings' },
     cta2: { text: 'Under ₹25K', href: '/shop?price=u25' },
   },
 ];
 
 const INTERVAL = 6000;
+const SWIPE_MS = 850;
+const SWIPE_EASE = 'cubic-bezier(.77,0,.18,1)';
 
 function renderHeading(value) {
   const parts = [];
@@ -53,6 +55,16 @@ function renderHeading(value) {
   }
   if (previous < value.length) parts.push(value.slice(previous));
   return parts;
+}
+
+// The banner's redirect (saved by the admin as button1.link) makes the whole image clickable.
+function redirectLink(banner, index) {
+  const link = banner?.button1?.link?.trim();
+  if (!link) return null;
+  const label = `Open banner ${index + 1}`;
+  if (/^https:\/\//i.test(link)) return <a className="hslide-link" href={link} target="_blank" rel="noreferrer" aria-label={label} />;
+  if (/^\/(?!\/)/.test(link)) return <Link className="hslide-link" to={link} aria-label={label} />;
+  return null;
 }
 
 export default function HeroSlider({ banners = [] } = {}) {
@@ -72,8 +84,12 @@ export default function HeroSlider({ banners = [] } = {}) {
     ? liveBanners.map((banner, index) => ({ ...SLIDES[index % SLIDES.length], banner }))
     : SLIDES.map((slide) => ({ ...slide, banner: null }));
 
+  // Admin-uploaded banners are image-only: no text, no CTA buttons.
+  const imageOnly = liveBanners.length > 0;
+  // One image per banner (admin uploads a single 1920×360 file), used on every screen size.
+  const bannerImageFor = (banner) => banner?.image;
   const activeBanner = slides[current]?.banner;
-  const activeBannerImage = mobile && (activeBanner?.mobileImage || activeBanner?.image);
+  const activeBannerImage = imageOnly ? bannerImageFor(activeBanner) : mobile && (activeBanner?.mobileImage || activeBanner?.image);
   const activeBannerVariant = activeBannerImage?.variants?.find((variant) => variant.name === 'original') || activeBannerImage?.variants?.find((variant) => variant.name === 'l');
   const activeBannerWidth = activeBannerImage?.width || activeBannerVariant?.width;
   const activeBannerImageHeight = activeBannerImage?.height || activeBannerVariant?.height;
@@ -81,10 +97,33 @@ export default function HeroSlider({ banners = [] } = {}) {
     ? ((100 * activeBannerImageHeight / activeBannerWidth).toFixed(3) + 'vw')
     : undefined;
 
+  const dirRef = useRef(1);
+  const shownRef = useRef(0);
+  const slideRefs = useRef([]);
+
   const go = useCallback((n) => {
     const idx = ((n % slides.length) + slides.length) % slides.length;
+    if (idx === current) return;
+    dirRef.current = n > current ? 1 : -1;
     setCurrent(idx);
-  }, [slides.length]);
+  }, [current, slides.length]);
+
+  // Swipe: the incoming slide pushes the outgoing one off in the direction of travel.
+  useLayoutEffect(() => {
+    const from = shownRef.current;
+    shownRef.current = current;
+    if (from === current) return;
+    const incoming = slideRefs.current[current];
+    const outgoing = slideRefs.current[from];
+    if (typeof incoming?.animate !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const shift = dirRef.current * 100;
+    const timing = { duration: SWIPE_MS, easing: SWIPE_EASE };
+    incoming.animate([{ transform: `translate3d(${shift}%,0,0)` }, { transform: 'translate3d(0,0,0)' }], timing);
+    outgoing?.animate([
+      { transform: 'translate3d(0,0,0)', visibility: 'visible', zIndex: 1 },
+      { transform: `translate3d(${-shift}%,0,0)`, visibility: 'visible', zIndex: 1 },
+    ], timing);
+  }, [current]);
 
   useEffect(() => {
     clearTimeout(timerRef.current);
@@ -109,14 +148,24 @@ export default function HeroSlider({ banners = [] } = {}) {
   }
 
   return (
-    <section className="hero">
+    <section className={'hero' + (imageOnly ? ' image-only' : '')}>
       <div
-        className={'hs' + (activeBannerImage ? ' has-mobile-photo-banner' : '')} style={activeBannerHeight ? { '--hero-banner-height': activeBannerHeight } : undefined}
+        className={'hs' + (imageOnly ? ' image-only' : activeBannerImage ? ' has-mobile-photo-banner' : '')} style={activeBannerHeight ? { '--hero-banner-height': activeBannerHeight } : undefined}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {slides.map((s, i) => {
           const { banner } = s;
+          if (imageOnly) {
+            return (
+              <div key={banner?._id || i} ref={(el) => { slideRefs.current[i] = el; }} className={'hslide image-only' + (i === current ? ' on' : '')} aria-hidden={i !== current}>
+                <div className="bg">
+                  <MediaImage className="hero-banner-image" loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes={mobile ? '100vw' : undefined} asset={bannerImageFor(banner)} variant={mobile ? 'l' : 'original'} alt={banner?.bigTitle || `Blumaq Diamonds banner ${i + 1}`} style={{ objectPosition: banner?.layout?.objectPosition }} />
+                </div>
+                {redirectLink(banner, i)}
+              </div>
+            );
+          }
           const cta1 = banner?.button1?.name && banner?.button1?.link
             ? { text: banner.button1.name, href: banner.button1.link }
             : s.cta1;
@@ -133,7 +182,7 @@ export default function HeroSlider({ banners = [] } = {}) {
           const hasMobilePhotoBanner = Boolean(mobile && usePhotoBackground && (mobileImage || banner?.image));
           const heading = banner?.bigTitle || s.heading;
           return (
-            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (hasMobilePhotoBanner ? ' has-mobile-photo-banner' : '')}>
+            <div key={i} ref={(el) => { slideRefs.current[i] = el; }} className={'hslide' + (i === current ? ' on' : '') + (hasMobilePhotoBanner ? ' has-mobile-photo-banner' : '')}>
               <div className="bg">
                 {usePhotoBackground || s.bgStyle ? (
                   <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes={mobile ? '100vw' : undefined} asset={mobileImage || banner?.image} variant={mobile ? 'l' : 'original'} fallback={fb.bg} style={{ objectPosition: usesDesktopImageOnMobile ? undefined : banner?.layout?.objectPosition || s.bgStyle?.objectPosition }} />

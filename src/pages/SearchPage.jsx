@@ -170,7 +170,7 @@ export default function SearchPage() {
                 {categories.map((cat) => {
                   const imgId = cat.thumbImage;
                   return (
-                    <Link key={cat.slug} className="chip" to={`/shop?cat=${cat.slug}`}>
+                    <Link key={cat.slug} className="chip" to={`/category/${cat.slug}`}>
                       {imgId && <img src={assetUrl(imgId, 's')} alt="" />}
                       {cat.name}
                     </Link>

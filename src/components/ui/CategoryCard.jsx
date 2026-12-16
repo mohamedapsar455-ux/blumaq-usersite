@@ -8,7 +8,7 @@ export default function CategoryCard({ category }) {
     : assetUrl(c.image?.asset || c.image, 'm');
 
   return (
-    <Link className="catcard" to={`/shop?cat=${c.slug}`} data-up>
+    <Link className="catcard" to={`/category/${c.slug}`} data-up>
       <div className="catimg">
         <img loading="lazy" src={imgSrc} alt={c.name} />
       </div>

@@ -149,8 +149,8 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 /* ---------- hero ---------- */
 .hero{position:relative;overflow:hidden;background:var(--navy)}
 .hs{position:relative;height:min(78vh,640px);min-height:440px}
-.hslide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;color:#fff}
-.hslide.on{opacity:1;z-index:1}
+.hslide{position:absolute;inset:0;visibility:hidden;color:#fff;backface-visibility:hidden}
+.hslide.on{visibility:visible;z-index:2}
 .hslide .bg{position:absolute;inset:-8% 0;will-change:transform}
 .hslide .bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
 .hslide.on .bg img{animation:kb 8s linear forwards}
@@ -274,9 +274,8 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .band h2{font:500 30px/1.1 var(--serif)}
 .band h2 em{font-style:italic;color:var(--gold2)}
 .band p{color:rgba(255,255,255,.78);margin:12px 0 18px}
-.band .pts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
-.band .pts div{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:10px 12px;border:1px solid rgba(225,195,141,.25);border-radius:12px;background:rgba(255,255,255,.04)}
-.band .pts div:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+.band .pts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin-bottom:22px}
+.band .pts div{display:flex;gap:10px;align-items:center;flex:0 0 auto;font-size:12.5px;padding:10px 14px;border:1px solid rgba(225,195,141,.25);border-radius:12px;background:rgba(255,255,255,.04);white-space:nowrap}
 .band .pts svg{color:var(--gold2)}
 .band .rays{position:absolute;right:-30%;top:50%;width:900px;height:900px;transform:translateY(-50%);background:repeating-conic-gradient(rgba(225,195,141,.06) 0 3deg,transparent 3deg 14deg);border-radius:50%;animation:spin 80s linear infinite;-webkit-mask:radial-gradient(circle,#000,transparent 65%);mask:radial-gradient(circle,#000,transparent 65%)}
 @keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
@@ -961,3 +960,34 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 @media(min-width:900px){.hslide .bg{inset:0}.hslide .bg img.hero-banner-image{transform:none;animation:none}}
 
 @media(max-width:600px){.reels-heading{align-items:flex-start;flex-wrap:wrap}.reels-heading .reels-actions{width:100%;justify-content:flex-end}.reels-heading .reels-count{margin-right:auto}}
+
+/* Admin-uploaded hero banners: image only, sized to the image's own ratio. */
+.hs.image-only{height:var(--hero-banner-height,25vw);min-height:0}
+.hslide.image-only::after{display:none}
+.hslide.image-only .bg{inset:0}
+.hslide.image-only .bg img{object-fit:cover;object-position:center;transform:none;animation:none}
+@media(max-width:899px){.hs.image-only{height:var(--hero-banner-height,62vw);min-height:0}}
+
+/* Desktop banners use a fixed 1920×360 (16:3) frame, full-bleed; upload artwork at that size. */
+@media(min-width:900px){.hs.image-only{height:auto;aspect-ratio:1920/360}}
+.hero.image-only .hdots{left:50%;transform:translateX(-50%);bottom:16px}
+.hero.image-only .hdots button{width:22px;background:rgba(255,255,255,.45)}
+@media(min-width:900px){
+  .hero.image-only .harr{left:0;right:0;top:50%;bottom:auto;transform:translateY(-50%);justify-content:space-between;padding:0 20px;pointer-events:none}
+  .hero.image-only .harr button{pointer-events:auto;width:42px;height:42px;border:0;background:rgba(0,0,0,.28);backdrop-filter:blur(4px)}
+  .hero.image-only .harr button:hover{background:rgba(0,0,0,.5)}
+}
+.hslide-link{position:absolute;inset:0;z-index:2;display:block;cursor:pointer}
+.hslide-link:focus-visible{outline:3px solid var(--gold2);outline-offset:-6px}
+
+/* Category / All Jewellery pages: full-bleed admin banner (upload 1920×590), centred title, category links. */
+.cban{width:100%;aspect-ratio:1920/590;background:var(--tile);overflow:hidden}
+.cban img{display:block;width:100%;height:100%;object-fit:cover}
+.ltitle.center{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding-top:6px}
+.catnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0 14px;margin-bottom:6px;justify-content:flex-start}
+.catnav::-webkit-scrollbar{display:none}
+.catnav a{flex:none;padding:8px 16px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--ink);background:#fff;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
+.catnav a:hover{border-color:var(--gold)}
+.catnav a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(min-width:900px){.catnav{justify-content:center;flex-wrap:wrap}}
+.ltitle.center span{border-left:0;padding-left:0}

@@ -3,28 +3,36 @@ import { Link } from 'react-router-dom';
 import api from '@/api/client';
 import MediaImage from '@/components/ui/MediaImage';
 import Footer from '@/components/layout/Footer';
+import useUiStore from '@/stores/uiStore';
 import './StoryPage.css';
 
-function Collection({ title, description, ring }) {
-  return <article>
-    <svg width="72" height="72" viewBox="0 0 80 80" fill="none" stroke="#ffad42" strokeWidth="2.7" aria-hidden="true">
-      {ring ? <>
-        <circle cx="40" cy="51" r="25"/><circle cx="40" cy="51" r="19"/>
-        <path d="M36 26 25 10 31 3H49L55 10 44 26M25 10H55M31 3 40 26 49 3M36 10 40 3 44 10M9 10H18M10 3 18 6M10 17 18 14M62 10H71M62 6 70 3M62 14 70 17"/>
-      </> : <>
-        <ellipse cx="40" cy="6" rx="13" ry="4"/>
-        <path d="M27 6Q23 19 7 23Q13 58 40 65Q67 58 73 23Q57 19 53 6M32 62V71M48 62V71M18 18Q40 45 62 18"/>
-        <ellipse cx="40" cy="73" rx="21" ry="4"/>
-        {[20,26,33,40,47,54,60].map(x=><circle key={x} cx={x} cy={33-(x-40)**2/32} r="3.5" fill="black"/>)}
-      </>}
-    </svg>
-    <h3>{title}</h3><p>{description}</p>
-  </article>;
+// Brand facts that frame the admin-written story. Kept short so they read as hallmarks, not copy.
+const HALLMARKS = [
+  { value: '4th', label: 'Generation of gem & diamond merchants' },
+  { value: 'IF–VVS', label: 'Clarity, with EF colour only' },
+  { value: 'IGI', label: 'Certified natural, ideal-cut diamonds' },
+  { value: '100%', label: 'HUID hallmarked jewellery' },
+];
+
+function richText(text = '') {
+  return text.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
+function telephoneUrl(phone = '') {
+  return 'tel:' + phone.replace(/[^\d+]/g, '');
+}
+
+function Diamond() {
+  return <svg className="st-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+    <path d="M6 3h12l4 6-10 12L2 9z" /><path d="M2 9h20M9 3 7.5 9 12 21 16.5 9 15 3" />
+  </svg>;
 }
 
 export default function StoryPage() {
   const [story, setStory] = useState(null);
   const [failed, setFailed] = useState(false);
+  const openModal = useUiStore((s) => s.openModal);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     let request;
@@ -43,33 +51,126 @@ export default function StoryPage() {
       window.removeEventListener('focus', load);
     };
   }, []);
-  if (!story) return <main role="status">{failed ? <>Our story could not load. <button onClick={() => window.location.reload()}>Retry</button> <Link to="/">Home</Link></> : 'Loading our story…'}</main>;
+
+  if (!story) {
+    return <main className="st-state" role="status">
+      {failed
+        ? <><p>Our story could not load.</p><div><button className="st-btn" onClick={() => window.location.reload()}>Retry</button> <Link className="st-btn ghost" to="/">Home</Link></div></>
+        : <><Diamond /><p>Loading our story…</p></>}
+    </main>;
+  }
+
   const { text: t, images } = story;
   function photo(key, alt = '') {
-    return <MediaImage key={key} asset={images[key]} variant="l" fallback={'/assets/story/' + key + '.webp'} alt={alt} loading={key === 'banner' ? 'eager' : 'lazy'}/>;
+    return <MediaImage asset={images[key]} variant="l" fallback={'/assets/story/' + key + '.webp'} alt={alt} loading={key === 'banner' ? 'eager' : 'lazy'} />;
   }
+
+  const collections = [
+    { key: 'rings', title: t.ringTitle, text: t.ringText },
+    { key: 'wedding', title: t.weddingTitle, text: t.weddingText },
+  ];
+  const policies = [
+    { key: 'gold', title: t.goldTitle, text: t.goldText },
+    { key: 'buyback', title: t.buybackTitle, text: t.buybackText },
+    { key: 'solitaire', title: t.solitaireTitle, text: t.solitaireText },
+  ];
+
   return <>
     <div className="our-story">
-      <div className="story-banner">{photo('banner')}</div>
-      <main>
-        <h1>{t.welcome}</h1>
-        <section id="about">
-          <div className="story-mosaic">
-            <Collection ring title={t.ringTitle} description={t.ringText}/>
-            {photo('rings',t.ringTitle)}{photo('wedding',t.weddingTitle)}
-            <Collection title={t.weddingTitle} description={t.weddingText}/>
+      <header className="st-hero">
+        <div className="st-hero-media">{photo('banner')}</div>
+        <div className="st-hero-copy">
+          <p className="st-eyebrow" data-up><Diamond /> Our Story</p>
+          <h1 data-up style={{ '--d': '120ms' }}>{t.welcome}</h1>
+          <div className="st-hero-cta" data-up style={{ '--d': '240ms' }}>
+            <Link className="st-btn" to="/shop">Explore the collection</Link>
+            <a className="st-btn ghost" href="#about">Read our story</a>
           </div>
-          <div className="story-copy">
-            <h2>{t.aboutTitle}</h2>
-            <p>{t.aboutText.split('**').map((text,i) => i%2 ? <strong key={i}>{text}</strong> : text)}</p>
+        </div>
+      </header>
+
+      <section className="st-hallmarks" aria-label="Our hallmarks">
+        {HALLMARKS.map(({ value, label }, i) => <div key={value} data-up style={{ '--d': i * 90 + 'ms' }}>
+          <strong>{value}</strong><span>{label}</span>
+        </div>)}
+      </section>
+
+      <main>
+        <section id="about" className="st-about">
+          <div className="st-about-copy">
+            <p className="st-kicker" data-up>Four generations of diamonds</p>
+            <h2 data-up>{t.aboutTitle}</h2>
+            <p className="st-lede" data-up>{richText(t.aboutText)}</p>
+            <p className="st-sign" data-up><span />Crafted in Madurai</p>
+          </div>
+          <div className="st-about-media">
+            <figure className="st-frame a" data-zoom>{photo('rings', t.ringTitle)}</figure>
+            <figure className="st-frame b" data-zoom>{photo('wedding', t.weddingTitle)}</figure>
+            <div className="st-badge" aria-hidden="true"><Diamond /><span>Dosham-free<br />natural diamonds</span></div>
           </div>
         </section>
-        <section className="story-policies">
-          <div>{photo('gold',t.goldTitle)}<h3>{t.goldTitle}</h3><p>{t.goldText}</p></div>
-          <div><h3>{t.buybackTitle}</h3><p>{t.buybackText}</p>{photo('solitaire',t.solitaireTitle)}<h3>{t.solitaireTitle}</h3><p>{t.solitaireText}</p></div>
+
+        <section className="st-collections" aria-labelledby="st-collections-title">
+          <div className="st-head" data-up>
+            <p className="st-kicker">The collections</p>
+            <h2 id="st-collections-title">Made in our own workshop</h2>
+          </div>
+          <div className="st-cards">
+            {collections.map(({ key, title, text }, i) =>
+              <Link key={key} to="/shop" className="st-card" data-up style={{ '--d': i * 120 + 'ms' }}>
+                <div className="st-card-media">{photo(key)}</div>
+                <div className="st-card-body">
+                  <span className="st-num">0{i + 1}</span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  <span className="st-link">Shop now <span aria-hidden="true">→</span></span>
+                </div>
+              </Link>)}
+          </div>
         </section>
       </main>
-      <div className="story-strip">{Array.from({length:6}, (_,i)=>photo('gallery'+(i+1),'Blumaq Diamonds collection '+(i+1)))}</div>
+
+      <section className="st-promise" aria-labelledby="st-promise-title">
+        <div className="st-promise-inner">
+          <div className="st-head light" data-up>
+            <p className="st-kicker">The Blumaq promise</p>
+            <h2 id="st-promise-title">Value that stays with you</h2>
+          </div>
+          <div className="st-policies">
+            {policies.map(({ key, title, text }, i) => <article key={key} className={'st-policy ' + key} data-up style={{ '--d': i * 120 + 'ms' }}>
+              {key !== 'buyback' && <div className="st-policy-media">{photo(key, title)}</div>}
+              <div className="st-policy-body">
+                <span className="st-num">0{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="st-gallery" aria-labelledby="st-gallery-title">
+        <div className="st-head" data-up>
+          <p className="st-kicker">Worn &amp; loved</p>
+          <h2 id="st-gallery-title">Moments in Blumaq</h2>
+        </div>
+        <div className="st-grid">
+          {Array.from({ length: 6 }, (_, i) => <figure key={i} data-zoom>{photo('gallery' + (i + 1), 'Blumaq Diamonds collection ' + (i + 1))}</figure>)}
+        </div>
+      </section>
+
+      <section className="st-visit" aria-labelledby="st-visit-title">
+        <div data-up>
+          <p className="st-kicker">Visit our showroom</p>
+          <h2 id="st-visit-title">See the sparkle in person</h2>
+          <p>Sit with our family, hold the stones in your hand and design the piece you have always imagined.</p>
+        </div>
+        <div className="st-visit-cta" data-up style={{ '--d': '120ms' }}>
+          <button type="button" className="st-btn" onClick={() => openModal('enquiry')}>Book an appointment</button>
+          <a className="st-btn ghost" href={telephoneUrl(t.phone)}>Call {t.phone}</a>
+          <Link className="st-link" to="/contact">Directions &amp; store hours <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
     </div>
     <Footer contact={t} />
   </>;

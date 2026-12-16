@@ -59,8 +59,10 @@ export default function useGsapAnimations({ loading, settings, categories } = {}
       // band text slide
       const band = document.querySelector('.band');
       if (band) {
-        gsap.from(band.querySelectorAll('.band .tx > *'), {
-          x: -40, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out',
+        // fromTo with explicit end values: when this effect re-runs, the button's CSS transform
+        // transition can still show the reverted -40px, and gsap.from would adopt it as the end state.
+        gsap.fromTo(band.querySelectorAll('.band .tx > *'), { x: -40, opacity: 0 }, {
+          x: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'power3.out', clearProps: 'transform,opacity',
           scrollTrigger: { trigger: band, start: 'top 75%' },
         });
       }

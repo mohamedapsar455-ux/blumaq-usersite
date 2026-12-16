@@ -56,7 +56,7 @@ export default function OfferPopup({ config }) {
   return (
     <div className="offer-popup-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section className="offer-popup-dialog" role="dialog" aria-modal="true" aria-labelledby="offer-popup-heading">
-        <button className="offer-popup-close" type="button" aria-label="Close offer" onClick={() => setOpen(false)}>�</button>
+        <button className="offer-popup-close" type="button" aria-label="Close offer" onClick={() => setOpen(false)}><span aria-hidden="true">&times;</span></button>
         {image && <div className="offer-popup-image"><img src={image} alt={config.heading} /></div>}
         <div className="offer-popup-copy">
           <span className="offer-popup-kicker">A special offer</span>

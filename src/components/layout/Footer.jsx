@@ -59,14 +59,14 @@ export default function Footer({ contact } = {}) {
 
           {/* Shop column */}
           <FooterCol title="Shop">
-            <li><Link to="/shop?cat=rings">Rings</Link></li>
-            <li><Link to="/shop?cat=earrings">Earrings</Link></li>
-            <li><Link to="/shop?cat=jhumkas">Jhumkas</Link></li>
-            <li><Link to="/shop?cat=necklaces">Necklaces</Link></li>
-            <li><Link to="/shop?cat=pendants">Pendants</Link></li>
-            <li><Link to="/shop?cat=bangles">Bangles</Link></li>
-            <li><Link to="/shop?cat=bracelets">Bracelets</Link></li>
-            <li><Link to="/shop?cat=nosepins">Nose Pins</Link></li>
+            <li><Link to="/category/rings">Rings</Link></li>
+            <li><Link to="/category/earrings">Earrings</Link></li>
+            <li><Link to="/category/jhumkas">Jhumkas</Link></li>
+            <li><Link to="/category/necklaces">Necklaces</Link></li>
+            <li><Link to="/category/pendants">Pendants</Link></li>
+            <li><Link to="/category/bangles">Bangles</Link></li>
+            <li><Link to="/category/bracelets">Bracelets</Link></li>
+            <li><Link to="/category/nosepins">Nose Pins</Link></li>
           </FooterCol>
 
           {/* Collections column */}
@@ -79,8 +79,8 @@ export default function Footer({ contact } = {}) {
             <li><Link to="/shop?price=u25">Gifts under ₹25K</Link></li>
           </FooterCol>
 
-          {/* Help column */}
-          <FooterCol title="Help">
+          {/* About Us column */}
+          <FooterCol title="About Us">
             <li><Link to="/our-story">Our Story</Link></li>
             <li><Link to="/contact">Contact us</Link></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>Book an appointment</a></li>

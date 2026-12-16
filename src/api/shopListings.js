@@ -57,10 +57,21 @@ export function loadShopPage(key, page, signal) {
   return shared;
 }
 
+// Category pages live at /category/:slug; the listing API still filters by `cat`.
+export function listingSearchParams(pathname, searchParams) {
+  const params = new URLSearchParams(searchParams);
+  const match = /^\/category\/([^/?#]+)/.exec(pathname || '');
+  if (match) {
+    params.delete('cat');
+    params.set('cat', decodeURIComponent(match[1]));
+  }
+  return params;
+}
+
 export function prefetchShopListing(href) {
   if (prefetching || navigator.connection?.saveData) return;
   const url = new URL(href, window.location.origin);
-  const key = shopQueryKey(url.searchParams);
+  const key = shopQueryKey(listingSearchParams(url.pathname, url.searchParams));
   if (getCachedShopPage(key) || pending.has(key)) return;
   prefetching = true;
   loadShopPage(key, 1).catch(() => {}).finally(() => { prefetching = false; });

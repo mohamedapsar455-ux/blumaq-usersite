@@ -1,27 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '@/api/client';
 import defaults from '@/utils/customerContentDefaults';
 
 export default function CustomerReviews({ links, summary }) {
-  const [open, setOpen] = useState(false);
+  // Reviews are shown by default; the button lets visitors collapse them.
+  const [open, setOpen] = useState(true);
   const [reviews, setReviews] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const url = links?.reviewsUrl || defaults.reviewsUrl;
 
-  async function toggleReviews() {
-    setOpen(!open);
-    if (open || loading || reviews?.length) return;
-    setLoading(true);
-    try {
-      const response = await api.get('/homepage/reviews');
-      const items = response.data?.data;
-      setReviews(Array.isArray(items) ? items : []);
-    } catch {
-      setReviews([]);
-    } finally {
-      setLoading(false);
-    }
-  }
+  useEffect(() => {
+    let active = true;
+    api.get('/homepage/reviews')
+      .then((response) => {
+        const items = response.data?.data;
+        if (active) setReviews(Array.isArray(items) ? items : []);
+      })
+      .catch(() => { if (active) setReviews([]); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const toggleReviews = () => setOpen((current) => !current);
 
   return (
     <section className="sec" aria-labelledby="customer-reviews-heading">

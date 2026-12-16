@@ -18,7 +18,7 @@ export default function PromoDuo({ media } = {}) {
             <span className="btn gold sm">Explore bridal</span>
           </div>
         </Link>
-        <Link className="pb" to="/shop?cat=earrings" data-up style={{ '--d': '120ms' }}>
+        <Link className="pb" to="/category/earrings" data-up style={{ '--d': '120ms' }}>
           <div className="bg">
             <MediaImage asset={media?.everyday} variant="l" fallback={FALLBACK_PROMO_DUO.everyday} alt="" data-par="8" style={{ objectPosition: '50% 25%' }} />
           </div>

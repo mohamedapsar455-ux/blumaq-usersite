@@ -91,11 +91,11 @@ export default function SearchBar() {
           </div>
           <h6>Trending</h6>
           <div className="tchips">
-            <a className="chip t" href="/shop?cat=jhumkas" onClick={(e) => { e.preventDefault(); navigate('/shop?cat=jhumkas'); setOpen(false); }}>Jhumkas</a>
+            <a className="chip t" href="/category/jhumkas" onClick={(e) => { e.preventDefault(); navigate('/category/jhumkas'); setOpen(false); }}>Jhumkas</a>
             {' '}
             <a className="chip t" href="/shop?tag=Bridal" onClick={(e) => { e.preventDefault(); navigate('/shop?tag=Bridal'); setOpen(false); }}>Bridal</a>
             {' '}
-            <a className="chip t" href="/shop?cat=rings" onClick={(e) => { e.preventDefault(); navigate('/shop?cat=rings'); setOpen(false); }}>Solitaire rings</a>
+            <a className="chip t" href="/category/rings" onClick={(e) => { e.preventDefault(); navigate('/category/rings'); setOpen(false); }}>Solitaire rings</a>
           </div>
         </div>
       )}

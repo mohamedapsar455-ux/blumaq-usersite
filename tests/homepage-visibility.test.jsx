@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import HomePage from '../src/pages/HomePage.jsx';
-import FilterSidebar from '../src/components/shop/FilterSidebar.jsx';
+import ShopPage from '../src/pages/ShopPage.jsx';
 import { homepageCategories as filterHomepageCategories } from '../src/utils/categoryVisibility.js';
 
 const mocks = vi.hoisted(() => ({
@@ -65,10 +65,11 @@ describe('homepage category visibility', () => {
 
   });
 
-  it('keeps the complete category collection available to non-homepage filters', () => {
-    render(<FilterSidebar categories={categories} filters={{ cat: [], price: [], metal: [], tag: [] }} facets={{}} onFilterChange={() => {}} />);
-    expect(screen.getByRole('checkbox', { name: /Visible Rings/ })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Hidden Earrings/ })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Legacy Necklace/ })).toBeInTheDocument();
+  it('keeps the complete category collection available as category pages on the shop', () => {
+    render(<MemoryRouter initialEntries={['/shop']}><ShopPage /></MemoryRouter>);
+    const nav = within(screen.getByRole('navigation', { name: 'Jewellery categories' }));
+    expect(nav.getByRole('link', { name: 'Visible Rings' })).toHaveAttribute('href', '/category/visible-rings');
+    expect(nav.getByRole('link', { name: 'Hidden Earrings' })).toHaveAttribute('href', '/category/hidden-earrings');
+    expect(nav.getByRole('link', { name: 'Legacy Necklace' })).toHaveAttribute('href', '/category/legacy-necklace');
   });
 });

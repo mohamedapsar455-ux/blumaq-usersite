@@ -51,7 +51,7 @@ function AllJewelleryMega({ categories, featured }) {
           <ul>
             {categories.map((c) => (
               <li key={c.slug}>
-                <ShopLink to={`/shop?cat=${c.slug}`}>
+                <ShopLink to={`/category/${c.slug}`}>
                   {c.name} <span className="mute">({c.productCount ?? 0})</span>
                 </ShopLink>
               </li>
@@ -104,9 +104,9 @@ function CategoryMega({ category, featured }) {
           <h5>Shop by price</h5>
           <ul>
             {prices.map((r) => (
-              <li key={r.key}><Link to={`/shop?cat=${slug}&price=${r.key}`}>{r.label}</Link></li>
+              <li key={r.key}><Link to={`/category/${slug}?price=${r.key}`}>{r.label}</Link></li>
             ))}
-            <li><ShopLink to={`/shop?cat=${slug}`}><b>View all {category.name} →</b></ShopLink></li>
+            <li><ShopLink to={`/category/${slug}`}><b>View all {category.name} →</b></ShopLink></li>
           </ul>
         </div>
         {tags.length > 0 && (
@@ -114,7 +114,7 @@ function CategoryMega({ category, featured }) {
             <h5>Collections</h5>
             <ul>
               {tags.map((t) => (
-                <li key={t}><Link to={`/shop?cat=${slug}&tag=${t}`}>{t}</Link></li>
+                <li key={t}><Link to={`/category/${slug}?tag=${t}`}>{t}</Link></li>
               ))}
             </ul>
           </div>
@@ -124,7 +124,7 @@ function CategoryMega({ category, featured }) {
             <h5>Metal</h5>
             <ul>
               {metals.map((m) => (
-                <li key={m}><Link to={`/shop?cat=${slug}&metal=${m}`}>{m}</Link></li>
+                <li key={m}><Link to={`/category/${slug}?metal=${m}`}>{m}</Link></li>
               ))}
             </ul>
           </div>
@@ -151,7 +151,7 @@ const PLACEHOLDER_SRC = 'data:image/svg+xml,' + encodeURIComponent(
 export default function MegaMenu({ categories = [], rates, media }) {
   const allFeatured = [
     { href: '/shop?tag=Bridal', img: assetUrl(media?.bridal, 'm') || FALLBACK_MEGA_FEATURED.bridal || PLACEHOLDER_SRC, label: 'Bridal edit' },
-    { href: '/shop?cat=jhumkas', img: assetUrl(media?.jhumkas, 'm') || FALLBACK_MEGA_FEATURED.jhumkas || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
+    { href: '/category/jhumkas', img: assetUrl(media?.jhumkas, 'm') || FALLBACK_MEGA_FEATURED.jhumkas || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
   ];
 
   const hasRates = Boolean(rates?.gold18 && rates?.gold22);
@@ -168,7 +168,7 @@ export default function MegaMenu({ categories = [], rates, media }) {
         {/* Per-category megas */}
         {categories.map((cat) => (
           <div className="mi" key={cat.slug}>
-            <ShopLink className="nl" to={`/shop?cat=${cat.slug}`}><Motif name={cat.slug} />{cat.name}</ShopLink>
+            <ShopLink className="nl" to={`/category/${cat.slug}`}><Motif name={cat.slug} />{cat.name}</ShopLink>
             <CategoryMega category={cat} featured={cat.featuredProducts?.map((product) => ({
               href: `/product/${product.slug}`,
               img: assetUrl(product.thumbnail, 's') || PLACEHOLDER_SRC,

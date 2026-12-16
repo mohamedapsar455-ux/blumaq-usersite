@@ -43,6 +43,6 @@ describe('App routing', () => {
         <App />
       </MemoryRouter>,
     );
-    expect(screen.getByText('Diamond Jewellery')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'All Jewellery' })).toBeInTheDocument();
   });
 });

@@ -1,22 +1,10 @@
-import { useMemo } from 'react';
 import { METALS, PRICE_RANGES, TAGS } from './filterOptions.js';
 
-export default function FilterSidebar({ categories, filters, facets, onFilterChange }) {
-  const catItems = useMemo(
-    () => (categories || []).map((c) => ({ key: c.slug, label: c.name, count: c.productCount })),
-    [categories],
-  );
-
+// Categories are separate pages (/category/:slug), so they are not a filter here.
+export default function FilterSidebar({ filters, facets, onFilterChange }) {
   return (
     <>
       <div className="sh5">Filter by</div>
-
-      <FilterGroup
-        title="Category"
-        items={catItems}
-        activeValues={filters.cat}
-        onToggle={(v) => onFilterChange('cat', v)}
-      />
 
       <FilterGroup
         title="Price"

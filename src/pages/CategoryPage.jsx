@@ -48,11 +48,11 @@ export default function CategoryPage() {
                 data-up
                 style={{ '--d': `${(i % 2) * 90}ms` }}
               >
-                <Link className="im" to={`/shop?cat=${cat.slug}`}>
+                <Link className="im" to={`/category/${cat.slug}`}>
                   <MediaImage asset={cat.thumbImage} fallback={FALLBACK_CATEGORIES.find(item => item.slug === cat.slug)?.thumb} variant="s" loading="lazy" alt={cat.name} />
                 </Link>
                 <div className="tx">
-                  <h3><Link to={`/shop?cat=${cat.slug}`}>{cat.name}</Link></h3>
+                  <h3><Link to={`/category/${cat.slug}`}>{cat.name}</Link></h3>
                   <small>
                     {cat.productCount} designs
                     {cat.minPricePaise ? ` · from ${formatPrice(cat.minPricePaise)}` : ''}
@@ -61,7 +61,7 @@ export default function CategoryPage() {
                     {PRICE_STEPS.map((s) => (
                       <Link
                         key={s.key}
-                        to={`/shop?cat=${cat.slug}&price=${s.key}`}
+                        to={`/category/${cat.slug}?price=${s.key}`}
                       >
                         {s.label}
                       </Link>

@@ -329,7 +329,7 @@ export default function ProductPage() {
           {/* Product info */}
           <div className="pinfo" ref={detailsRef} data-up>
             <div className="bc">
-              <Link to="/">Home</Link> / <Link to={`/shop?cat=${catSlug}`}>{catName}</Link>
+              <Link to="/">Home</Link> / <Link to={`/category/${catSlug}`}>{catName}</Link>
             </div>
 
             <h1>{p.name}</h1>

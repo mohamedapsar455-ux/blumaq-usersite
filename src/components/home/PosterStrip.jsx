@@ -6,12 +6,12 @@ import MediaImage from '@/components/ui/MediaImage';
 
 const POSTERS = [
   { href: '/shop?tag=Bridal', slot: 'bridal', kick: 'Bridal', title: 'The wedding vault' },
-  { href: '/shop?cat=pendants', slot: 'everyday', kick: 'Everyday', title: 'Office to evening' },
-  { href: '/shop?cat=jhumkas', slot: 'temple', kick: 'Temple', title: 'Diamond jhumkas' },
+  { href: '/category/pendants', slot: 'everyday', kick: 'Everyday', title: 'Office to evening' },
+  { href: '/category/jhumkas', slot: 'temple', kick: 'Temple', title: 'Diamond jhumkas' },
   { href: '/shop?tag=Signature', slot: 'signature', kick: 'Signature', title: 'Blumaq originals' },
-  { href: '/shop?cat=rings', slot: 'hands', kick: 'Hands', title: 'Rings & bracelets' },
+  { href: '/category/rings', slot: 'hands', kick: 'Hands', title: 'Rings & bracelets' },
   { href: '/shop?tag=Gift', slot: 'gift', kick: 'Gifting', title: 'Little luxuries' },
-  { href: '/shop?cat=pendants', slot: 'pendants', kick: 'Pendants', title: 'Light & lovely' },
+  { href: '/category/pendants', slot: 'pendants', kick: 'Pendants', title: 'Light & lovely' },
 ];
 
 export default function PosterStrip({ media } = {}) {

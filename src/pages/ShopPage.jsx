@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
-import { getCachedShopPage, loadShopPage, shopQueryKey, SHOP_FILTER_GROUPS as FILTER_GROUPS, SHOP_PAGE_SIZE } from '@/api/shopListings';
+import { getCachedShopPage, listingSearchParams, loadShopPage, shopQueryKey, SHOP_FILTER_GROUPS as FILTER_GROUPS, SHOP_PAGE_SIZE } from '@/api/shopListings';
+import ShopLink from '@/components/shop/ShopLink';
 import { assetUrl } from '@/utils/assets';
 import useSiteData from '@/hooks/useSiteData';
 import ProductCard from '@/components/ui/ProductCard';
@@ -15,12 +16,18 @@ export default function ShopPage() {
   const { categories, settings } = useSiteData();
   const openModal = useUiStore((s) => s.openModal);
 
+  // Each category has its own page (/category/:slug); /shop lists all jewellery.
+  const { slug } = useParams();
+  const legacyCategory = !slug && searchParams.getAll('cat').filter(Boolean)[0];
+  const listingParams = listingSearchParams(slug ? `/category/${slug}` : '/shop', searchParams);
+  if (!slug) listingParams.delete('cat');
+
   const filters = {
-    ...Object.fromEntries(FILTER_GROUPS.map((key) => [key, searchParams.getAll(key).filter(Boolean)])),
+    ...Object.fromEntries(FILTER_GROUPS.map((key) => [key, listingParams.getAll(key).filter(Boolean)])),
     q: searchParams.get('q') || '',
   };
   const sort = searchParams.get('sort') || 'pop';
-  const queryKey = shopQueryKey(searchParams);
+  const queryKey = shopQueryKey(listingParams);
 
   const [loadedProducts, setProducts] = useState([]);
   const [loadedTotal, setTotal] = useState(0);
@@ -40,7 +47,7 @@ export default function ShopPage() {
   const abortRef = useRef(null);
   const pendingSearch = useRef(null);
 
-  const activeCat = filters.cat.length === 1 && categories.find((c) => c.slug === filters.cat[0]);
+  const activeCat = slug ? categories.find((c) => c.slug === slug) || { slug, name: slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()) } : null;
 
   useEffect(() => {
     if (!hasLoadedFirstPage) return;
@@ -75,7 +82,11 @@ export default function ShopPage() {
         console.error('[ShopPage] Product fetch failed:', err.message, err.status);
         setProducts((prev) => append ? prev : []);
         setTotal(0);
-        if (!append) setFetchError(err.message || 'Unable to reach the server.');
+        if (!append) {
+          setFetchError(err.response?.status === 429
+            ? 'We are seeing a lot of visitors right now. Please try again in a minute.'
+            : err.message || 'Unable to reach the server.');
+        }
       }
     } finally {
       if (!ctrl.signal.aborted) {
@@ -146,9 +157,8 @@ export default function ShopPage() {
     setFilterOpen(false);
   }
 
-  const activeFilters = FILTER_GROUPS.flatMap((key) => filters[key].map((value) => {
-    const label = key === 'cat' ? categories.find((category) => category.slug === value)?.name
-      : key === 'price' ? PRICE_RANGES.find((range) => range.key === value)?.label : value;
+  const activeFilters = FILTER_GROUPS.filter((key) => key !== 'cat').flatMap((key) => filters[key].map((value) => {
+    const label = key === 'price' ? PRICE_RANGES.find((range) => range.key === value)?.label : value;
     return { key, value, label: label || value };
   }));
   if (filters.q) activeFilters.push({ key: 'q', value: filters.q, label: `"${filters.q}"` });
@@ -156,44 +166,53 @@ export default function ShopPage() {
   const pageTitle = filters.q
     ? `Results for "${filters.q}"`
     : activeCat
-      ? `${activeCat.name} Jewellery`
+      ? `Diamond ${activeCat.name}`
       : filters.tag.length === 1
         ? `${filters.tag[0]} Jewellery`
-        : 'Diamond Jewellery';
+        : 'All Jewellery';
 
+  // Admin-managed banners: each category's page banner, and the All Jewellery banner for /shop.
   const shopMedia = settings?.sections?.find((section) => section.key === 'promo_duo')?.media;
-  const banner = activeCat?.bannerImage?.filename?.startsWith('BD-')
-    ? activeCat.lifestyleImage || shopMedia?.shopFallback
-    : activeCat?.bannerImage || shopMedia?.shop || shopMedia?.everyday;
-  const bannerImg = assetUrl(banner, 'l');
+  const banner = activeCat ? activeCat.bannerImage : shopMedia?.shop;
+  const bannerImg = assetUrl(banner, 'original');
 
-  const bannerTitle = activeCat
-    ? `Diamond <em>${activeCat.name}</em>`
-    : 'Every piece, <em>certified</em>';
+  const breadcrumbLabel = activeCat ? activeCat.name : 'All Jewellery';
+  const visibleCategories = categories.filter((category) => category.slug && category.status !== 'inactive');
 
-  const breadcrumbLabel = activeCat ? activeCat.name : 'Shop';
+  if (legacyCategory) {
+    const rest = new URLSearchParams(searchParams);
+    rest.delete('cat');
+    const search = rest.toString();
+    return <Navigate replace to={`/category/${encodeURIComponent(legacyCategory)}${search ? `?${search}` : ''}`} />;
+  }
 
   return (
-    <main>
+    <main className="listing-page">
+      {bannerImg && (
+        <div className="cban">
+          <img src={bannerImg} alt={`${activeCat ? activeCat.name : 'All jewellery'} – Blumaq Diamonds`} fetchPriority="high" />
+        </div>
+      )}
       <div className="wrap">
         <div className="crumb">
-          <Link to="/">Home</Link> / <span>{breadcrumbLabel}</span>
+          <Link to="/">Home</Link> / {activeCat ? <><Link to="/shop">All Jewellery</Link> / </> : null}<span>{breadcrumbLabel}</span>
         </div>
 
-        <div className="lban" data-up>
-          <div className="bg">
-            {bannerImg && <img src={bannerImg} alt="" />}
-          </div>
-          <div className="tx">
-            <b dangerouslySetInnerHTML={{ __html: bannerTitle }} />
-            <small>IGI certified · Dosham-free · Lifetime exchange</small>
-          </div>
-        </div>
-
-        <div className="ltitle">
+        <div className="ltitle center">
           <h1>{pageTitle}</h1>
           <span>{total} Designs</span>
         </div>
+
+        {visibleCategories.length > 0 && (
+          <nav className="catnav" aria-label="Jewellery categories">
+            <ShopLink to="/shop" className={activeCat ? '' : 'on'} aria-current={activeCat ? undefined : 'page'}>All</ShopLink>
+            {visibleCategories.map((category) => (
+              <ShopLink key={category.slug} to={`/category/${category.slug}`} className={activeCat?.slug === category.slug ? 'on' : ''} aria-current={activeCat?.slug === category.slug ? 'page' : undefined}>
+                {category.name}
+              </ShopLink>
+            ))}
+          </nav>
+        )}
 
         <div className="ltool">
           <button
