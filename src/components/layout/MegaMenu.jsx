@@ -4,6 +4,7 @@ import { assetUrl } from '@/utils/assets';
 import RollingGoldRates from './RollingGoldRates';
 import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
 import useSiteData from '@/hooks/useSiteData';
+import { featuredTags, tagHref } from '@/components/shop/filterOptions';
 
 const motifs = {
   all: 'M2 5h20M2 5q10 23 20 0M5 11l-2 3m6 1-1 4m7-4 1 4m3-8 2 3M12 16l-2 3 2 3 2-3z',
@@ -17,6 +18,7 @@ const motifs = {
   'nose-pins': 'M17 5a9 9 0 1 0 4 8M18 5l-3 4 3 3 4-3zM15 9h7',
   bridal: 'M2 7l5 4 5-8 5 8 5-4-3 11H5zM6 21h12M12 11l-2 3 2 2 2-2z',
   gifts: 'M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C-2 8 8-5 12 8c14 0 4-13 0 0',
+  tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
 };
 
 function Motif({ name }) {
@@ -25,6 +27,8 @@ function Motif({ name }) {
     <path d={motifs[name] || motifs.all} />
   </svg>;
 }
+
+const TAG_MOTIFS = { Bridal: 'bridal', Gift: 'gifts' };
 
 const PRICE_RANGES = [
   { key: 'u25', label: 'Under ₹25,000' },
@@ -157,6 +161,7 @@ const PLACEHOLDER_SRC = 'data:image/svg+xml,' + encodeURIComponent(
 );
 
 export default function MegaMenu({ categories = [], rates, media }) {
+  const { tags = [] } = useSiteData();
   const allFeatured = [
     { href: '/shop?tag=Bridal', img: assetUrl(media?.bridal, 'm') || FALLBACK_MEGA_FEATURED.bridal || PLACEHOLDER_SRC, label: 'Bridal edit' },
     { href: '/category/jhumkas', img: assetUrl(media?.jhumkas, 'm') || FALLBACK_MEGA_FEATURED.jhumkas || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
@@ -185,9 +190,10 @@ export default function MegaMenu({ categories = [], rates, media }) {
           </div>
         ))}
 
-        {/* Standalone links */}
-        <Link className="nl" to="/shop?tag=Bridal"><Motif name="bridal" />Bridal</Link>
-        <Link className="nl" to="/shop?price=u25"><Motif name="gifts" />Gifts</Link>
+        {/* Tags switched on in Admin → Tag Setup ("Show in header & shop"), listed like categories */}
+        {featuredTags(tags).map((tag) => (
+          <Link key={tag.name} className="nl" to={tagHref(tag.name)}><Motif name={TAG_MOTIFS[tag.name] || 'tag'} />{tag.name}</Link>
+        ))}
 
         {/* Gold rate */}
         {hasRates && (

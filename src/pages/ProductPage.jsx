@@ -19,6 +19,9 @@ const PUR = [
   { k: '22 KT' },
 ];
 
+// Hallmark fineness shown next to a single karat.
+const PURITY_MARK = { 18: '750', 22: '916' };
+
 // Karat variants set in Admin; products without a list keep offering both 18 KT and 22 KT.
 function purityChoices(product) {
   const karats = (product?.purityOptions || []).map((option) => Number(option.karat)).filter((karat) => [18, 22].includes(karat));
@@ -346,8 +349,14 @@ export default function ProductPage() {
             <h1>{p.name}</h1>
             <div className="code">Product code: {p.sku} · {p.metalLabel}</div>
 
-            {/* Purity options */}
-            <div className="pur">
+            {/* Purity: a choice when the product has several karats, a plain line when it has one */}
+            {purityChoices(p).length === 1 ? (
+              <div className="pur-single">
+                <span className="pur-single-label">Gold purity</span>
+                <strong>{purityChoices(p)[0].k}</strong>
+                <span className="pur-single-note">BIS hallmarked{PURITY_MARK[Number.parseInt(purityChoices(p)[0].k, 10)] ? ` · ${PURITY_MARK[Number.parseInt(purityChoices(p)[0].k, 10)]}` : ''}</span>
+              </div>
+            ) : <div className="pur">
               {purityChoices(p).map((x) => {
                 return (
                   <button
@@ -360,7 +369,7 @@ export default function ProductPage() {
                   </button>
                 );
               })}
-            </div>
+            </div>}
 
             <PriceChart product={p} purity={sel.pur} quote={priceQuote} loading={priceQuoteLoading} error={priceQuoteError} fallbackPricePaise={p.pricePaise} onRetry={() => setPriceQuoteAttempt((count) => count + 1)} />
 

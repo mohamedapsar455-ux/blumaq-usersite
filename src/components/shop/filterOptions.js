@@ -8,3 +8,7 @@ export const PRICE_RANGES = [
 
 export const METALS = ['18K Yellow Gold', '18K Rose Gold', '22K Gold'];
 export const TAGS = ['Bestseller', 'New', 'Bridal', 'Signature', 'Gift', 'For Him'];
+
+// Tags the admin switched on for the header and shop ("Show in header & shop"), in admin order; empty tags are hidden.
+export const featuredTags = (tags = []) => tags.filter((tag) => tag?.name && tag.showInNav && tag.productCount !== 0);
+export const tagHref = (name) => `/shop?tag=${encodeURIComponent(name)}`;

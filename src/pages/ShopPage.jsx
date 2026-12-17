@@ -8,7 +8,7 @@ import useSiteData from '@/hooks/useSiteData';
 import ProductCard from '@/components/ui/ProductCard';
 import LoadingState from '@/components/ui/LoadingState';
 import FilterSidebar from '@/components/shop/FilterSidebar';
-import { PRICE_RANGES } from '@/components/shop/filterOptions';
+import { PRICE_RANGES, featuredTags, tagHref } from '@/components/shop/filterOptions';
 import useUiStore from '@/stores/uiStore';
 
 export default function ShopPage() {
@@ -211,10 +211,15 @@ export default function ShopPage() {
 
         {visibleCategories.length > 0 && (
           <nav className="catnav" aria-label="Jewellery categories">
-            <ShopLink to="/shop" className={activeCat ? '' : 'on'} aria-current={activeCat ? undefined : 'page'}>All</ShopLink>
+            <ShopLink to="/shop" className={activeCat || activeTag ? '' : 'on'} aria-current={activeCat || activeTag ? undefined : 'page'}>All</ShopLink>
             {visibleCategories.map((category) => (
               <ShopLink key={category.slug} to={`/category/${category.slug}`} className={activeCat?.slug === category.slug ? 'on' : ''} aria-current={activeCat?.slug === category.slug ? 'page' : undefined}>
                 {category.name}
+              </ShopLink>
+            ))}
+            {featuredTags(tags).map((tag) => (
+              <ShopLink key={tag.name} to={tagHref(tag.name)} className={activeTag?.name === tag.name ? 'on' : ''} aria-current={activeTag?.name === tag.name ? 'page' : undefined}>
+                {tag.name}
               </ShopLink>
             ))}
           </nav>
