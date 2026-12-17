@@ -17,44 +17,47 @@ function RollingNumber({ value }) {
   </span>;
 }
 
-function rateDate(rates, karat) {
-  return rates?.[`gold${karat}Date`] || rates?.date || '';
+// Rotation order: Gold 22K, Gold 18K, then each diamond quality.
+function rateEntries(rates) {
+  if (!rates?.gold18 || !rates?.gold22) return [];
+  return [
+    { key: 'gold22', label: 'Gold 22K', value: rates.gold22, unit: '/g', date: rates.gold22Date || rates.date || '', spoken: 'Gold 22 karat', spokenUnit: 'per gram' },
+    { key: 'gold18', label: 'Gold 18K', value: rates.gold18, unit: '/g', date: rates.gold18Date || rates.date || '', spoken: 'Gold 18 karat', spokenUnit: 'per gram' },
+    ...(rates.diamonds || []).filter((diamond) => diamond.ratePerCt > 0).map((diamond) => ({
+      key: `diamond-${diamond.quality}`, label: `Diamond ${diamond.quality}`, value: diamond.ratePerCt, unit: '/ct', date: diamond.date || '',
+      spoken: `Diamond ${diamond.quality}`, spokenUnit: 'per carat',
+    })),
+  ];
 }
 
-function RateSet({ entries, rates }) {
+function RateSet({ entry }) {
   return (
     <span className="rolling-gold-set">
-      {entries.map(({ karat, value }, index) => (
-        <span className="rolling-gold-rate" key={karat}>
-          {index > 0 && <span className="rolling-rate-divider" aria-hidden="true">,</span>}
-          <b>Gold {karat}K</b><span className="rolling-currency" aria-hidden="true">{'\u20B9'}</span><RollingNumber value={value} /><span>/g</span>
-          {rateDate(rates, karat) && <small className="rolling-rate-date">as of {rateDate(rates, karat)}</small>}
-        </span>
-      ))}
+      <span className="rolling-gold-rate">
+        <b>{entry.label}</b><span className="rolling-currency" aria-hidden="true">{'\u20B9'}</span><RollingNumber value={entry.value} /><span>{entry.unit}</span>
+        {entry.date && <small className="rolling-rate-date">as of {entry.date}</small>}
+      </span>
     </span>
   );
 }
 
 export default function RollingGoldRates({ rates, compact = false }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const validRates = Boolean(rates?.gold18 && rates?.gold22);
-  const entries = [
-    { karat: 18, value: rates?.gold18 },
-    { karat: 22, value: rates?.gold22 },
-  ];
+  const entries = rateEntries(rates);
+  const count = entries.length;
 
   useEffect(() => {
-    if (!validRates) return undefined;
-    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % 2), 5000);
+    if (count < 2) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % count), 5000);
     return () => window.clearInterval(timer);
-  }, [validRates, rates?.gold18, rates?.gold22]);
+  }, [count]);
 
-  if (!validRates) return null;
+  if (!count) return null;
 
-  const label = entries.map(({ karat, value }) =>
-    `Gold ${karat} karat ${numberFormat.format(Math.round(value))} rupees per gram, ${rateDate(rates, karat)}`
+  const label = entries.map((entry) =>
+    `${entry.spoken} ${numberFormat.format(Math.round(entry.value))} rupees ${entry.spokenUnit}${entry.date ? `, ${entry.date}` : ''}`
   ).join('; ');
-  const activeEntry = entries[activeIndex];
+  const activeEntry = entries[activeIndex % count];
 
   return (
     <span
@@ -64,7 +67,7 @@ export default function RollingGoldRates({ rates, compact = false }) {
       aria-atomic="true"
     >
       <span className="rolling-gold-track">
-        <RateSet key={activeEntry.karat} entries={[activeEntry]} rates={rates} />
+        <RateSet key={activeEntry.key} entry={activeEntry} />
       </span>
     </span>
   );

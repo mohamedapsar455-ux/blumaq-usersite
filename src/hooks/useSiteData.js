@@ -54,6 +54,16 @@ function mapRates(ratesArr) {
   };
 }
 
+// Latest rate per diamond quality, shown after the gold rates in the header ticker.
+function mapDiamondRates(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map((rate) => ({
+    quality: String(rate.quality || '').trim(),
+    ratePerCt: parseDecimal(rate.ratePerCt),
+    date: rate.effectiveFrom ? new Date(rate.effectiveFrom).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '',
+  })).filter((rate) => rate.quality && rate.ratePerCt > 0);
+}
+
 function readHomepage(response) {
   const homepage = response.data?.data || response.data || {};
   const ann = homepage.announcement;
@@ -62,7 +72,9 @@ function readHomepage(response) {
     : ann?.text
       ? ann.text.split(' · ').map((t) => t.trim()).filter(Boolean)
       : [];
-  return { rates: mapRates(homepage.rates), announcements, settings: homepage };
+  const rates = mapRates(homepage.rates);
+  if (rates) rates.diamonds = mapDiamondRates(homepage.diamondRates);
+  return { rates, announcements, settings: homepage };
 }
 
 export default function useSiteData() {

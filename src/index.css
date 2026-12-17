@@ -554,3 +554,8 @@
 
 /* Tag pages: optional admin-written description under the listing title. */
 .ltitle-desc { max-width: 560px; margin: 4px auto 6px; color: var(--muted, #6b6b6b); font-size: 14px; line-height: 1.5; }
+
+/* Product details table: keep labels on one line; long values wrap instead of squeezing the label column on mobile. */
+.tbl dl { grid-template-columns: max-content minmax(0, 1fr); }
+.tbl dt { white-space: nowrap; }
+.tbl dd { overflow-wrap: anywhere; }
