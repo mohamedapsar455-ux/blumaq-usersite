@@ -119,7 +119,10 @@ export default function CartPage() {
             await api.put('/customer/cart', { items: pending });
             setCartSyncError('');
           } catch (error) {
-            setCartSyncError(error?.response?.data?.error?.message || 'Your cart is saved on this device but could not be synced. Retry by changing a cart item.');
+            // CART_SESSION_REQUIRED: the browser blocked the API's guest-cart cookie (e.g. Incognito blocks
+            // third-party cookies). The cart still lives on this device and the total is priced statelessly.
+            if (error?.response?.data?.error?.code === 'CART_SESSION_REQUIRED') setCartSyncError('');
+            else setCartSyncError(error?.response?.data?.error?.message || 'Your cart is saved on this device but could not be synced. Retry by changing a cart item.');
           }
         }
       } finally {
@@ -132,8 +135,40 @@ export default function CartPage() {
 
   const items = cartItems.map((i) => ({ i, p: products[i.c] })).filter((x) => x.p);
 
-  const unitPrice = (x) => x.p.pricePaise || 0;
-  const sub = items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
+  // Server-priced total (same quote as the product page for the chosen karat, GST included).
+  const [quote, setQuote] = useState({ status: 'idle', data: null, error: '', key: '' });
+  const quoteKey = items.map((x) => `${x.p._id}|${x.i.pur}|${x.i.col}|${x.i.diamondQuality || ''}|${x.i.size}|${x.i.q}`).join(',');
+  const allLoaded = cartItems.length > 0 && items.length === cartItems.length;
+  useEffect(() => {
+    if (!allLoaded || !quoteKey) return undefined;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setQuote((current) => ({ ...current, status: 'loading', error: '' }));
+      api.post('/customer/cart/quote', {
+        items: items.map((x) => ({
+          product: x.p._id, purity: x.i.pur, colour: x.i.col, diamondQuality: x.i.diamondQuality || 'EF-VVS',
+          ...(x.i.size ? { size: x.i.size } : {}), qty: Math.min(5, Math.max(1, x.i.q || 1)),
+        })),
+      }).then((res) => {
+        if (!cancelled) setQuote({ status: 'ready', data: res.data?.data || null, error: '', key: quoteKey });
+      }).catch((error) => {
+        if (!cancelled) setQuote({ status: 'error', data: null, error: error?.response?.data?.error?.message || 'The total could not be calculated. Please try again.', key: quoteKey });
+      });
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+    // items is derived from quoteKey's inputs; quoteKey captures every priced field.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteKey, allLoaded]);
+
+  const quoted = quote.status === 'ready' && quote.key === quoteKey ? quote.data : null;
+  const unitPrice = (x) => {
+    const index = items.indexOf(x);
+    return quoted?.items?.[index]?.unitPricePaise ?? (x.p.pricePaise || 0);
+  };
+  const sub = quoted ? quoted.subtotalPaise : items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
+  const payable = quoted
+    ? formatPrice(quoted.totalPaise)
+    : quote.status === 'error' && quote.key === quoteKey ? 'Unavailable' : 'Calculating…';
 
   const stepIdx = ['cart', 'delivery', 'payment'].indexOf(step);
 
@@ -204,7 +239,7 @@ export default function CartPage() {
           <div>
             {cartSyncError && <p role="alert" className="mute" style={{ margin: '0 0 14px' }}>{cartSyncError}</p>}
             <p className="mute" role="status" style={{ margin: '0 0 14px', fontSize: 13 }}>
-              Checkout is paused while final pricing, delivery, and payment rules are confirmed. Product prices shown are not a payable order total; no order or payment will be submitted.
+              Prices include GST and free insured delivery. Online payment is not live yet, so no order or payment will be submitted here; our team will confirm your order.
             </p>
             {step === 'cart' && (
               <CartStep
@@ -231,8 +266,10 @@ export default function CartPage() {
             <div className="sum">
               <h4>Order summary</h4>
               <div className="r"><span>Product subtotal</span><span>{formatPrice(sub)}</span></div>
-              <div className="r d"><span>Delivery and taxes</span><span>Confirmed before ordering</span></div>
-              <div className="r t"><span>Payable total</span><span>Not available</span></div>
+              <div className="r d"><span>Delivery</span><span>Free</span></div>
+              <div className="r d"><span>GST (3%)</span><span>Included</span></div>
+              <div className="r t"><span>Payable total</span><span>{payable}</span></div>
+              {quote.status === 'error' && quote.key === quoteKey && <p role="alert" className="mute" style={{ margin: '6px 0 0', fontSize: 12 }}>{quote.error}</p>}
               <button className="vc" type="button" disabled aria-disabled="true">
                 <Icon name="tag" className="s" /> Voucher redemption unavailable
               </button>
@@ -262,7 +299,7 @@ export default function CartPage() {
       </div>
 
       <div className="ckbar hide-d" style={{ display: 'flex' }}>
-        <div className="pp"><small>Product subtotal</small><b>{formatPrice(sub)}</b></div>
+        <div className="pp"><small>Payable total</small><b>{payable}</b></div>
         {step === 'cart' && (
           <button className="btn gold" onClick={() => goStep('delivery')}>
             {nextLabel} <Icon name="arr" className="s" />

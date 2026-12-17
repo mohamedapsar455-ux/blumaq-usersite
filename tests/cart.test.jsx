@@ -24,6 +24,17 @@ vi.mock('../src/api/client', () => ({
       if (url === '/homepage') return Promise.resolve({ data: { success: true, data: { categories: [], rates: [] } } });
       return Promise.resolve({ data: { success: true, data: [] } });
     }),
+    // Server quote deliberately differs from the product's listed pricePaise to prove the total is server-priced.
+    post: vi.fn((url) => {
+      if (url === '/customer/cart/quote') {
+        return Promise.resolve({ data: { success: true, data: {
+          currency: 'INR', items: [{ product: '1', qty: 1, unitPricePaise: 4600000, lineTotalPaise: 4600000 }],
+          subtotalPaise: 4600000, deliveryPaise: 0, taxIncluded: true, totalPaise: 4600000,
+        } } });
+      }
+      return Promise.resolve({ data: { success: true, data: {} } });
+    }),
+    put: vi.fn(() => Promise.resolve({ data: { success: true, data: {} } })),
   },
 }));
 
@@ -68,18 +79,20 @@ describe('CartPage', () => {
     expect(screen.getAllByText(/No payment collected/)).toHaveLength(2);
   });
 
-  it('does not claim an unapproved discount, shipping price, or payable total', async () => {
+  it('shows the server-calculated payable total (GST included, free delivery) and no unapproved discount', async () => {
     useCartStore.getState().replaceItems([{ k: 'BD-R01|18 KT||Yellow', c: 'BD-R01', pur: '18 KT', size: '', col: 'Yellow', q: 1 }]);
     localStorage.setItem('bq_voucher', JSON.stringify('BLUMAQ5'));
     render(<MemoryRouter><CartPage /></MemoryRouter>);
 
-    expect(await screen.findAllByText('Product subtotal')).toHaveLength(2);
+    expect(await screen.findByText('Product subtotal')).toBeInTheDocument();
+    expect(screen.getAllByText('Payable total')).toHaveLength(2);
+    // ₹46,000 comes from the server quote, not the listed ₹45,224.
+    expect((await screen.findAllByText('₹46,000')).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText('Not available')).not.toBeInTheDocument();
+    expect(screen.getByText('Free')).toBeInTheDocument();
+    expect(screen.getByText('Included')).toBeInTheDocument();
     expect(screen.getByText('Voucher redemption unavailable')).toBeDisabled();
-    expect(screen.getByText('Payable total')).toBeInTheDocument();
-    expect(screen.getByText('Not available')).toBeInTheDocument();
     expect(screen.queryByText('You save')).not.toBeInTheDocument();
-    expect(screen.queryByText('FREE')).not.toBeInTheDocument();
-    expect(screen.queryByText(/incl\. GST/i)).not.toBeInTheDocument();
     expect(localStorage.getItem('bq_voucher')).toBe(JSON.stringify(''));
   });
 
