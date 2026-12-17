@@ -1,3 +1,4 @@
+import { defaultColour, defaultPurity } from '@/utils/purity';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { prefetchProductDetails } from '@/api/productDetails';
@@ -56,7 +57,7 @@ export default function ProductCard({ product, index = 0, eagerImage = false }) 
 
   function handleAdd(e) {
     e.preventDefault();
-    addItem(p.sku || p.code);
+    addItem(p.sku || p.code, { pur: defaultPurity(p), col: defaultColour(p) });
     animateCartAdd(e.currentTarget.closest('.pc')?.querySelector('img.a'));
     showToast('Added to cart');
   }

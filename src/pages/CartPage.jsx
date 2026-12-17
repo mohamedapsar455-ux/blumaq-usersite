@@ -9,6 +9,7 @@ import { formatPrice } from '@/utils/format';
 import { assetUrl } from '@/utils/assets';
 import { storage } from '@/utils/storage';
 import CheckoutHeader from '@/components/layout/CheckoutHeader';
+import { fitPurity } from '@/utils/purity';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -133,6 +134,21 @@ export default function CartPage() {
     flushCart();
   }, [cartItems, products]);
 
+  // Items added before purity rules were applied (e.g. quick-add defaulted to 18 KT on a 22K-only product)
+  // are moved to a purity the product offers, merging any duplicates, so the server can price the cart.
+  useEffect(() => {
+    if (!cartItems.length || !cartItems.every((item) => products[item.c])) return;
+    if (cartItems.every((item) => fitPurity(products[item.c], item.pur) === item.pur)) return;
+    const merged = new Map();
+    cartItems.forEach((item) => {
+      const pur = fitPurity(products[item.c], item.pur);
+      const k = [item.c, pur, item.size || '', item.col || 'Yellow', item.diamondQuality || 'EF-VVS'].join('|');
+      const prior = merged.get(k);
+      merged.set(k, prior ? { ...prior, q: Math.min(5, (prior.q || 1) + (item.q || 1)) } : { ...item, pur, k });
+    });
+    replaceItems([...merged.values()]);
+  }, [cartItems, products, replaceItems]);
+
   const items = cartItems.map((i) => ({ i, p: products[i.c] })).filter((x) => x.p);
 
   // Server-priced total (same quote as the product page for the chosen karat, GST included).
@@ -166,9 +182,9 @@ export default function CartPage() {
     return quoted?.items?.[index]?.unitPricePaise ?? (x.p.pricePaise || 0);
   };
   const sub = quoted ? quoted.subtotalPaise : items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
-  const payable = quoted
-    ? formatPrice(quoted.totalPaise)
-    : quote.status === 'error' && quote.key === quoteKey ? 'Unavailable' : 'Calculating…';
+  // If the server quote fails, still show the total of the listed (server) prices rather than "Unavailable".
+  const quoteFailed = quote.status === 'error' && quote.key === quoteKey;
+  const payable = quoted || quoteFailed ? formatPrice(sub) : 'Calculating…';
 
   const stepIdx = ['cart', 'delivery', 'payment'].indexOf(step);
 
@@ -269,7 +285,7 @@ export default function CartPage() {
               <div className="r d"><span>Delivery</span><span>Free</span></div>
               <div className="r d"><span>GST (3%)</span><span>Included</span></div>
               <div className="r t"><span>Payable total</span><span>{payable}</span></div>
-              {quote.status === 'error' && quote.key === quoteKey && <p role="alert" className="mute" style={{ margin: '6px 0 0', fontSize: 12 }}>{quote.error}</p>}
+              {quoteFailed && <p role="status" className="mute" style={{ margin: '6px 0 0', fontSize: 12 }}>Estimated from listed prices; our team confirms the final amount.</p>}
               <button className="vc" type="button" disabled aria-disabled="true">
                 <Icon name="tag" className="s" /> Voucher redemption unavailable
               </button>

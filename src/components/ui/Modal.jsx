@@ -1,3 +1,4 @@
+import { defaultColour, defaultPurity } from '@/utils/purity';
 import { useEffect, useRef, useState } from 'react';
 import Customization from './Customization';
 import CustomJewelleryRequest from './CustomJewelleryRequest';
@@ -625,7 +626,7 @@ function QuickViewPanel({ data }) {
   const mrpPaise = product.compareAtPaise;
 
   function handleAdd() {
-    addItem(product.sku || product.code);
+    addItem(product.sku || product.code, { pur: defaultPurity(product), col: defaultColour(product) });
     showToast('Added to cart');
   }
 
