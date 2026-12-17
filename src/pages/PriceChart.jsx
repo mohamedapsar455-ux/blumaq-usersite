@@ -29,8 +29,9 @@ export default function PriceChart({ product, purity, quote, loading, error, onR
 
   const rows = quote ? [
     ...quote.rows.map((row) => ({ ...row, component: row.kind === 'gold' ? `${quote.karat} KT` : row.component,
-      rate: row.kind === 'gold' ? `${money.format(quote.ratePerG)}/g` : '—', weight: row.weightG == null ? '—' : `${row.weightG} g` })),
-    { component: 'Sub Total', rate: '—', weight: '—', valuePaise: quote.subtotalPaise },
+      rate: row.rateLabel ?? (row.kind === 'gold' ? `${money.format(quote.ratePerG)}/g` : '—'),
+      weight: row.weightLabel ?? (row.weightG == null ? '—' : `${row.weightG} g`) })),
+    { component: 'Sub Total', rate: '—', weight: quote.grossWeightG ? `${quote.grossWeightG} g (gross)` : '—', valuePaise: quote.subtotalPaise },
     { component: 'GST', rate: `${quote.gstPercent}%`, weight: '—', valuePaise: quote.gstPaise },
   ] : [];
   const trigger = <button type="button" className="btn line view-price-chart" onClick={() => setOpen(true)}>View chart</button>;
