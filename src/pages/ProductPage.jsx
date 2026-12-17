@@ -19,6 +19,18 @@ const PUR = [
   { k: '22 KT' },
 ];
 
+// Karat variants set in Admin; products without a list keep offering both 18 KT and 22 KT.
+function purityChoices(product) {
+  const karats = (product?.purityOptions || []).map((option) => Number(option.karat)).filter((karat) => [18, 22].includes(karat));
+  return karats.length ? PUR.filter((item) => karats.includes(Number.parseInt(item.k, 10))) : PUR;
+}
+
+function defaultPurity(product) {
+  const choices = purityChoices(product);
+  const preferred = product.goldKarat || (/22\s*K/i.test(product.metalLabel) ? 22 : 18);
+  return (choices.find((item) => Number.parseInt(item.k, 10) === preferred) || choices[0]).k;
+}
+
 const METAL_COLOURS = [
   { key: 'Yellow', color: '#e0b866' },
   { key: 'Rose', color: '#e4a993' },
@@ -112,7 +124,7 @@ export default function ProductPage() {
           setFailure(null);
           document.title = `${p.name} | Blumaq Diamonds`;
           addRecentlyViewed(p.sku || productCode);
-          setSel((s) => ({ ...s, pur: p.goldKarat === 22 || (!p.goldKarat && /22\s*K/i.test(p.metalLabel)) ? '22 KT' : '18 KT', col: p.metalColour === 'rose' ? 'Rose' : 'Yellow' }));
+          setSel((s) => ({ ...s, pur: defaultPurity(p), col: p.metalColour === 'rose' ? 'Rose' : 'Yellow' }));
 
           const catSlug = p.category?.slug;
           if (catSlug) {
@@ -336,7 +348,7 @@ export default function ProductPage() {
 
             {/* Purity options */}
             <div className="pur">
-              {PUR.map((x) => {
+              {purityChoices(p).map((x) => {
                 return (
                   <button
                     key={x.k}
@@ -427,7 +439,7 @@ export default function ProductPage() {
               <button className="btn gold" onClick={handleBuyNow}>Buy now</button>
               <button className="btn line custom-trigger" onClick={() => openModal('custom', {
                 name: p.name, code: p.sku, image: images[0]?.thumbUrl, selection: sel,
-                purities: PUR.map(item => item.k), sizes: showSize ? sizes : [],
+                purities: purityChoices(p).map(item => item.k), sizes: showSize ? sizes : [],
                 solitaire: Boolean(p.isSolitaire || /solitaire/i.test([p.name, catSlug, p.slug, ...(p.tags || [])].join(' '))),
               })}>
                 <svg viewBox="0 0 24 24" className="i" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11"/><circle cx="12" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>

@@ -1,7 +1,9 @@
 import { METALS, PRICE_RANGES, TAGS } from './filterOptions.js';
 
 // Categories are separate pages (/category/:slug), so they are not a filter here.
-export default function FilterSidebar({ filters, facets, onFilterChange }) {
+export default function FilterSidebar({ filters, facets, onFilterChange, tags = [] }) {
+  // Admin-managed tags (falls back to the original six), plus any tag already chosen in the URL.
+  const tagNames = [...new Set([...(tags.length ? tags : TAGS), ...filters.tag])];
   return (
     <>
       <div className="sh5">Filter by</div>
@@ -22,7 +24,7 @@ export default function FilterSidebar({ filters, facets, onFilterChange }) {
 
       <FilterGroup
         title="Collection"
-        items={TAGS.map((t) => ({ key: t, label: t, count: facets.tag && (facets.tag[t] ?? 0) }))}
+        items={tagNames.map((t) => ({ key: t, label: t, count: facets.tag && (facets.tag[t] ?? 0) }))}
         activeValues={filters.tag}
         onToggle={(v) => onFilterChange('tag', v)}
       />

@@ -269,6 +269,7 @@ export default function ShopPage() {
               categories={categories}
               filters={filters}
               facets={facets}
+              tags={tags.map((tag) => tag.name)}
               onFilterChange={setFilter}
             />
           </aside>
@@ -326,6 +327,7 @@ export default function ShopPage() {
                 categories={categories}
                 filters={filters}
                 facets={facets}
+              tags={tags.map((tag) => tag.name)}
                 onFilterChange={setFilter}
               />
               <div className="buy" style={{ position: 'sticky', bottom: '-18px', background: '#fff', padding: '12px 0', margin: 0 }}>

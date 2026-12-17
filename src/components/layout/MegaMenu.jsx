@@ -3,6 +3,7 @@ import ShopLink from '@/components/shop/ShopLink';
 import { assetUrl } from '@/utils/assets';
 import RollingGoldRates from './RollingGoldRates';
 import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
+import useSiteData from '@/hooks/useSiteData';
 
 const motifs = {
   all: 'M2 5h20M2 5q10 23 20 0M5 11l-2 3m6 1-1 4m7-4 1 4m3-8 2 3M12 16l-2 3 2 3 2-3z',
@@ -43,6 +44,9 @@ const COLLECTIONS = [
 ];
 
 function AllJewelleryMega({ categories, featured }) {
+  // Admin-managed tags, listed like categories; the original six show until the tags request returns.
+  const { tags = [] } = useSiteData();
+  const collections = tags.length ? tags.map((t) => ({ key: t.name, label: t.name, count: t.productCount })) : COLLECTIONS;
   return (
     <div className="mega">
       <div className="wrap mega-in">
@@ -69,8 +73,12 @@ function AllJewelleryMega({ categories, featured }) {
         <div className="col">
           <h5>Collections</h5>
           <ul>
-            {COLLECTIONS.map((c) => (
-              <li key={c.key}><Link to={`/shop?tag=${c.key}`}>{c.label}</Link></li>
+            {collections.map((c) => (
+              <li key={c.key}>
+                <Link to={`/shop?tag=${encodeURIComponent(c.key)}`}>
+                  {c.label}{c.count != null && <> <span className="mute">({c.count})</span></>}
+                </Link>
+              </li>
             ))}
           </ul>
         </div>
