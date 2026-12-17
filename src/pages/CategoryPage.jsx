@@ -5,6 +5,7 @@ import { formatPrice } from '@/utils/format';
 import MediaImage from '@/components/ui/MediaImage';
 import { PriceLinks } from '@/components/home/PriceGrid';
 import TagCollections from '@/components/home/TagCollections';
+import { featuredTags, tagHref } from '@/components/shop/filterOptions';
 
 const PRICE_STEPS = [
   { key: 'u25', label: 'Under 25K' },
@@ -21,6 +22,9 @@ export default function CategoryPage() {
   const { categories, tags = [], categoriesLoading: loading, settings } = useSiteData();
   const media = settings?.sections?.find((section) => section.key === 'posters')?.media;
   const totalDesigns = categories.reduce((s, c) => s + (c.productCount || 0), 0);
+  // Tags switched on in Admin → Tag Setup ("Show in header & shop"). The desktop header lists them next to the
+  // categories; mobile has no header menu, so they are listed here with the categories.
+  const navTags = featuredTags(tags);
 
   return (
     <main>
@@ -67,6 +71,22 @@ export default function CategoryPage() {
               </div>
             );
           })}
+          {navTags.map((tag, i) => (
+            <div key={tag._id || tag.name} className="catrow" data-up style={{ '--d': `${((categories.length + i) % 2) * 90}ms` }}>
+              <Link className="im" to={tagHref(tag.name)}>
+                <MediaImage asset={tag.homeImage || tag.bannerImage} variant="s" loading="lazy" alt={tag.name} />
+              </Link>
+              <div className="tx">
+                <h3><Link to={tagHref(tag.name)}>{tag.name}</Link></h3>
+                <small>{tag.productCount ? `${tag.productCount} designs` : 'Collection'}</small>
+                <div className="pl">
+                  {PRICE_STEPS.map((s) => (
+                    <Link key={s.key} to={`${tagHref(tag.name)}&price=${s.key}`}>{s.label}</Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
