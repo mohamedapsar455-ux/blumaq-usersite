@@ -149,16 +149,6 @@ export default function StoryPage() {
         </div>
       </section>
 
-      <section className="st-gallery" aria-labelledby="st-gallery-title">
-        <div className="st-head" data-up>
-          <p className="st-kicker">Worn &amp; loved</p>
-          <h2 id="st-gallery-title">Moments in Blumaq</h2>
-        </div>
-        <div className="st-grid">
-          {Array.from({ length: 6 }, (_, i) => <figure key={i} data-zoom>{photo('gallery' + (i + 1), 'Blumaq Diamonds collection ' + (i + 1))}</figure>)}
-        </div>
-      </section>
-
       <section className="st-visit" aria-labelledby="st-visit-title">
         <div data-up>
           <p className="st-kicker">Visit our showroom</p>
