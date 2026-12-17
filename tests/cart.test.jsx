@@ -96,6 +96,24 @@ describe('CartPage', () => {
     expect(localStorage.getItem('bq_voucher')).toBe(JSON.stringify(''));
   });
 
+  it('moves an item to a purity its product offers (22K-only product added as 18 KT)', async () => {
+    const client = (await import('../src/api/client')).default;
+    client.get.mockImplementation((url) => {
+      if (url.startsWith('/products/')) {
+        return Promise.resolve({ data: { success: true, data: {
+          _id: '1', sku: 'BD-R01', slug: 'bloom-solitaire-ring', name: 'Bloom Solitaire Ring', pricePaise: 4522400,
+          goldKarat: 22, purityOptions: [{ karat: 22 }], images: [], thumbnail: null,
+        } } });
+      }
+      return Promise.resolve({ data: { success: true, data: [] } });
+    });
+    useCartStore.getState().replaceItems([{ c: 'BD-R01', pur: '18 KT', size: '', col: 'Yellow', q: 1 }]);
+    render(<MemoryRouter><CartPage /></MemoryRouter>);
+
+    await vi.waitFor(() => expect(useCartStore.getState().items[0].pur).toBe('22 KT'));
+    expect(useCartStore.getState().items).toHaveLength(1);
+  });
+
   it('keeps selected diamond quality as a separate cart option', () => {
     useCartStore.getState().addItem('BD-R01', { pur: '18 KT', size: '16', col: 'Yellow', diamondQuality: 'EF-VVS' });
 
