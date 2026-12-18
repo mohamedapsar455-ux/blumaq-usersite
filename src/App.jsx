@@ -1,4 +1,5 @@
-import PolicyPage, { POLICY_PAGES } from '@/pages/PolicyPage';
+import PolicyPage from '@/pages/PolicyPage';
+import { POLICY_PAGES } from '@/utils/policyPages';
 import StoryPage from './pages/StoryPage';
 import { Routes, Route } from 'react-router-dom';
 import DefaultLayout from '@/components/layout/DefaultLayout';

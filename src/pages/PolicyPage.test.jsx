@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { policyBlocks } from './PolicyPage';
+import { policyBlocks } from '@/utils/policyPages';
 
 describe('policyBlocks', () => {
   it('turns short first lines into headings and keeps paragraphs', () => {
