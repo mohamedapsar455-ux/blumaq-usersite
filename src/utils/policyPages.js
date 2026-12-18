@@ -2,7 +2,6 @@ export const POLICY_PAGES = {
   '/terms-and-conditions': { type: 'terms-condition', title: 'Terms & Conditions' },
   '/privacy-policy': { type: 'privacy-policy', title: 'Privacy Policy' },
   '/shipping-and-return': { type: 'shipping-and-return', title: 'Shipping & Returns' },
-  '/csr-policy': { type: 'csr-policy', title: 'CSR Policy' },
 };
 
 // Plain text from the admin: blank lines split sections; a short first line without a full stop is a heading.

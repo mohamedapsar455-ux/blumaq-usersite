@@ -1,4 +1,6 @@
 import PolicyPage from '@/pages/PolicyPage';
+import BlogListPage from '@/pages/BlogListPage';
+import BlogPostPage from '@/pages/BlogPostPage';
 import { POLICY_PAGES } from '@/utils/policyPages';
 import StoryPage from './pages/StoryPage';
 import { Routes, Route } from 'react-router-dom';
@@ -39,6 +41,9 @@ export default function App() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/faq.html" element={<FaqPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/blogs" element={<BlogListPage />} />
+        <Route path="/blog" element={<BlogListPage />} />
+        <Route path="/blogs/:slug" element={<BlogPostPage />} />
         {Object.keys(POLICY_PAGES).map((path) => <Route key={path} path={path} element={<PolicyPage key={path} path={path} />} />)}
         <Route path="/index.html" element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />

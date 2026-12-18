@@ -82,6 +82,7 @@ export default function Footer({ contact } = {}) {
           {/* About Us column */}
           <FooterCol title="About Us">
             <li><Link to="/our-story">Our Story</Link></li>
+            <li><Link to="/blogs">Blog</Link></li>
             <li><Link to="/contact">Contact us</Link></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>Book an appointment</a></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('sizer'); }}>Ring size guide</a></li>
@@ -104,7 +105,6 @@ export default function Footer({ contact } = {}) {
             <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
             <Link to="/privacy-policy">Privacy Policy</Link>
             <Link to="/shipping-and-return">Shipping &amp; Returns</Link>
-            <Link to="/csr-policy">CSR Policy</Link>
           </nav>
           <div className="pay">
             <span>UPI</span><span>VISA</span><span>MASTERCARD</span><span>RUPAY</span><span>NETBANKING</span>
