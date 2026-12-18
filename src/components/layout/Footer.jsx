@@ -100,6 +100,12 @@ export default function Footer({ contact } = {}) {
 
         <div className="fbot">
           <span>© {new Date().getFullYear()} Blumaq Diamonds. All rights reserved.</span>
+          <nav className="flegal" aria-label="Policies">
+            <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+            <Link to="/privacy-policy">Privacy Policy</Link>
+            <Link to="/shipping-and-return">Shipping &amp; Returns</Link>
+            <Link to="/csr-policy">CSR Policy</Link>
+          </nav>
           <div className="pay">
             <span>UPI</span><span>VISA</span><span>MASTERCARD</span><span>RUPAY</span><span>NETBANKING</span>
           </div>

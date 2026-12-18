@@ -1,3 +1,4 @@
+import PolicyPage, { POLICY_PAGES } from '@/pages/PolicyPage';
 import StoryPage from './pages/StoryPage';
 import { Routes, Route } from 'react-router-dom';
 import DefaultLayout from '@/components/layout/DefaultLayout';
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/faq.html" element={<FaqPage />} />
         <Route path="/account" element={<AccountPage />} />
+        {Object.keys(POLICY_PAGES).map((path) => <Route key={path} path={path} element={<PolicyPage key={path} path={path} />} />)}
         <Route path="/index.html" element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
