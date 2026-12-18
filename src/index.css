@@ -573,3 +573,6 @@
   .policy-hero h1 { font-size: 27px; }
   .policy-body p { font-size: 14.5px; }
 }
+.fbot .flegal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.fbot .flegal a { color: #b9c2ce; }
+.fbot .flegal a:hover { color: #fff; }
