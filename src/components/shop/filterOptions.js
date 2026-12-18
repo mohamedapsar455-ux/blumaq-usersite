@@ -6,7 +6,8 @@ export const PRICE_RANGES = [
   { key: '2l', label: 'Above ₹2 Lakh' },
 ];
 
-export const METALS = ['18K Yellow Gold', '18K Rose Gold', '22K Gold'];
+// Gold purity filter; the backend matches products by the karats they can be ordered in.
+export const METALS = ['18KT', '22KT'];
 export const TAGS = ['Bestseller', 'New', 'Bridal', 'Signature', 'Gift', 'For Him'];
 
 // Tags the admin switched on for the header and shop ("Show in header & shop"), in admin order; empty tags are hidden.
