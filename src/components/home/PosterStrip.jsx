@@ -18,7 +18,7 @@ const POSTERS = [
 function collectionCards(items, media) {
   if (Array.isArray(items) && items.length) {
     return items.filter((item) => item?.title && item?.link).map((item, index) => ({
-      key: `${index}-${item.title}`, href: item.link, kick: item.kicker || '', title: item.title, image: item.image, fallback: undefined,
+      key: `${index}-${item.title}`, href: item.link, kick: item.kicker || '', title: item.title, image: item.image || (item.slot ? media?.[item.slot] : undefined), fallback: item.slot ? FALLBACK_POSTERS[item.slot] : undefined,
     }));
   }
   return POSTERS.map((poster) => ({ key: poster.slot, href: poster.href, kick: poster.kick, title: poster.title, image: media?.[poster.slot], fallback: FALLBACK_POSTERS[poster.slot] }));
