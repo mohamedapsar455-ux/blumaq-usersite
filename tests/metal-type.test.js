@@ -14,6 +14,9 @@ describe('metal type', () => {
     expect(defaultColour({})).toBe('Yellow');
   });
   it('lists the metal types in the shop filter', () => {
-    expect(METALS).toEqual(expect.arrayContaining(['18KT', '22KT', 'Yellow Gold', 'Rose Gold', 'White Gold']));
+    expect(METALS.map(({ label }) => label)).toEqual([
+      '22KT (Yellow Gold)', '18KT (Yellow Gold)', '22KT (Rose Gold)', '18KT (Rose Gold)', '22KT (White Gold)', '18KT (White Gold)',
+    ]);
+    expect(METALS[0].key).toBe('22KT Yellow Gold');
   });
 });
