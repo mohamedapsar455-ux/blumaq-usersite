@@ -1,8 +1,11 @@
+import { useBusinessContact, whatsappUrl } from '@/utils/businessContact';
+
 export default function WhatsAppFAB() {
+  const business = useBusinessContact();
   return (
     <a
       className="fwa"
-      href="https://wa.me/918807360600?text=Hi%20Blumaq%20Diamonds"
+      href={whatsappUrl(business, `Hi ${business.name}`)}
       target="_blank"
       rel="noopener"
       aria-label="WhatsApp us"

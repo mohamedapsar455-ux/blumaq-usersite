@@ -461,7 +461,7 @@ export default function ProductPage() {
               <button onClick={() => openModal('enquiry', { code: p.sku })}>
                 <Icon name="mail" className="s" />Enquire
               </button>
-              <a className="w" target="_blank" rel="noopener" href={`https://wa.me/918807360600?text=${waMsg}`}>
+              <a className="w" target="_blank" rel="noopener" href={`https://wa.me/${business.whatsapp}?text=${waMsg}`}>
                 <Icon name="wa" className="s" />WhatsApp
               </a>
               <button onClick={async () => {

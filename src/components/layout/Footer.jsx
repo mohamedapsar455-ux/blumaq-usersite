@@ -2,22 +2,19 @@ import BrandLogo from './BrandLogo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
-
-const defaultContact = {
-  address: 'Blumaq Diamonds, Madurai',
-  phone: '+91 88073 60600',
-  secondPhone: '+91 97912 00916',
-  email: 'blumaqdiamonds@gmail.com',
-};
+import { DEFAULT_CONTACT, telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 
 export default function Footer({ contact } = {}) {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
-  const address = contact?.address ?? defaultContact.address;
-  const phone = contact?.phone ?? defaultContact.phone;
-  const secondPhone = contact?.secondPhone ?? defaultContact.secondPhone;
-  const email = contact?.email ?? defaultContact.email;
-  const telephoneUrl = (value) => `tel:${value.replace(/[^\d+]/g, '')}`;
+  const business = useBusinessContact();
+  const custom = business.custom;
+  // Business Setup values win; then page content; then the built-in defaults.
+  const address = custom.address ?? contact?.address ?? DEFAULT_CONTACT.address;
+  const phone = custom.phones?.[0] ?? contact?.phone ?? DEFAULT_CONTACT.phones[0];
+  const secondPhone = custom.phones ? custom.phones[1] : (contact?.secondPhone ?? DEFAULT_CONTACT.phones[1]);
+  const email = custom.email ?? contact?.email ?? DEFAULT_CONTACT.email;
+  const telephoneUrl = telUrl;
 
   function handleNewsletter(e) {
     e.preventDefault();
@@ -34,7 +31,7 @@ export default function Footer({ contact } = {}) {
             <BrandLogo />
             <p className="ab">
               <span aria-label={contact?.addressTitle ? `${contact.addressTitle}: ${address}` : undefined}>{address}</span><br />
-              <a aria-label={contact?.phoneTitle ? `${contact.phoneTitle}: ${phone}` : undefined} href={telephoneUrl(phone)}>{phone}</a> · <a href={telephoneUrl(secondPhone)}>{secondPhone}</a><br />
+              <a aria-label={contact?.phoneTitle ? `${contact.phoneTitle}: ${phone}` : undefined} href={telephoneUrl(phone)}>{phone}</a>{secondPhone && <> · <a href={telephoneUrl(secondPhone)}>{secondPhone}</a></>}<br />
               <a aria-label={contact?.emailTitle ? `${contact.emailTitle}: ${email}` : undefined} href={`mailto:${email}`}>{email}</a>
             </p>
             <form className="nlf" onSubmit={handleNewsletter}>
@@ -51,7 +48,7 @@ export default function Footer({ contact } = {}) {
               <a href="#" aria-label="YouTube">
                 <svg className="i s" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" /><path className="f" d="M10 9v6l5-3z" /></svg>
               </a>
-              <a href="https://wa.me/918807360600" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <a href={whatsappUrl(business)} target="_blank" rel="noopener" aria-label="WhatsApp">
                 <svg className="i s f" viewBox="0 0 24 24"><path className="f" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.6 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.1 1.5z" /></svg>
               </a>
             </div>
@@ -100,7 +97,7 @@ export default function Footer({ contact } = {}) {
         </div>
 
         <div className="fbot">
-          <span>© {new Date().getFullYear()} Blumaq Diamonds. All rights reserved.</span>
+          <span>{business.copyrightText || `© ${new Date().getFullYear()} ${business.name}. All rights reserved.`}</span>
           <nav className="flegal" aria-label="Policies">
             <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
             <Link to="/privacy-policy">Privacy Policy</Link>

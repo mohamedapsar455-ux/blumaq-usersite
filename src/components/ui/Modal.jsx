@@ -14,7 +14,9 @@ import api from '@/api/client';
 import { getLenis } from '@/hooks/useLenis';
 import { instagramEmbedUrl } from '@/utils/instagram';
 
-const WA = 'https://wa.me/918807360600?text=';
+import { getBusinessContact } from '@/utils/businessContact';
+
+const waBase = () => `https://wa.me/${getBusinessContact().whatsapp}?text=`;
 
 export default function Modal() {
   const modal = useUiStore((s) => s.modal);
@@ -157,7 +159,7 @@ function SharePanel({ data }) {
       </div>
       <div className="buy2">
         <a className="w" target="_blank" rel="noopener noreferrer"
-          href={WA + encodeURIComponent(`${data.name} — ${data.url}`)}>
+          href={waBase() + encodeURIComponent(`${data.name} — ${data.url}`)}>
           <Icon name="wa" className="s" />WhatsApp
         </a>
         <a target="_blank" rel="noopener noreferrer"
@@ -381,7 +383,7 @@ function AppointmentPanel({ data }) {
         <div className="tick"><Icon name="check" /></div>
         <h3>Appointment requested, {booked.name}!</h3>
         <p>{booked.when} IST · {virtual ? channel : 'In store'}. We&apos;ll call +91 {booked.mobile} to confirm.</p>
-        <a className="btn wa bl" target="_blank" rel="noopener" href={WA + encodeURIComponent(booked.message)}>
+        <a className="btn wa bl" target="_blank" rel="noopener" href={waBase() + encodeURIComponent(booked.message)}>
           <Icon name="wa" className="s" /> Also send on WhatsApp
         </a>
       </div>
@@ -474,7 +476,7 @@ function RingSizerPanel() {
         style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
         target="_blank"
         rel="noopener"
-        href={WA + encodeURIComponent('Hi Blumaq, please send me a FREE ring sizer.')}
+        href={waBase() + encodeURIComponent('Hi Blumaq, please send me a FREE ring sizer.')}
       >
         <Icon name="wa" className="s" /> Request free ring sizer
       </a>
@@ -580,7 +582,7 @@ function EnquiryPanel({ data }) {
         <div className="tick"><Icon name="check" /></div>
         <h3>Thank you, {submitted.name}!</h3>
         <p>Your enquiry is received. We&apos;ll call you on +91 {submitted.mobile} shortly.</p>
-        <a className="btn wa bl" target="_blank" rel="noopener" href={WA + encodeURIComponent(submitted.msg)}>
+        <a className="btn wa bl" target="_blank" rel="noopener" href={waBase() + encodeURIComponent(submitted.msg)}>
           <Icon name="wa" className="s" /> Also send on WhatsApp
         </a>
       </div>

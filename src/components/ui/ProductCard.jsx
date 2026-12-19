@@ -64,7 +64,7 @@ export default function ProductCard({ product, index = 0, eagerImage = false }) 
 
   function handleEnquiry(e) {
     e.preventDefault();
-    window.open(`https://wa.me/918807360600?text=${encodeURIComponent(`Hi, I'd like to enquire about ${p.name} (${p.sku || p.code})`)}`, '_blank');
+    window.open(whatsappUrl(business, `Hi, I'd like to enquire about ${p.name} (${p.sku || p.code})`), '_blank');
   }
 
   function handleVideoCall(e) {

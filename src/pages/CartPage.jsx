@@ -11,7 +11,6 @@ import { storage } from '@/utils/storage';
 import CheckoutHeader from '@/components/layout/CheckoutHeader';
 import { fitPurity } from '@/utils/purity';
 
-const WA = 'https://wa.me/918807360600?text=';
 
 export default function CartPage() {
   const [step, setStep] = useState(() => {
@@ -306,8 +305,8 @@ export default function CartPage() {
                 )}
               </div>
               <p className="help">
-                Need help? Call <a href="tel:+918807360600">+91 88073 60600</a> or{' '}
-                <a target="_blank" rel="noopener" href={WA + 'Hi%20Blumaq%2C%20I%20need%20help%20with%20my%20order'}>WhatsApp us</a>
+                Need help? Call <a href={telUrl(business.phones[0])}>{business.phones[0]}</a> or{' '}
+                <a target="_blank" rel="noopener" href={whatsappUrl(business, 'Hi Blumaq, I need help with my order')}>WhatsApp us</a>
               </p>
             </div>
           </div>

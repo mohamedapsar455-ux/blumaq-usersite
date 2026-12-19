@@ -6,13 +6,14 @@ import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 import { Counter } from '@/components/home/UspCounters';
 import api from '@/api/client';
+import { mapEmbedUrl, telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 
-const WA = 'https://wa.me/918807360600?text=';
 
 export default function ContactPage() {
   const { settings } = useSiteData();
   const contact = settings?.sections?.find(section => section.key === 'store_block')?.media?.contact;
   const openModal = useUiStore((s) => s.openModal);
+  const business = useBusinessContact();
   const [submitted, setSubmitted] = useState(false);
   const [submittedName, setSubmittedName] = useState('');
   const [submittedMobile, setSubmittedMobile] = useState('');
@@ -67,25 +68,27 @@ export default function ContactPage() {
         <div className="cgrid" style={{ marginTop: 18 }}>
           <div style={{ display: 'grid', gap: 16 }}>
             <div className="ccard" data-up>
-              <h3>Blumaq Diamonds</h3>
+              <h3>{business.name}</h3>
               <h5>Store</h5>
-              <p>Blumaq Diamonds, Madurai</p>
+              <p style={{ whiteSpace: 'pre-line' }}>{business.address}</p>
+              {business.storeHours && <>
+                <h5>Store hours</h5>
+                <p style={{ whiteSpace: 'pre-line' }}>{business.storeHours}</p>
+              </>}
               <h5>Phone</h5>
               <p>
-                <a href="tel:+918807360600">+91 88073 60600</a> ·{' '}
-                <a href="tel:+919791200916">+91 97912 00916</a> ·{' '}
-                <a href="tel:04524026944">0452 402 6944</a>
+                {business.phones.map((phone, index) => <span key={phone}>{index > 0 && ' · '}<a href={telUrl(phone)}>{phone}</a></span>)}
               </p>
               <h5>Email</h5>
-              <p><a href="mailto:blumaqdiamonds@gmail.com">blumaqdiamonds@gmail.com</a></p>
+              <p><a href={`mailto:${business.email}`}>{business.email}</a></p>
               <div className="qgrid" style={{ marginTop: 18 }}>
-                <a href="tel:+918807360600">
+                <a href={telUrl(business.phones[0])}>
                   <span className="ic"><Icon name="phone" className="s" /></span>Call
                 </a>
-                <a className="w" href="https://wa.me/918807360600" target="_blank" rel="noopener">
+                <a className="w" href={whatsappUrl(business)} target="_blank" rel="noopener">
                   <span className="ic"><Icon name="wa" className="s" /></span>WhatsApp
                 </a>
-                <a href="https://www.google.com/maps/place/Blumaq+Diamonds/@9.9190109,78.1484064,17z/data=!3m1!4b1!4m6!3m5!1s0x3b00c50670323db5:0xc6eaf5f0aa3ff278!8m2!3d9.9190109!4d78.1484064!16s%2Fg%2F11txlqtpkj?entry=ttu" target="_blank" rel="noopener noreferrer">
+                <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
                   <span className="ic"><Icon name="pin" className="s" /></span>Directions
                 </a>
                 <a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>
@@ -98,7 +101,7 @@ export default function ContactPage() {
               <iframe
                 loading="lazy"
                 title="Blumaq Diamonds on Google Maps"
-                src="https://maps.google.com/maps?q=9.9190109%2C78.1484064&z=17&output=embed"
+                src={mapEmbedUrl(business)}
               />
             </div>
           </div>
@@ -109,7 +112,7 @@ export default function ContactPage() {
                 <div className="tick"><Icon name="check" /></div>
                 <h3>Thank you, {submittedName}!</h3>
                 <p>We&apos;ll call you on +91 {submittedMobile} within 2 working hours.</p>
-                <a className="btn wa bl" target="_blank" rel="noopener" href={WA + encodeURIComponent(submittedMsg)}>
+                <a className="btn wa bl" target="_blank" rel="noopener" href={whatsappUrl(business, submittedMsg)}>
                   <Icon name="wa" className="s" /> Also send on WhatsApp
                 </a>
                 <div style={{ marginTop: 16 }}>
