@@ -574,7 +574,7 @@ function EnquiryPanel({ data }) {
     const msg = `Hi Blumaq Diamonds, I would like to enquire${productInfo}.\nName: ${v('name')}\nMobile: ${v('mobile')}\nEmail: ${v('email')}\nLocation: ${v('loc')}`;
     setSubmitting(true); setSubmitError('');
     try {
-      const body = { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
+      const body = { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: data?.message || '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
       if (data?.code) {
         await api.post('/enquiries/product', { ...body, productCode: data.code, source: 'product_enquiry' });
       } else {

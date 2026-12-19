@@ -391,7 +391,10 @@ export default function CartPage() {
                 <button onClick={() => openModal('gift')}>{gift ? 'Edit' : 'Add gift message'}</button>
               </div>
               <div className="ck-help-acts">
-                <button type="button" className="btn line" onClick={() => openModal('enquiry', items.length === 1 ? { name: items[0].p.name, code: items[0].p.sku } : null)}>
+                <button type="button" className="btn line" onClick={() => openModal('enquiry', {
+                  ...(items.length === 1 ? { name: items[0].p.name, code: items[0].p.sku } : {}),
+                  message: `Cart enquiry (${payable}): ${items.map((x) => `${x.p.name} (${x.p.sku}) · ${x.i.pur} · ${x.i.col}${x.i.size ? ` · size ${x.i.size}` : ''} × ${x.i.q}`).join('; ')}`.slice(0, 1900),
+                })}>
                   <Icon name="mail" className="s" /> Enquiry
                 </button>
                 <button type="button" className="btn line" onClick={() => openModal('vcall', { mode: 'in_store', ...(items.length === 1 ? { name: items[0].p.name, code: items[0].p.sku } : {}) })}>
