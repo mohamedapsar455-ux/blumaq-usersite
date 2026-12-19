@@ -74,6 +74,11 @@ export function useBusinessContact() {
   return contact;
 }
 
+export const getBusinessContact = () => {
+  loadBusinessContact();
+  return state;
+};
+
 export const telUrl = (value = '') => `tel:${value.replace(/[^\d+]/g, '')}`;
 export const whatsappUrl = (contact, text) => `https://wa.me/${contact.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 export const mapEmbedUrl = (contact) => `https://maps.google.com/maps?q=${contact.latitude}%2C${contact.longitude}&z=17&output=embed`;

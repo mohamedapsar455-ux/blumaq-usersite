@@ -13,6 +13,7 @@ import LoadingState from '@/components/ui/LoadingState';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
+import { useBusinessContact } from '@/utils/businessContact';
 
 const PUR = [
   { k: '18 KT' },
@@ -61,6 +62,7 @@ function pinMsg(v) {
 }
 
 export default function ProductPage() {
+  const business = useBusinessContact();
   const { code } = useParams();
   const [searchParams] = useSearchParams();
   const productCode = code || searchParams.get('code') || '';

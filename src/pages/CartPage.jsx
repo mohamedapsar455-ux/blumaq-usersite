@@ -9,10 +9,12 @@ import { formatPrice } from '@/utils/format';
 import { assetUrl } from '@/utils/assets';
 import { storage } from '@/utils/storage';
 import CheckoutHeader from '@/components/layout/CheckoutHeader';
+import { telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 import { fitPurity } from '@/utils/purity';
 
 
 export default function CartPage() {
+  const business = useBusinessContact();
   const [step, setStep] = useState(() => {
     const h = window.location.hash.slice(1);
     return ['cart', 'delivery', 'payment'].includes(h) ? h : 'cart';

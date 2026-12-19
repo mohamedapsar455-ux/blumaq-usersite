@@ -10,6 +10,7 @@ import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
+import { getBusinessContact, whatsappUrl } from '@/utils/businessContact';
 
 export default function ProductCard({ product, index = 0, eagerImage = false }) {
   const addItem = useCartStore((s) => s.addItem);
@@ -64,7 +65,7 @@ export default function ProductCard({ product, index = 0, eagerImage = false }) 
 
   function handleEnquiry(e) {
     e.preventDefault();
-    window.open(whatsappUrl(business, `Hi, I'd like to enquire about ${p.name} (${p.sku || p.code})`), '_blank');
+    window.open(whatsappUrl(getBusinessContact(), `Hi, I'd like to enquire about ${p.name} (${p.sku || p.code})`), '_blank');
   }
 
   function handleVideoCall(e) {
