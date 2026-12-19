@@ -244,7 +244,7 @@ describe('ProductPage', () => {
     });
   });
 
-  it('renders metal color customization options', async () => {
+  it('shows only the metal type chosen in Admin', async () => {
     render(
       <MemoryRouter initialEntries={['/product/BD-R01']}>
         <ProductPage />
@@ -253,9 +253,10 @@ describe('ProductPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
-    expect(screen.getByText('Yellow')).toBeInTheDocument();
+    // The mock product is rose gold, so the Metal row offers Rose only.
     expect(screen.getByText('Rose')).toBeInTheDocument();
-    expect(screen.getByText('White')).toBeInTheDocument();
+    expect(screen.queryByText('Yellow')).not.toBeInTheDocument();
+    expect(screen.queryByText('White')).not.toBeInTheDocument();
   });
 
   it('renders diamond quality options', async () => {

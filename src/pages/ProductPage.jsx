@@ -14,6 +14,7 @@ import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
 import { useBusinessContact } from '@/utils/businessContact';
+import { allowedColours, defaultColour } from '@/utils/purity';
 
 const PUR = [
   { k: '18 KT' },
@@ -129,7 +130,7 @@ export default function ProductPage() {
           setFailure(null);
           document.title = `${p.name} | Blumaq Diamonds`;
           addRecentlyViewed(p.sku || productCode);
-          setSel((s) => ({ ...s, pur: defaultPurity(p), col: p.metalColour === 'rose' ? 'Rose' : 'Yellow' }));
+          setSel((s) => ({ ...s, pur: defaultPurity(p), col: defaultColour(p) }));
 
           const catSlug = p.category?.slug;
           if (catSlug) {
@@ -409,7 +410,7 @@ export default function ProductPage() {
                   <div className="opts">
                     <div className="ogrp">
                       <span>Metal</span>
-                      {METAL_COLOURS.map((m) => (
+                      {METAL_COLOURS.filter((m) => allowedColours(p).includes(m.key)).map((m) => (
                         <button
                           key={m.key}
                           className={`opt${sel.col === m.key ? ' on' : ''}`}

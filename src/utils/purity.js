@@ -24,4 +24,19 @@ export function fitPurity(product, purity) {
   return allowedKarats(product).includes(karatOf(purity)) ? purity : defaultPurity(product);
 }
 
-export const defaultColour = (product) => (product?.metalColour === 'rose' ? 'Rose' : 'Yellow');
+const COLOUR_NAMES = { yellow: 'Yellow', rose: 'Rose', white: 'White' };
+const colourName = (value) => COLOUR_NAMES[String(value || '').toLowerCase()];
+
+/** Metal colours a product can be ordered in, as Admin set them: its colour list, else its metal type, else all. */
+export function allowedColours(product) {
+  const list = (product?.metalColourOptions || []).map(colourName).filter(Boolean);
+  if (list.length) return [...new Set(list)];
+  const own = colourName(product?.metalColour);
+  return own ? [own] : Object.values(COLOUR_NAMES);
+}
+
+export const defaultColour = (product) => {
+  const own = colourName(product?.metalColour);
+  const allowed = allowedColours(product);
+  return own && allowed.includes(own) ? own : allowed[0];
+};
