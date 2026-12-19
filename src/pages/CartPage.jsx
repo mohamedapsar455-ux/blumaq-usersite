@@ -213,9 +213,12 @@ export default function CartPage() {
     if (!values.name?.trim()) errs.name = 'Name is required';
     if (!/^\d{10}$/.test(values.mobile?.trim() || '')) errs.mobile = 'Enter a 10-digit mobile';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
-    if (!values.addr?.trim()) errs.addr = 'Address is required';
-    if (!/^\d{6}$/.test(values.pin?.trim() || '')) errs.pin = 'Enter a 6-digit pincode';
-    if (!values.city?.trim()) errs.city = 'City is required';
+    // Store pickup needs no delivery address.
+    if (!values.store) {
+      if (!values.addr?.trim()) errs.addr = 'Address is required';
+      if (!/^\d{6}$/.test(values.pin?.trim() || '')) errs.pin = 'Enter a 6-digit pincode';
+      if (!values.city?.trim()) errs.city = 'City is required';
+    }
     return errs;
   }
 
@@ -226,7 +229,13 @@ export default function CartPage() {
     values.store = fd.has('store');
     const errs = validateAddr(values);
     setErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    const firstError = Object.keys(errs)[0];
+    if (firstError) {
+      const input = document.getElementById(`f-${firstError}`);
+      input?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      input?.focus({ preventScroll: true });
+      return;
+    }
     setAddr(values);
     goStep('payment');
   }
@@ -352,6 +361,14 @@ export default function CartPage() {
               <div className="gm">
                 <span><Icon name="gift" className="s" /> {gift ? `Gift message for ${gift.to}` : 'Buying for a loved one?'}</span>
                 <button onClick={() => openModal('gift')}>{gift ? 'Edit' : 'Add gift message'}</button>
+              </div>
+              <div className="ck-help-acts">
+                <button type="button" className="btn line" onClick={() => openModal('enquiry', items.length === 1 ? { name: items[0].p.name, code: items[0].p.sku } : null)}>
+                  <Icon name="mail" className="s" /> Enquiry
+                </button>
+                <button type="button" className="btn line" onClick={() => openModal('vcall', { mode: 'in_store', ...(items.length === 1 ? { name: items[0].p.name, code: items[0].p.sku } : {}) })}>
+                  <Icon name="pin" className="s" /> Store visit
+                </button>
               </div>
               <div className="hide-m" style={{ marginTop: 14 }}>
                 {step === 'cart' && (

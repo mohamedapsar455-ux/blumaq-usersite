@@ -352,7 +352,7 @@ function AppointmentPanel({ data }) {
   const [dates] = useState(appointmentDates);
   const [date, setDate] = useState(() => dates[slotPassed(dates[0].iso, appointmentTimes.at(-1)) ? 1 : 0].iso);
   const [time, setTime] = useState('');
-  const [virtual, setVirtual] = useState(true);
+  const [virtual, setVirtual] = useState(data?.mode !== 'in_store');
   const [channel, setChannel] = useState('WhatsApp video');
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -704,7 +704,7 @@ function GiftPanel() {
     showToast('Gift message added');
   }
 
-  const g = storage.get('gift', {});
+  const g = storage.get('gift', null) || {};
 
   return (
     <div style={{ padding: 16 }}>

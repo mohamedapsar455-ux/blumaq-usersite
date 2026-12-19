@@ -972,8 +972,9 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .hslide.image-only .bg img{object-fit:cover;object-position:center;transform:none;animation:none}
 @media(max-width:899px){.hs.image-only{height:var(--hero-banner-height,62vw);min-height:0}}
 
-/* Desktop banners use a fixed 1920×360 (16:3) frame, full-bleed; upload artwork at that size. */
-@media(min-width:900px){.hs.image-only{height:auto;aspect-ratio:1920/360}}
+/* Desktop banners keep the uploaded image's own proportions so nothing is cropped
+   (--hero-banner-height comes from the image size); 1920×360 is only the fallback. */
+@media(min-width:900px){.hs.image-only{height:var(--hero-banner-height,18.75vw);min-height:0;max-height:calc(100vh - 140px)}}
 .hero.image-only .hdots{left:50%;transform:translateX(-50%);bottom:16px}
 .hero.image-only .hdots button{width:22px;background:rgba(255,255,255,.45)}
 @media(min-width:900px){

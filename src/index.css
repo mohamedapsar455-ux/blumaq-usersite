@@ -630,3 +630,11 @@
   .blog-pager { grid-template-columns: 1fr; }
   .blog-pager a.next { text-align: left; }
 }
+
+/* Cart order summary: Enquiry and Store visit shortcuts above the Continue button. */
+.ck-help-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.ck-help-acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 10px 12px; }
+
+/* Form fields mark errors with .err; store.css only styled .bad, which hid every validation message. */
+.fld.err .in { border-color: var(--err); }
+.fld.err .er { display: block; }
