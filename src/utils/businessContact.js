@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import api from '@/api/client';
 
 // Contact details shown on the site. Values saved in Admin > Business Setup
@@ -56,22 +56,21 @@ export function loadBusinessContact() {
       .then((response) => {
         const custom = readSettings(response.data?.data?.settings);
         state = { ...DEFAULT_CONTACT, ...custom, custom };
-        listeners.forEach((listener) => listener(state));
+        listeners.forEach((listener) => listener());
       })
       .catch(() => { request = null; });
   }
   return request;
 }
 
+function subscribe(listener) {
+  listeners.add(listener);
+  loadBusinessContact();
+  return () => { listeners.delete(listener); };
+}
+
 export function useBusinessContact() {
-  const [contact, setContact] = useState(state);
-  useEffect(() => {
-    listeners.add(setContact);
-    setContact(state);
-    loadBusinessContact();
-    return () => { listeners.delete(setContact); };
-  }, []);
-  return contact;
+  return useSyncExternalStore(subscribe, () => state, () => state);
 }
 
 export const getBusinessContact = () => {
