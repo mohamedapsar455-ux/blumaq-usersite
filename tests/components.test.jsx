@@ -156,7 +156,7 @@ describe('CheckoutHeader', () => {
     );
     expect(screen.getByText('Cart')).toBeInTheDocument();
     expect(screen.getByText('Delivery')).toBeInTheDocument();
-    expect(screen.getByText('Payment')).toBeInTheDocument();
+    expect(screen.getByText('Place order')).toBeInTheDocument();
     expect(screen.getByText('No payment collected')).toBeInTheDocument();
   });
 });

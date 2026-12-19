@@ -56,7 +56,7 @@ describe('CartPage', () => {
     render(<MemoryRouter><CartPage /></MemoryRouter>);
     expect(screen.getByText('Cart')).toBeInTheDocument();
     expect(screen.getByText('Delivery')).toBeInTheDocument();
-    expect(screen.getByText('Payment')).toBeInTheDocument();
+    expect(screen.getByText('Place order')).toBeInTheDocument();
   });
 
   it('renders trust bar with assurance badges', () => {

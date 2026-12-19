@@ -237,10 +237,15 @@ function LoginPanel() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const email = values.email.trim();
     const mobile = values.mobile.replace(/\D/g, '').slice(0, 10);
     const pan = values.pan.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-    if (!/^\d{10}$/.test(mobile)) { setError('Enter a 10-digit mobile number.'); return; }
-    if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
+    if (register && !values.name.trim()) { setError('Enter your full name.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Enter a valid email address.'); return; }
+    if (register && !/^\d{10}$/.test(mobile)) { setError('Enter a 10-digit mobile number.'); return; }
+    if (register && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
+    if (!values.password) { setError('Enter your password.'); return; }
+    if (register && values.password.length < 10) { setError('Password must be at least 10 characters.'); return; }
     setError(''); setBusy(true);
     try {
       // Ensure the guest session exists and combine its persisted cart with local items
@@ -267,8 +272,8 @@ function LoginPanel() {
         useCartStore.getState().replaceItems([...combined.values()]);
       } catch { /* Authentication remains available when guest cart sync is unavailable. */ }
 
-      if (register) await api.post('/customer/register', { name: values.name.trim(), email: values.email.trim(), phone: mobile, pan, password: values.password });
-      const response = await api.post('/customer/login', { email: values.email.trim(), phone: mobile, pan, password: values.password });
+      if (register) await api.post('/customer/register', { name: values.name.trim(), email, phone: mobile, pan, password: values.password });
+      const response = await api.post('/customer/login', { email, password: values.password });
       storage.set('user', { id: response.data.data.id, name: response.data.data.name, email: response.data.data.email, m: response.data.data.phone || '' });
       await api.post('/customer/cart/merge', {}).catch(() => {});
       try {
@@ -285,7 +290,13 @@ function LoginPanel() {
       closeModal();
       navigate('/account');
       showToast(register ? 'Your account is ready' : 'You are logged in');
-    } catch (err) { setError(err?.response?.data?.error?.message || err?.message || 'Unable to sign in.'); }
+    } catch (err) {
+      const code = err?.response?.data?.error?.code;
+      setError(code === 'INVALID_CREDENTIALS' ? 'Incorrect email or password.'
+        : err?.response?.status === 429 ? 'Too many attempts. Please wait a few minutes and try again.'
+        : !err?.response ? 'Could not reach the server. Check your connection and try again.'
+        : err.response.data?.error?.message || 'Unable to sign in.');
+    }
     finally { setBusy(false); }
   }
 
@@ -295,9 +306,11 @@ function LoginPanel() {
       <form noValidate onSubmit={handleSubmit}>
         {register && <ModalField name="name" label="Full name *" type="text" placeholder="Your name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} required />}
         <ModalField name="email" label="Email *" type="email" placeholder="you@email.com" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} required />
-        <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} required />
-        <ModalField name="pan" label="PAN card number *" type="text" placeholder="ABCDE1234F" value={values.pan} onChange={(e) => setValues({ ...values, pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })} maxLength={10} autoCapitalize="characters" required />
-        <small className="account-pan-note">Your PAN is stored as a one-way secure hash and is not shown in your account.</small>
+        {register && <>
+          <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} required />
+          <ModalField name="pan" label="PAN card number *" type="text" placeholder="ABCDE1234F" value={values.pan} onChange={(e) => setValues({ ...values, pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })} maxLength={10} autoCapitalize="characters" required />
+          <small className="account-pan-note">Your PAN is stored as a one-way secure hash and is not shown in your account.</small>
+        </>}
         <ModalField name="password" label="Password *" type="password" placeholder={register ? 'At least 10 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} required />
         {error && <div className="er" role="alert">{error}</div>}
         <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>

@@ -35,6 +35,10 @@ export default function CartPage() {
   const [gift, setGift] = useState(() => storage.get('gift', null));
   const [addr, setAddr] = useState({});
   const [errors, setErrors] = useState({});
+  const [placing, setPlacing] = useState(false);
+  const [placeError, setPlaceError] = useState('');
+  const [placed, setPlaced] = useState(null);
+  const orderKey = useRef('');
 
   useEffect(() => {
     if (modal === null) {
@@ -227,6 +231,61 @@ export default function CartPage() {
     goStep('payment');
   }
 
+  async function placeOrder() {
+    if (placing) return;
+    if (!allLoaded) { setPlaceError('Your cart is still loading. Please try again in a moment.'); return; }
+    setPlacing(true); setPlaceError('');
+    // One key per cart + address, so a double click or retry never creates two orders.
+    if (!orderKey.current) orderKey.current = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
+    try {
+      const response = await api.post('/customer/order-enquiry', {
+        items: items.map((x) => ({
+          product: x.p._id, purity: x.i.pur, colour: x.i.col, diamondQuality: x.i.diamondQuality || 'EF-VVS',
+          ...(x.i.size ? { size: x.i.size } : {}), qty: Math.min(5, Math.max(1, x.i.q || 1)),
+        })),
+        contact: { name: addr.name.trim(), phone: addr.mobile.trim(), email: addr.email.trim() },
+        storePickup: Boolean(addr.store),
+        ...(addr.store ? {} : { address: { line1: addr.addr.trim(), city: addr.city.trim(), pincode: addr.pin.trim() } }),
+        ...(gift ? { giftMessage: { to: gift.to || undefined, message: gift.msg || undefined, from: gift.from || undefined } } : {}),
+        idempotencyKey: orderKey.current,
+      });
+      setPlaced({ orderNo: response.data?.data?.orderNo, name: addr.name.trim(), mobile: addr.mobile.trim(), total: payable });
+      orderKey.current = '';
+      storage.set('gift', null);
+      setGift(null);
+      replaceItems([]);
+      window.history.replaceState(null, '', window.location.pathname);
+      window.scrollTo(0, 0);
+    } catch (error) {
+      setPlaceError(error?.response?.data?.error?.message || 'We could not place your order. Please try again or contact us on WhatsApp.');
+    } finally { setPlacing(false); }
+  }
+
+  if (placed) {
+    return (
+      <main>
+        <CheckoutHeader step={3} />
+        <div className="wrap">
+          <div className="ck" style={{ display: 'block' }}>
+            <div className="done" role="status">
+              <div className="tick"><Icon name="check" /></div>
+              <h2 className="serif" style={{ fontSize: 28, color: 'var(--navy)' }}>Order placed!</h2>
+              {placed.orderNo && <p style={{ margin: '0 0 6px' }}>Order number <b>{placed.orderNo}</b></p>}
+              <p className="mute">
+                Thank you, {placed.name}. Our team will contact you on +91 {placed.mobile} shortly to confirm your order, delivery and payment.
+              </p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link className="btn gold" to="/shop">Continue shopping</Link>
+                <a className="btn line" target="_blank" rel="noopener" href={whatsappUrl(business, `Hi Blumaq, I just placed order ${placed.orderNo || ''}.`)}>WhatsApp us</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <TrustBar />
+      </main>
+    );
+  }
+
   if (items.length === 0 && cartItems.length === 0) {
     return (
       <main>
@@ -256,7 +315,7 @@ export default function CartPage() {
           <div>
             {cartSyncError && <p role="alert" className="mute" style={{ margin: '0 0 14px' }}>{cartSyncError}</p>}
             <p className="mute" role="status" style={{ margin: '0 0 14px', fontSize: 13 }}>
-              Prices include GST and free insured delivery. Online payment is not live yet, so no order or payment will be submitted here; our team will confirm your order.
+              Prices include GST and free insured delivery. No online payment is needed: place your order and our team will contact you to confirm it and arrange payment.
             </p>
             {step === 'cart' && (
               <CartStep
@@ -275,7 +334,7 @@ export default function CartPage() {
               />
             )}
             {step === 'payment' && (
-              <PaymentStep addr={addr} goStep={goStep} />
+              <PaymentStep addr={addr} goStep={goStep} onPlace={placeOrder} placing={placing} error={placeError} total={payable} />
             )}
           </div>
 
@@ -305,6 +364,11 @@ export default function CartPage() {
                     {nextLabel} <Icon name="arr" className="s" />
                   </button>
                 )}
+                {step === 'payment' && addr?.name && (
+                  <button className="btn gold bl" type="button" onClick={placeOrder} disabled={placing}>
+                    {placing ? 'Placing order…' : 'Place order'} <Icon name="arr" className="s" />
+                  </button>
+                )}
               </div>
               <p className="help">
                 Need help? Call <a href={telUrl(business.phones[0])}>{business.phones[0]}</a> or{' '}
@@ -325,6 +389,11 @@ export default function CartPage() {
         {step === 'delivery' && (
           <button className="btn gold" type="submit" form="adf">
             {nextLabel} <Icon name="arr" className="s" />
+          </button>
+        )}
+        {step === 'payment' && addr?.name && (
+          <button className="btn gold" type="button" onClick={placeOrder} disabled={placing}>
+            {placing ? 'Placing…' : 'Place order'} <Icon name="arr" className="s" />
           </button>
         )}
       </div>
@@ -408,7 +477,7 @@ function DeliveryStep({ addr, errors, onSubmit }) {
     <>
       <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 4 }}>Delivery details</h2>
       <p className="mute" style={{ margin: '0 0 16px', fontSize: '13px' }}>
-        Add delivery details for a future estimate. Service availability and delivery charges are not confirmed here.
+        Where should we deliver? Our team will confirm availability and delivery with you before dispatch.
       </p>
       <form id="adf" className="sum" noValidate onSubmit={onSubmit}>
         <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name} error={errors.name} />
@@ -450,12 +519,12 @@ function Field({ name, label, type, placeholder, defaultValue, error, prefix, in
   );
 }
 
-function PaymentStep({ addr, goStep }) {
+function PaymentStep({ addr, goStep, onPlace, placing, error, total }) {
   if (!addr?.name) {
     return (
       <section className="sum">
         <h2 className="serif">Delivery details needed</h2>
-        <p className="mute">Add delivery details before reviewing the paused checkout.</p>
+        <p className="mute">Add your delivery details before placing the order.</p>
         <button className="btn line" onClick={() => goStep('delivery')}>Add delivery details</button>
       </section>
     );
@@ -463,23 +532,26 @@ function PaymentStep({ addr, goStep }) {
 
   return (
     <>
-      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 12 }}>Checkout unavailable</h2>
+      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 12 }}>Review &amp; place order</h2>
       <div className="sum" style={{ marginBottom: 14, fontSize: '13px' }}>
         <h4>
           Delivering to{' '}
           <button style={{ float: 'right', color: '#2f6fb7', letterSpacing: 0, textTransform: 'none' }} onClick={() => goStep('delivery')}>Change</button>
         </h4>
-        <b>{addr.name}</b> · +91 {addr.mobile}<br />
+        <b>{addr.name}</b> · +91 {addr.mobile} · {addr.email}<br />
         <span className="mute">
           {addr.store
             ? 'Store pickup — Blumaq Diamonds, Madurai'
             : `${addr.addr}, ${addr.city} – ${addr.pin}`}
         </span>
       </div>
-      <p className="mute" role="status" style={{ fontSize: '13px', marginTop: 12 }}>
-        Checkout rules are still being confirmed. This page does not create an order, select a payment method, or collect payment.
+      <p className="mute" style={{ fontSize: '13px', marginTop: 12 }}>
+        No payment is taken now. After you place the order, our team will call you to confirm the details and arrange payment.
       </p>
-      <button className="btn line" onClick={() => goStep('delivery')}>Change delivery details</button>
+      {error && <p role="alert" className="er" style={{ margin: '0 0 12px' }}>{error}</p>}
+      <button className="btn gold bl" type="button" onClick={onPlace} disabled={placing}>
+        {placing ? 'Placing order…' : `Place order · ${total}`}
+      </button>
     </>
   );
 }

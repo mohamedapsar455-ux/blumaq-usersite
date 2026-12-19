@@ -2,7 +2,7 @@ import BrandLogo from './BrandLogo';
 import { Link } from 'react-router-dom';
 
 export default function CheckoutHeader({ step = 0 }) {
-  const steps = ['Cart', 'Delivery', 'Payment'];
+  const steps = ['Cart', 'Delivery', 'Place order'];
 
   return (
     <header className="ckh">
