@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CartPage from '../src/pages/CartPage.jsx';
 import useCartStore from '../src/stores/cartStore.js';
@@ -22,16 +22,21 @@ vi.mock('../src/api/client', () => ({
           },
         });
       }
+      if (url === '/customer/coupons') return Promise.resolve({ data: { success: true, data: [{ code: 'TEN', title: 'Ten percent', description: '10% off' }] } });
       if (url === '/categories') return Promise.resolve({ data: { success: true, data: [] } });
       if (url === '/homepage') return Promise.resolve({ data: { success: true, data: { categories: [], rates: [] } } });
       return Promise.resolve({ data: { success: true, data: [] } });
     }),
     // Server quote deliberately differs from the product's listed pricePaise to prove the total is server-priced.
-    post: vi.fn((url) => {
+    post: vi.fn((url, body) => {
       if (url === '/customer/cart/quote') {
+        const coupon = body?.couponCode === 'TEN';
         return Promise.resolve({ data: { success: true, data: {
           currency: 'INR', items: [{ product: '1', qty: 1, unitPricePaise: 4600000, lineTotalPaise: 4600000 }],
-          subtotalPaise: 4600000, deliveryPaise: 0, taxIncluded: true, totalPaise: 4600000,
+          subtotalPaise: 4600000, deliveryPaise: 0, taxIncluded: true,
+          discountPaise: coupon ? 460000 : 0, coupon: coupon ? { code: 'TEN' } : null,
+          couponError: body?.couponCode && !coupon ? 'This coupon code is not valid or has expired' : null,
+          totalPaise: coupon ? 4140000 : 4600000,
         } } });
       }
       return Promise.resolve({ data: { success: true, data: {} } });
@@ -99,5 +104,24 @@ describe('Cart order summary extras', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.submit(document.getElementById('adf'));
     await waitFor(() => expect(window.location.hash).toBe('#payment'));
+  });
+
+  it('applies a coupon from the offers list and shows the discount', async () => {
+    renderCart();
+    fireEvent.click(await screen.findByText('Apply coupon'));
+    await screen.findByText('TEN');
+    fireEvent.click(within(document.querySelector('.cpn-list')).getByText('Apply'));
+    expect(await screen.findByText('Coupon (TEN)')).toBeInTheDocument();
+    expect(screen.getAllByText('₹41,400').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByText('Remove'));
+    await waitFor(() => expect(screen.queryByText('Coupon (TEN)')).toBeNull());
+  });
+
+  it('explains why a typed coupon does not apply', async () => {
+    renderCart();
+    fireEvent.click(await screen.findByText('Apply coupon'));
+    fireEvent.change(screen.getByLabelText('Coupon code'), { target: { value: 'nope' } });
+    fireEvent.submit(document.querySelector('.cpn-form'));
+    expect(await screen.findByText(/NOPE: This coupon code is not valid or has expired/)).toBeInTheDocument();
   });
 });

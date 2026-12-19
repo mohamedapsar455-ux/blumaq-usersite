@@ -638,3 +638,17 @@
 /* Form fields mark errors with .err; store.css only styled .bad, which hid every validation message. */
 .fld.err .in { border-color: var(--err); }
 .fld.err .er { display: block; }
+
+/* Cart coupons */
+.sum .vc:not(:disabled) { cursor: pointer; color: #2f6fb7; }
+.sum .cpn-line span:last-child { color: #1f7a4d; font-weight: 600; }
+.cpn-applied { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1px dashed #1f7a4d; border-radius: 8px; background: #f1faf4; color: #1f5f3d; font-size: 12.5px; }
+.cpn-applied span { display: flex; align-items: center; gap: 6px; }
+.cpn-applied button, .cpn-error button { color: #2f6fb7; font-weight: 500; }
+.cpn-error { margin: 8px 0 0; color: var(--err); font-size: 12px; line-height: 1.5; }
+.cpn-heading { margin: 18px 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); }
+.cpn-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cpn-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; }
+.cpn-list li b { color: var(--navy); letter-spacing: .04em; }
+.cpn-list li small { display: block; margin-top: 3px; color: var(--mute); font-size: 12px; }
+.cpn-list li .btn { flex: 0 0 auto; min-height: 36px; padding: 6px 14px; }

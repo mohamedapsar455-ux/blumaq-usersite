@@ -55,6 +55,14 @@ export default function CartPage() {
     storage.set('voucher', '');
   }, []);
 
+  // Coupon chosen in the cart; the server validates it and calculates the discount in the quote.
+  const [couponCode, setCouponCode] = useState(() => storage.get('coupon', '') || '');
+  function applyCoupon(code) {
+    const next = String(code || '').trim().toUpperCase();
+    setCouponCode(next);
+    storage.set('coupon', next);
+  }
+
   useEffect(() => {
     function onHash() {
       const h = window.location.hash.slice(1);
@@ -158,7 +166,8 @@ export default function CartPage() {
 
   // Server-priced total (same quote as the product page for the chosen karat, GST included).
   const [quote, setQuote] = useState({ status: 'idle', data: null, error: '', key: '' });
-  const quoteKey = items.map((x) => `${x.p._id}|${x.i.pur}|${x.i.col}|${x.i.diamondQuality || ''}|${x.i.size}|${x.i.q}`).join(',');
+  const [quoteNonce, setQuoteNonce] = useState(0);
+  const quoteKey = items.map((x) => `${x.p._id}|${x.i.pur}|${x.i.col}|${x.i.diamondQuality || ''}|${x.i.size}|${x.i.q}`).join(',') + (couponCode ? `#${couponCode}` : '');
   const allLoaded = cartItems.length > 0 && items.length === cartItems.length;
   useEffect(() => {
     if (!allLoaded || !quoteKey) return undefined;
@@ -170,6 +179,7 @@ export default function CartPage() {
           product: x.p._id, purity: x.i.pur, colour: x.i.col, diamondQuality: x.i.diamondQuality || 'EF-VVS',
           ...(x.i.size ? { size: x.i.size } : {}), qty: Math.min(5, Math.max(1, x.i.q || 1)),
         })),
+        ...(couponCode ? { couponCode } : {}),
       }).then((res) => {
         if (!cancelled) setQuote({ status: 'ready', data: res.data?.data || null, error: '', key: quoteKey });
       }).catch((error) => {
@@ -179,7 +189,7 @@ export default function CartPage() {
     return () => { cancelled = true; clearTimeout(timer); };
     // items is derived from quoteKey's inputs; quoteKey captures every priced field.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteKey, allLoaded]);
+  }, [quoteKey, allLoaded, quoteNonce]);
 
   const quoted = quote.status === 'ready' && quote.key === quoteKey ? quote.data : null;
   const unitPrice = (x) => {
@@ -189,7 +199,10 @@ export default function CartPage() {
   const sub = quoted ? quoted.subtotalPaise : items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
   // If the server quote fails, still show the total of the listed (server) prices rather than "Unavailable".
   const quoteFailed = quote.status === 'error' && quote.key === quoteKey;
-  const payable = quoted || quoteFailed ? formatPrice(sub) : 'Calculating…';
+  const discount = quoted?.discountPaise || 0;
+  const appliedCoupon = quoted?.coupon?.code || '';
+  const couponError = quoted?.couponError || '';
+  const payable = quoted ? formatPrice(quoted.totalPaise ?? sub) : quoteFailed ? formatPrice(sub) : 'Calculating…';
 
   const stepIdx = ['cart', 'delivery', 'payment'].indexOf(step);
 
@@ -256,16 +269,20 @@ export default function CartPage() {
         storePickup: Boolean(addr.store),
         ...(addr.store ? {} : { address: { line1: addr.addr.trim(), city: addr.city.trim(), pincode: addr.pin.trim() } }),
         ...(gift ? { giftMessage: { to: gift.to || undefined, message: gift.msg || undefined, from: gift.from || undefined } } : {}),
+        ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
         idempotencyKey: orderKey.current,
       });
       setPlaced({ orderNo: response.data?.data?.orderNo, name: addr.name.trim(), mobile: addr.mobile.trim(), total: payable });
       orderKey.current = '';
       storage.set('gift', null);
       setGift(null);
+      applyCoupon('');
       replaceItems([]);
       window.history.replaceState(null, '', window.location.pathname);
       window.scrollTo(0, 0);
     } catch (error) {
+      // A coupon that stopped working: refresh the quote so the summary shows why.
+      if (error?.response?.data?.error?.code === 'COUPON_INVALID') { orderKey.current = ''; setQuoteNonce((n) => n + 1); }
       setPlaceError(error?.response?.data?.error?.message || 'We could not place your order. Please try again or contact us on WhatsApp.');
     } finally { setPlacing(false); }
   }
@@ -353,11 +370,22 @@ export default function CartPage() {
               <div className="r"><span>Product subtotal</span><span>{formatPrice(sub)}</span></div>
               <div className="r d"><span>Delivery</span><span>Free</span></div>
               <div className="r d"><span>GST (3%)</span><span>Included</span></div>
+              {discount > 0 && <div className="r d cpn-line"><span>Coupon ({appliedCoupon})</span><span>−{formatPrice(discount)}</span></div>}
               <div className="r t"><span>Payable total</span><span>{payable}</span></div>
               {quoteFailed && <p role="status" className="mute" style={{ margin: '6px 0 0', fontSize: 12 }}>Estimated from listed prices; our team confirms the final amount.</p>}
-              <button className="vc" type="button" disabled aria-disabled="true">
-                <Icon name="tag" className="s" /> Voucher redemption unavailable
-              </button>
+              {appliedCoupon ? (
+                <div className="cpn-applied">
+                  <span><Icon name="tag" className="s" /> <b>{appliedCoupon}</b> applied · you save {formatPrice(discount)}</span>
+                  <button type="button" onClick={() => applyCoupon('')}>Remove</button>
+                </div>
+              ) : (
+                <button className="vc" type="button" onClick={() => openModal('voucher', { code: couponCode, onApply: applyCoupon })}>
+                  <Icon name="tag" className="s" /> {couponCode && couponError ? 'Try another coupon' : 'Apply coupon'}
+                </button>
+              )}
+              {couponCode && couponError && (
+                <p role="alert" className="cpn-error">{couponCode}: {couponError} <button type="button" onClick={() => applyCoupon('')}>Remove</button></p>
+              )}
               <div className="gm">
                 <span><Icon name="gift" className="s" /> {gift ? `Gift message for ${gift.to}` : 'Buying for a loved one?'}</span>
                 <button onClick={() => openModal('gift')}>{gift ? 'Edit' : 'Add gift message'}</button>

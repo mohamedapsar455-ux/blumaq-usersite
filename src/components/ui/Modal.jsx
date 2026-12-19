@@ -115,7 +115,7 @@ function modalTitle(name, data) {
     pin: 'Check delivery',
     enquiry: 'Enquire',
     quickview: 'Quick view',
-    voucher: 'Apply voucher',
+    voucher: 'Apply coupon',
     gift: 'Gift message',
     share: 'Share this design',
   };
@@ -132,7 +132,7 @@ function ModalContent({ modal, data }) {
     case 'pin': return <PincodePanel />;
     case 'enquiry': return <EnquiryPanel data={data} />;
     case 'quickview': return <QuickViewPanel data={data} />;
-    case 'voucher': return <VoucherPanel />;
+    case 'voucher': return <VoucherPanel data={data} />;
     case 'gift': return <GiftPanel />;
     case 'share': return <SharePanel data={data} />;
     default: return null;
@@ -671,15 +671,49 @@ function QuickViewPanel({ data }) {
 }
 
 /* ---------- Voucher ---------- */
-function VoucherPanel() {
+function VoucherPanel({ data }) {
   const closeModal = useUiStore((s) => s.closeModal);
+  const [code, setCode] = useState(data?.code || '');
+  const [offers, setOffers] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/customer/coupons')
+      .then((response) => { if (!cancelled) setOffers(Array.isArray(response.data?.data) ? response.data.data : []); })
+      .catch(() => { if (!cancelled) setOffers([]); });
+    return () => { cancelled = true; };
+  }, []);
+
+  function apply(value) {
+    const next = String(value || '').trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(next)) { setError('Enter a valid coupon code.'); return; }
+    data?.onApply?.(next);
+    closeModal();
+  }
 
   return (
     <div style={{ padding: 16 }}>
-      <p className="mute" role="status" style={{ marginBottom: 14, fontSize: 13 }}>
-        Voucher redemption is unavailable until discount eligibility and calculation rules are approved. No code will be applied to your cart.
-      </p>
-      <button className="btn line bl" type="button" onClick={closeModal}>Close</button>
+      <form className="cpn-form" noValidate onSubmit={(e) => { e.preventDefault(); apply(code); }}>
+        <ModalField name="coupon" label="Coupon code" type="text" placeholder="Enter coupon code" value={code}
+          onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }} maxLength={64} autoCapitalize="characters" error={error} />
+        <button className="btn gold bl" type="submit">Apply</button>
+      </form>
+      <h4 className="cpn-heading">Available offers</h4>
+      {offers === null ? <p className="mute">Loading offers…</p> : offers.length === 0 ? <p className="mute">No offers are running right now.</p> : (
+        <ul className="cpn-list">
+          {offers.map((offer) => (
+            <li key={offer.code}>
+              <div>
+                <b>{offer.code}</b>{offer.title && <span> · {offer.title}</span>}
+                <small>{offer.description}{offer.expiresAt ? ` · valid till ${new Date(offer.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}` : ''}</small>
+              </div>
+              <button type="button" className="btn line" onClick={() => apply(offer.code)}>Apply</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mute" style={{ fontSize: 12, marginTop: 12 }}>One coupon per order. The discount is shown in your order summary once applied.</p>
     </div>
   );
 }
