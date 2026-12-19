@@ -451,7 +451,8 @@ export default function ProductPage() {
               <button className="btn gold" onClick={handleBuyNow}>Buy now</button>
               <button className="btn line custom-trigger" onClick={() => openModal('custom', {
                 name: p.name, code: p.sku, image: images[0]?.thumbUrl, selection: sel,
-                purities: purityChoices(p).map(item => item.k), sizes: showSize ? sizes : [],
+                // A customisation request can ask for either karat, not only the ones this design is sold in.
+                purities: PUR.map(item => item.k), sizes: showSize ? sizes : [],
                 solitaire: Boolean(p.isSolitaire || /solitaire/i.test([p.name, catSlug, p.slug, ...(p.tags || [])].join(' '))),
               })}>
                 <svg viewBox="0 0 24 24" className="i" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11"/><circle cx="12" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>

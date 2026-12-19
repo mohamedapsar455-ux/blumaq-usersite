@@ -244,6 +244,17 @@ describe('ProductPage', () => {
     });
   });
 
+  it('offers both karats in the customisation request, even for a 22 KT-only design', async () => {
+    const { default: useUiStore } = await import('../src/stores/uiStore');
+    mockProduct.purityOptions = [{ karat: 22 }];
+    try {
+      render(<MemoryRouter initialEntries={['/product/BD-R01']}><ProductPage /></MemoryRouter>);
+      fireEvent.click(await screen.findByRole('button', { name: /Customization/ }));
+      expect(useUiStore.getState().modal).toBe('custom');
+      expect(useUiStore.getState().modalData.purities).toEqual(['18 KT', '22 KT']);
+    } finally { delete mockProduct.purityOptions; }
+  });
+
   it('shows only the metal type chosen in Admin', async () => {
     render(
       <MemoryRouter initialEntries={['/product/BD-R01']}>

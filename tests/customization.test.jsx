@@ -40,3 +40,21 @@ it('omits sizing and carats for a regular pendant', () => {
   render(<Customization data={{ ...data, name: 'Pendant', sizes: [], solitaire: false }} />);
   expect(screen.queryByLabelText(/Product size|Gauge type|Diamond size/)).toBeNull();
 });
+
+it('lets the customer choose the metal, starting from the product page choice', async () => {
+  api.post.mockClear();
+  render(<Customization data={{ ...data, sizes: [], solitaire: false }} />);
+  const metal = screen.getByLabelText(/^Metal/);
+  expect(metal.value).toBe('Rose gold');
+  expect([...metal.options].map(option => option.value)).toEqual(['Yellow gold', 'Rose gold', 'White gold']);
+  const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  change(/^Metal/, 'White gold');
+  change(/Budget/, '25000');
+  change(/Full name/, 'Test');
+  change(/Mobile number/, '9876543210');
+  change(/Email/, 'user@example.test');
+  change(/City/, 'Madurai');
+  fireEvent.click(screen.getByText('Request a quote'));
+  await waitFor(() => expect(api.post).toHaveBeenCalledOnce());
+  expect(api.post.mock.calls[0][1].message).toContain('18 KT White gold | GH-SI');
+});

@@ -17,13 +17,14 @@ describe('OfferPopup', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'View offer' }).getAttribute('href')).toBe('/category/rings');
     expect(screen.getByRole('img', { name: 'Special offer' }).getAttribute('src')).toBe('/assets/popup-desktop.jpg');
-    expect(document.querySelector('source[media="(max-width: 700px)"]').getAttribute('srcset')).toBe('/assets/popup-mobile.jpg');
+    // One landscape image on every screen: no separate phone image.
+    expect(document.querySelector('source')).toBeNull();
   });
 
-  it('uses the desktop image on phones when no mobile image is uploaded, and needs an image to open', () => {
-    const { unmount } = render(<OfferPopup config={{ ...base, mobileImage: null, ctaLink: '' }} />);
+  it('shows an older mobile-only image, opens nowhere without a link, and needs an image to open', () => {
+    const { unmount } = render(<OfferPopup config={{ ...base, image: null, ctaLink: '' }} />);
     act(() => { vi.advanceTimersByTime(3000); });
-    expect(document.querySelector('source').getAttribute('srcset')).toBe('/assets/popup-desktop.jpg');
+    expect(screen.getByRole('img', { name: 'Special offer' }).getAttribute('src')).toBe('/assets/popup-mobile.jpg');
     expect(screen.queryByRole('link')).toBeNull();
     unmount(); window.sessionStorage.clear();
     render(<OfferPopup config={{ ...base, image: null, mobileImage: null, version: 9 }} />);

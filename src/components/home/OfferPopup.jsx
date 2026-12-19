@@ -52,15 +52,10 @@ export default function OfferPopup({ config }) {
   }, [open]);
 
   if (!open) return null;
-  const desktop = assetUrl(config.image, 'l') || assetUrl(config.image) || assetUrl(config.mobileImage, 'l') || assetUrl(config.mobileImage);
-  const mobile = assetUrl(config.mobileImage, 'l') || assetUrl(config.mobileImage) || desktop;
+  // One landscape image on every screen (an older popup saved with only a mobile image still shows it).
+  const image = assetUrl(config.image, 'l') || assetUrl(config.image) || assetUrl(config.mobileImage, 'l') || assetUrl(config.mobileImage);
   const close = () => setOpen(false);
-  const picture = (
-    <picture>
-      <source media="(max-width: 700px)" srcSet={mobile} />
-      <img src={desktop} alt="Special offer" />
-    </picture>
-  );
+  const picture = <img src={image} alt="Special offer" />;
   const link = config.ctaLink || '';
   const target = !link ? <div className="offer-popup-media">{picture}</div>
     : /^\/(?!\/)/.test(link) ? <Link className="offer-popup-media" to={link} onClick={close} aria-label="View offer">{picture}</Link>

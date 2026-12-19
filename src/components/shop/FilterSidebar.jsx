@@ -17,7 +17,7 @@ export default function FilterSidebar({ filters, facets, onFilterChange, tags = 
 
       <FilterGroup
         title="Metal"
-        items={METALS.map((m) => ({ ...m, count: facets.metal && (facets.metal[m.key] ?? 0) }))}
+        items={metalItems(facets, filters.metal)}
         activeValues={filters.metal}
         onToggle={(v) => onFilterChange('metal', v)}
       />
@@ -48,4 +48,12 @@ function FilterGroup({ title, items, activeValues, onToggle }) {
       ))}
     </div>
   );
+}
+
+// Yellow gold options always show. Rose and white gold options show only once some product is set to that
+// metal in Admin (or the option is already chosen in the URL), so the list has no empty choices.
+function metalItems(facets, active = []) {
+  return METALS
+    .map((m) => ({ ...m, count: facets.metal && (facets.metal[m.key] ?? 0) }))
+    .filter((m) => m.key.includes('Yellow') || m.count > 0 || active.includes(m.key));
 }

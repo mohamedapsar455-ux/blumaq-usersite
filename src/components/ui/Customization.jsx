@@ -45,7 +45,7 @@ export default function Customization({ data }) {
     try {
       const sample = await sampleImage(file);
       const message = [
-        'Customization request', value('product'), value('purity') + ' ' + selection.col + ' gold',
+        'Customization request', value('product'), value('purity') + ' ' + value('metal'),
         selection.q, sizes.length > 0 && 'Size ' + (value('otherSize') || value('size')),
         sizes.length > 0 && value('gauge') + ' gauge',
         solitaire && value('carats') + ' ct solitaire',
@@ -81,6 +81,10 @@ export default function Customization({ data }) {
       <label>Product name<input name="product" defaultValue={data.name} required maxLength={140} pattern=".*\S.*" /></label>
       <label>Gold purity<select name="purity" defaultValue={selection.pur}>
         {purities.map(item => <option key={item}>{item}</option>)}
+      </select></label>
+      {/* A customisation request can ask for any metal, not only the one this design is listed in. */}
+      <label>Metal<select name="metal" defaultValue={`${selection.col || 'Yellow'} gold`}>
+        {['Yellow gold', 'Rose gold', 'White gold'].map(item => <option key={item}>{item}</option>)}
       </select></label>
       {sizes.length > 0 && <>
         <div className="design-sizes">
