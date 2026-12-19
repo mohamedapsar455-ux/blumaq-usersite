@@ -79,7 +79,7 @@ describe('CartPage', () => {
     expect(screen.getAllByText(/No payment collected/)).toHaveLength(2);
   });
 
-  it('shows the server-calculated payable total (GST included, free delivery) and no unapproved discount', async () => {
+  it('shows the server-calculated payable total (GST included, free delivery) and ignores old unverified vouchers', async () => {
     useCartStore.getState().replaceItems([{ k: 'BD-R01|18 KT||Yellow', c: 'BD-R01', pur: '18 KT', size: '', col: 'Yellow', q: 1 }]);
     localStorage.setItem('bq_voucher', JSON.stringify('BLUMAQ5'));
     render(<MemoryRouter><CartPage /></MemoryRouter>);
@@ -91,8 +91,9 @@ describe('CartPage', () => {
     expect(screen.queryByText('Not available')).not.toBeInTheDocument();
     expect(screen.getByText('Free')).toBeInTheDocument();
     expect(screen.getByText('Included')).toBeInTheDocument();
-    expect(screen.getByText('Voucher redemption unavailable')).toBeDisabled();
-    expect(screen.queryByText('You save')).not.toBeInTheDocument();
+    // The old unverified voucher key is ignored; coupons are applied through the server quote only.
+    expect(screen.getByText('Apply coupon')).toBeEnabled();
+    expect(screen.queryByText(/Coupon \(/)).not.toBeInTheDocument();
     expect(localStorage.getItem('bq_voucher')).toBe(JSON.stringify(''));
   });
 

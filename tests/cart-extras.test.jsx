@@ -113,7 +113,7 @@ describe('Cart order summary extras', () => {
     fireEvent.click(within(document.querySelector('.cpn-list')).getByText('Apply'));
     expect(await screen.findByText('Coupon (TEN)')).toBeInTheDocument();
     expect(screen.getAllByText('₹41,400').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByText('Remove'));
+    fireEvent.click(within(document.querySelector('.cpn-applied')).getByText('Remove'));
     await waitFor(() => expect(screen.queryByText('Coupon (TEN)')).toBeNull());
   });
 
