@@ -17,7 +17,7 @@ export default function CheckoutHeader({ step = 0 }) {
         </div>
         <span className="sec-lock">
           <svg className="i s" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 018 0v3" /></svg>
-          {' '}No payment collected
+          {' '}Secure online payment
         </span>
       </div>
     </header>

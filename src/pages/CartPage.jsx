@@ -272,7 +272,39 @@ export default function CartPage() {
         ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
         idempotencyKey: orderKey.current,
       });
-      setPlaced({ orderNo: response.data?.data?.orderNo, name: addr.name.trim(), mobile: addr.mobile.trim(), total: payable });
+      const paymentOrder = await api.post('/customer/payment/razorpay/order', { idempotencyKey: orderKey.current });
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Unable to load secure payment checkout. Please retry.'));
+          document.body.appendChild(script);
+        });
+      }
+      const paymentData = paymentOrder.data.data;
+      await new Promise((resolve, reject) => {
+        const checkout = new window.Razorpay({
+          key: paymentData.key,
+          amount: paymentData.amountPaise,
+          currency: 'INR',
+          name: 'Blumaq Diamonds',
+          description: `Order ${paymentData.orderNo}`,
+          order_id: paymentData.razorpayOrderId,
+          prefill: { name: addr.name.trim(), email: addr.email.trim(), contact: addr.mobile.trim() },
+          handler: async (result) => {
+            try {
+              await api.post('/customer/payment/razorpay/verify', { ...result, idempotencyKey: orderKey.current });
+              resolve();
+            } catch (error) { reject(error); }
+          },
+          modal: { ondismiss: () => reject(new Error('Payment was not completed. Your order remains saved; retry checkout to pay.')) },
+          theme: { color: '#b68b4e' },
+        });
+        checkout.on('payment.failed', (event) => reject(new Error(event?.error?.description || 'Payment failed. Please try again.')));
+        checkout.open();
+      });
+      setPlaced({ orderNo: paymentData.orderNo, name: addr.name.trim(), mobile: addr.mobile.trim(), total: payable });
       orderKey.current = '';
       storage.set('gift', null);
       setGift(null);
@@ -298,7 +330,7 @@ export default function CartPage() {
               <h2 className="serif" style={{ fontSize: 28, color: 'var(--navy)' }}>Order placed!</h2>
               {placed.orderNo && <p style={{ margin: '0 0 6px' }}>Order number <b>{placed.orderNo}</b></p>}
               <p className="mute">
-                Thank you, {placed.name}. Our team will contact you on +91 {placed.mobile} shortly to confirm your order, delivery and payment.
+                Thank you, {placed.name}. Your payment is confirmed. Our team will contact you on +91 {placed.mobile} about delivery.
               </p>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Link className="btn gold" to="/shop">Continue shopping</Link>
@@ -341,7 +373,7 @@ export default function CartPage() {
           <div>
             {cartSyncError && <p role="alert" className="mute" style={{ margin: '0 0 14px' }}>{cartSyncError}</p>}
             <p className="mute" role="status" style={{ margin: '0 0 14px', fontSize: 13 }}>
-              Prices include GST and free insured delivery. No online payment is needed: place your order and our team will contact you to confirm it and arrange payment.
+              Prices include GST and free insured delivery. Pay securely online to place your order.
             </p>
             {step === 'cart' && (
               <CartStep
@@ -594,7 +626,7 @@ function PaymentStep({ addr, goStep, onPlace, placing, error, total }) {
         </span>
       </div>
       <p className="mute" style={{ fontSize: '13px', marginTop: 12 }}>
-        No payment is taken now. After you place the order, our team will call you to confirm the details and arrange payment.
+        Your payment is processed securely by Razorpay. The order will be confirmed after payment verification.
       </p>
       {error && <p role="alert" className="er" style={{ margin: '0 0 12px' }}>{error}</p>}
       <button className="btn gold bl" type="button" onClick={onPlace} disabled={placing}>
@@ -611,7 +643,7 @@ function TrustBar() {
         <span className="t"><Icon name="shield" /> IGI certified</span>
         <span className="t"><Icon name="ex" /> Lifetime exchange</span>
         <span className="t"><Icon name="ship" /> Delivery confirmed before ordering</span>
-        <span className="t"><Icon name="lock" /> No payment collected</span>
+        <span className="t"><Icon name="lock" /> Secure Razorpay payment</span>
       </div>
     </section>
   );
