@@ -103,7 +103,8 @@ export default function AccountPage() {
   const [orders, setOrders] = useState([]);
   const [form, setForm] = useState(emptyAddress);
   const [editing, setEditing] = useState(null);
-  const [profileForm, setProfileForm] = useState({ name: '', phone: '' });
+  const [profileForm, setProfileForm] = useState({ firstName: '', lastName: '', phone: '' });
+  const [activeTab, setActiveTab] = useState('profile');
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -114,8 +115,10 @@ export default function AccountPage() {
     setStatus('loading'); setError('');
     try {
       const [account, orderList] = await Promise.all([api.get('/customer/me'), api.get('/customer/orders', { params: { page: 1, limit: 10 } })]);
-      setProfile(account.data.data); setAddresses(account.data.data.addresses || []); setOrders(orderList.data.data || []);
-      setProfileForm({ name: account.data.data.name || '', phone: String(account.data.data.phone || '').replace(/\D/g, '').slice(-10) }); setStatus('ready');
+      const accountProfile = account.data.data;
+      const [firstName = '', ...restName] = String(accountProfile.name || '').trim().split(/\s+/);
+      setProfile(accountProfile); setAddresses(accountProfile.addresses || []); setOrders(orderList.data.data || []);
+      setProfileForm({ firstName, lastName: restName.join(' '), phone: String(accountProfile.phone || '').replace(/\D/g, '').slice(-10) }); setStatus('ready');
     } catch (err) { setStatus(err?.response?.status === 401 ? 'signed-out' : 'error'); setError(err?.response?.data?.error?.message || 'Unable to load your account.'); }
   }, []);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load, modal]);
@@ -123,9 +126,10 @@ export default function AccountPage() {
   const saveProfile = async (event) => {
     event.preventDefault(); setBusy(true); setMessage('');
     try {
-      const response = await api.put('/customer/profile', profileForm);
+      const fullName = `${profileForm.firstName.trim()} ${profileForm.lastName.trim()}`.trim();
+      const response = await api.put('/customer/profile', { name: fullName, phone: profileForm.phone });
       setProfile((current) => ({ ...current, ...response.data.data }));
-      storage.set('user', { id: profile._id, name: profileForm.name, email: profile.email, m: profileForm.phone });
+      storage.set('user', { id: profile._id, name: fullName, email: profile.email, m: profileForm.phone });
       setMessage('Profile saved.');
     } catch (err) { setMessage(err?.response?.data?.error?.message || 'Unable to save profile.'); }
     finally { setBusy(false); }
@@ -164,61 +168,79 @@ export default function AccountPage() {
   if (status === 'loading') return <main className="wrap" style={{ padding: '64px 0' }}><p role="status">Loading account…</p></main>;
   if (status === 'error') return <main className="wrap" style={{ padding: '64px 0' }}><p role="alert">{error}</p><button className="btn navy" onClick={load}>Retry</button></main>;
 
-  return <main className="wrap" style={{ padding: '40px 0 72px' }}>
-    <header className="page-head"><h1 className="serif">My Account</h1><button className="btn line" onClick={signOut}>Sign out</button></header>
-    {message && <p role="status">{message}</p>}
+  const initials = String(profile.name || 'Blumaq Customer').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
+  const trackSteps = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered'];
+  const renderTrack = (order) => {
+    const current = trackSteps.indexOf(order.status);
+    const cancelled = ['cancelled', 'returned'].includes(order.status);
+    return <div className={`account-track${cancelled ? ' is-cancelled' : ''}`} aria-label={`Order status: ${order.status?.replace(/_/g, ' ')}`}>
+      {trackSteps.map((step, index) => <div className={`account-track-step${!cancelled && current >= index ? ' is-done' : ''}`} key={step}>
+        <span className="account-track-dot" /><span>{step.replace(/_/g, ' ')}</span>
+      </div>)}
+    </div>;
+  };
 
-    <section className="ccard" style={{ padding: 20, marginBottom: 20 }}>
-      <h2>Profile</h2>
-      <form className="account-form" onSubmit={saveProfile}>
-        <label>Name<input required maxLength={120} value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></label>
-        <label>Email<input type="email" disabled value={profile.email || ''} /></label>
-        <label>Phone *<input type="tel" required inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} /></label>
-        <button className="btn navy" disabled={busy}>Save profile</button>
-      </form>
-    </section>
+  return <main className="wrap account-dashboard">
+    <header className="account-dashboard-head">
+      <div><p className="account-kicker">BLUMAQ DIAMONDS</p><h1>My Account</h1><p>Manage your profile and orders.</p></div>
+      <button className="btn line" onClick={signOut}>Sign out</button>
+    </header>
+    <nav className="account-tabs" aria-label="Account sections">
+      {[['profile', 'Profile Info'], ['orders', 'My Orders'], ['tracking', 'Track Orders']].map(([key, label]) =>
+        <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setActiveTab(key); setViewOrder(null); }}>{label}{key === 'orders' && <span>{orders.length}</span>}</button>
+      )}
+    </nav>
+    {message && <p className="account-message" role="status">{message}</p>}
 
-    <PasswordChangeSection />
-
-    <section className="ccard" style={{ padding: 20, marginBottom: 20 }}>
-      <h2>Addresses</h2>
-      <div className="address-list">
-        {addresses.map((address) => <article key={address._id} className="address-card">
+    {activeTab === 'profile' && <div className="account-panel-stack">
+      <section className="ccard account-profile-card">
+        <div className="account-profile-hero"><div className="account-avatar" aria-hidden="true">{initials}</div><div><p className="account-kicker">PROFILE INFO</p><h2>{profile.name}</h2><p>{profile.email}</p></div></div>
+        <form className="account-form account-profile-form" onSubmit={saveProfile}>
+          <label>First name<input required maxLength={80} value={profileForm.firstName} onChange={(e) => setProfileForm({ ...profileForm, firstName: e.target.value })} /></label>
+          <label>Last name<input required maxLength={80} value={profileForm.lastName} onChange={(e) => setProfileForm({ ...profileForm, lastName: e.target.value })} /></label>
+          <label>Phone number<input type="tel" required inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} /></label>
+          <label>Email<input type="email" disabled value={profile.email || ''} /></label>
+          <button className="btn navy" disabled={busy}>{busy ? 'Saving…' : 'Update profile'}</button>
+        </form>
+      </section>
+      <PasswordChangeSection />
+      <section className="ccard account-subpanel">
+        <div className="account-subpanel-heading"><div><p className="account-kicker">DELIVERY</p><h2>Saved addresses</h2></div></div>
+        <div className="address-list">{addresses.map((address) => <article key={address._id} className="address-card">
           <strong>{address.label || address.name}{address.isDefault ? ' · Default' : ''}</strong>
           <p>{address.line1}{address.line2 ? `, ${address.line2}` : ''}<br />{address.city}, {address.state} {address.pincode}, {address.country}<br />{address.phone}</p>
           <button className="btn line" onClick={() => { setEditing(address._id); setForm(Object.fromEntries(Object.keys(emptyAddress).map((key) => [key, address[key] ?? emptyAddress[key]]))); }}>Edit</button>
           <button className="btn line" onClick={() => removeAddress(address._id)}>Remove</button>
-        </article>)}
-      </div>
-      <form className="account-form" onSubmit={saveAddress}>
-        <h3>{editing ? 'Edit address' : 'Add address'}</h3>
-        {[['label', 'Label'], ['name', 'Recipient'], ['phone', 'Phone'], ['line1', 'Address line 1'], ['line2', 'Address line 2'], ['city', 'City'], ['state', 'State'], ['pincode', 'PIN code'], ['country', 'Country']].map(([key, label]) =>
-          <label key={key}>{label}<input required={key !== 'label' && key !== 'line2'} maxLength={key.startsWith('line') ? 200 : 120} value={form[key] || ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></label>
-        )}
-        <label className="check-row"><input type="checkbox" checked={form.isDefault} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} />Set as default</label>
-        <button className="btn navy" disabled={busy}>{editing ? 'Save address' : 'Add address'}</button>
-        {editing && <button type="button" className="btn line" onClick={() => { setEditing(null); setForm(emptyAddress); }}>Cancel</button>}
-      </form>
-    </section>
-
-    {viewOrder
-      ? <OrderDetailPanel orderId={viewOrder} onClose={() => setViewOrder(null)} />
-      : <section className="ccard" style={{ padding: 20 }}>
-        <h2>Recent orders</h2>
-        {orders.length ? <div className="table-scroll">
-          <table className="admin-table">
-            <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th><th></th></tr></thead>
-            <tbody>{orders.map((order) => <tr key={order._id}>
-              <td>{order.orderNo}</td>
-              <td>{new Date(order.createdAt).toLocaleDateString()}</td>
-              <td>{order.status?.replace(/_/g, ' ')}</td>
-              <td>{order.paymentStatus}</td>
-              <td>{order.totals?.grandTotal == null ? '—' : formatPrice(order.totals.grandTotal)}</td>
-              <td><button className="btn line" onClick={() => setViewOrder(order._id)}>View</button></td>
-            </tr>)}</tbody>
-          </table>
-        </div> : <p className="mute">No orders yet.</p>}
+        </article>)}</div>
+        <form className="account-form" onSubmit={saveAddress}>
+          <h3>{editing ? 'Edit address' : 'Add address'}</h3>
+          {[['label', 'Label'], ['name', 'Recipient'], ['phone', 'Phone'], ['line1', 'Address line 1'], ['line2', 'Address line 2'], ['city', 'City'], ['state', 'State'], ['pincode', 'PIN code'], ['country', 'Country']].map(([key, label]) =>
+            <label key={key}>{label}<input required={key !== 'label' && key !== 'line2'} maxLength={key.startsWith('line') ? 200 : 120} value={form[key] || ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></label>
+          )}
+          <label className="check-row"><input type="checkbox" checked={form.isDefault} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} />Set as default</label>
+          <button className="btn navy" disabled={busy}>{editing ? 'Save address' : 'Add address'}</button>
+          {editing && <button type="button" className="btn line" onClick={() => { setEditing(null); setForm(emptyAddress); }}>Cancel</button>}
+        </form>
       </section>
-    }
+    </div>}
+
+    {activeTab === 'orders' && (viewOrder
+      ? <OrderDetailPanel orderId={viewOrder} onClose={() => setViewOrder(null)} />
+      : <section className="ccard account-subpanel"><div className="account-subpanel-heading"><div><p className="account-kicker">PURCHASE HISTORY</p><h2>My Orders</h2></div><span>{orders.length} order{orders.length === 1 ? '' : 's'}</span></div>
+        {orders.length ? <div className="table-scroll"><table className="admin-table account-orders-table"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th><th></th></tr></thead>
+          <tbody>{orders.map((order) => <tr key={order._id}><td>{order.orderNo}</td><td>{new Date(order.createdAt).toLocaleDateString()}</td><td>{order.status?.replace(/_/g, ' ')}</td><td>{order.paymentStatus}</td><td>{order.totals?.grandTotal == null ? '—' : formatPrice(order.totals.grandTotal)}</td><td><button className="btn line" onClick={() => setViewOrder(order._id)}>View details</button></td></tr>)}</tbody>
+        </table></div> : <div className="account-empty"><h3>No orders yet</h3><p>Your orders will appear here after checkout.</p></div>}
+      </section>)}
+
+    {activeTab === 'tracking' && (viewOrder
+      ? <OrderDetailPanel orderId={viewOrder} onClose={() => setViewOrder(null)} />
+      : <section className="ccard account-subpanel"><div className="account-subpanel-heading"><div><p className="account-kicker">DELIVERY UPDATES</p><h2>Track Orders</h2></div></div>
+        {orders.length ? <div className="account-tracking-list">{orders.map((order) => <article className="account-tracking-card" key={order._id}>
+          <div className="account-tracking-head"><div><strong>{order.orderNo}</strong><p>Placed {new Date(order.createdAt).toLocaleDateString()}</p></div><button className="btn line" onClick={() => setViewOrder(order._id)}>Order details</button></div>
+          {renderTrack(order)}
+          {order.shipment?.trackingNo ? <p className="account-tracking-reference">Tracking number: <strong>{order.shipment.trackingNo}</strong>{order.shipment.carrier ? ` · ${order.shipment.carrier}` : ''}</p> : <p className="account-tracking-reference">Tracking information will appear here once your order is dispatched.</p>}
+          {order.shipment?.trackingUrl && <a className="account-track-link" href={order.shipment.trackingUrl} target="_blank" rel="noopener noreferrer">Track with carrier ↗</a>}
+        </article>)}</div> : <div className="account-empty"><h3>No orders to track</h3><p>Your delivery updates will appear here.</p></div>}
+      </section>)}
   </main>;
 }
