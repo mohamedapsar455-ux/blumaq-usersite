@@ -11,10 +11,14 @@ function imageManifest() {
   const root = fileURLToPath(new URL('./public/assets/', import.meta.url));
   const images = {};
   for (const dir of ['b', 'c', 'img', 'p', 'v']) {
-    const files = new Set(readdirSync(join(root, dir)));
+    let files;
+    try { files = new Set(readdirSync(join(root, dir))); }
+    catch { continue; }
     for (const file of files) {
       if (!/\.(webp|png|jpe?g)$/i.test(file)) continue;
-      const hash = createHash('sha256').update(readFileSync(join(root, dir, file))).digest('hex');
+      let hash;
+      try { hash = createHash('sha256').update(readFileSync(join(root, dir, file))).digest('hex'); }
+      catch { continue; }
       const path = '/assets/' + dir + '/';
       const small = file.replace(/-l\.webp$/, '-s.webp');
       images[hash] = { url: path + file };
