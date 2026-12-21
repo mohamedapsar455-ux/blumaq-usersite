@@ -130,7 +130,7 @@ function modalTitle(name, data) {
 function ModalContent({ modal, data }) {
   switch (modal) {
     case 'wish': return <WishlistPanel />;
-    case 'login': return <LoginPanel />;
+    case 'login': return <LoginPanel data={data} />;
     case 'forgot': return <ForgotPasswordPanel email={data?.email || ''} />;
     case 'reset': return <ResetPasswordPanel token={data?.token || ''} />;
     case 'custom': return data?.mode === 'bespoke' ? <CustomJewelleryRequest /> : <Customization data={data} />;
@@ -232,7 +232,7 @@ function WishlistPanel() {
 }
 
 /* ---------- Login ---------- */
-function LoginPanel() {
+function LoginPanel({ data }) {
   const navigate = useNavigate();
   const closeModal = useUiStore((s) => s.closeModal);
   const openModal = useUiStore((s) => s.openModal);
@@ -240,7 +240,7 @@ function LoginPanel() {
   const syncWishlist = useWishlistStore((s) => s.syncRemote);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [values, setValues] = useState({ firstName: '', lastName: '', email: '', mobile: '', pan: '', password: '', confirmPassword: '' });
+  const [values, setValues] = useState({ firstName: '', lastName: '', email: data?.email || '', mobile: '', pan: '', password: '', confirmPassword: '' });
   const [error, setError] = useState('');
 
   async function handleSubmit(e) {
@@ -380,12 +380,11 @@ function ResetPasswordPanel({ token }) {
     try {
       await api.post('/customer/reset-password', { token, newPassword: password });
       closeModal(); navigate('/account', { replace: true }); showToast('Password updated. Please sign in.');
-      openModalLogin();
+      useUiStore.getState().openModal('login');
     } catch (err) {
       setError(err?.response?.data?.error?.message || 'This reset link is invalid or expired. Request a new one.');
     } finally { setBusy(false); }
   }
-  function openModalLogin() { useUiStore.getState().openModal('login'); }
   return <div style={{ padding: 16 }}>
     <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Choose a new password with at least 8 characters.</p>
     <form noValidate onSubmit={submit}>

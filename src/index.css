@@ -452,6 +452,8 @@
 .account-track-reference { margin: 0 0 6px; color: var(--mute); font-size: 12px; }
 .account-track-link { color: var(--navy); font-weight: 600; font-size: 13px; }
 .account-signup-names { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.account-forgot-link { display: block; margin: 0 0 12px auto; padding: 0; border: 0; background: transparent; color: var(--gold3, #a7834b); font: inherit; font-size: 12px; cursor: pointer; }
+.account-reset-success { margin: 10px 0; color: #256b49; font-size: 13px; }
 @media (max-width: 800px) {
   .account-layout { grid-template-columns: 1fr; gap: 12px; }
   .account-sidebar { padding: 6px; }
