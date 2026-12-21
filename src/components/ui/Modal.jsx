@@ -232,20 +232,21 @@ function LoginPanel() {
   const syncWishlist = useWishlistStore((s) => s.syncRemote);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [values, setValues] = useState({ name: '', email: '', mobile: '', pan: '', password: '' });
+  const [values, setValues] = useState({ firstName: '', lastName: '', email: '', mobile: '', pan: '', password: '', confirmPassword: '' });
   const [error, setError] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
     const email = values.email.trim();
-    const mobile = values.mobile.replace(/\D/g, '').slice(0, 10);
+    const mobile = values.mobile;
     const pan = values.pan.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-    if (register && !values.name.trim()) { setError('Enter your full name.'); return; }
+    if (register && (!values.firstName.trim() || !values.lastName.trim())) { setError('Enter your first and last name.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Enter a valid email address.'); return; }
-    if (register && !/^\d{10}$/.test(mobile)) { setError('Enter a 10-digit mobile number.'); return; }
+    if (register && !/^[6-9]\d{9}$/.test(mobile)) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
     if (register && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
     if (!values.password) { setError('Enter your password.'); return; }
     if (register && values.password.length < 10) { setError('Password must be at least 10 characters.'); return; }
+    if (register && values.password !== values.confirmPassword) { setError('Passwords do not match.'); return; }
     setError(''); setBusy(true);
     try {
       // Ensure the guest session exists and combine its persisted cart with local items
@@ -272,7 +273,7 @@ function LoginPanel() {
         useCartStore.getState().replaceItems([...combined.values()]);
       } catch { /* Authentication remains available when guest cart sync is unavailable. */ }
 
-      if (register) await api.post('/customer/register', { name: values.name.trim(), email, phone: mobile, pan, password: values.password });
+      if (register) await api.post('/customer/register', { name: `${values.firstName.trim()} ${values.lastName.trim()}`, email, phone: mobile, pan, password: values.password });
       const response = await api.post('/customer/login', { email, password: values.password });
       storage.set('user', { id: response.data.data.id, name: response.data.data.name, email: response.data.data.email, m: response.data.data.phone || '' });
       await api.post('/customer/cart/merge', {}).catch(() => {});
@@ -304,14 +305,18 @@ function LoginPanel() {
     <div style={{ padding: 16 }}>
       <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>{register ? 'Create your Blumaq customer account.' : 'Sign in to your Blumaq account.'}</p>
       <form noValidate onSubmit={handleSubmit}>
-        {register && <ModalField name="name" label="Full name *" type="text" placeholder="Your name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} required />}
+        {register && <div className="account-signup-names">
+          <ModalField name="first-name" label="First name *" type="text" placeholder="First name" value={values.firstName} onChange={(e) => setValues({ ...values, firstName: e.target.value })} required />
+          <ModalField name="last-name" label="Last name *" type="text" placeholder="Last name" value={values.lastName} onChange={(e) => setValues({ ...values, lastName: e.target.value })} required />
+        </div>}
         <ModalField name="email" label="Email *" type="email" placeholder="you@email.com" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} required />
         {register && <>
-          <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} required />
+          <ModalField name="mobile" label="Phone number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} maxLength={10} required />
           <ModalField name="pan" label="PAN card number *" type="text" placeholder="ABCDE1234F" value={values.pan} onChange={(e) => setValues({ ...values, pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })} maxLength={10} autoCapitalize="characters" required />
           <small className="account-pan-note">Your PAN is stored as a one-way secure hash and is not shown in your account.</small>
         </>}
         <ModalField name="password" label="Password *" type="password" placeholder={register ? 'At least 10 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} required />
+        {register && <ModalField name="confirm-password" label="Confirm password *" type="password" placeholder="Re-enter your password" value={values.confirmPassword} onChange={(e) => setValues({ ...values, confirmPassword: e.target.value })} required />}
         {error && <div className="er" role="alert">{error}</div>}
         <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
         <button className="btn line bl" type="button" style={{ marginTop: 8 }} onClick={() => { setRegister(!register); setError(''); }}>{register ? 'Already registered? Sign in' : 'Create an account'}</button>

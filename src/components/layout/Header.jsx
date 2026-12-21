@@ -27,9 +27,9 @@ export default function Header({ categories = [], rates, media }) {
       <div className="wrap hdr-top">
         {/* Mobile account icon (left) */}
         <div className="hl">
-          <button className="hi hide-d" onClick={() => openModal('login')} aria-label="Account">
+          <Link className="hi hide-d" to="/account" aria-label="Account">
             <svg className="i " viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
-          </button>
+          </Link>
           <SearchBar />
         </div>
 
@@ -57,10 +57,10 @@ export default function Header({ categories = [], rates, media }) {
             <span className="bd" data-n={cartCount}>{cartCount}</span>
           </Link>
 
-          <button className="hi hide-m" onClick={() => openModal('login')}>
+          <Link className="hi hide-m" to="/account">
             <svg className="i " viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
             <span className="t">Account</span>
-          </button>
+          </Link>
         </div>
       </div>
 
