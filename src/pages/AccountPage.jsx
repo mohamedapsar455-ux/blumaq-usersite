@@ -3,6 +3,7 @@ import api from '@/api/client';
 import useUiStore from '@/stores/uiStore';
 import { storage } from '@/utils/storage';
 import { formatPrice } from '@/utils/format';
+import { useSearchParams } from 'react-router-dom';
 
 const emptyAddress = { label: '', name: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '', country: 'India', isDefault: false };
 
@@ -104,7 +105,9 @@ export default function AccountPage() {
   const [form, setForm] = useState(emptyAddress);
   const [editing, setEditing] = useState(null);
   const [profileForm, setProfileForm] = useState({ firstName: '', lastName: '', phone: '' });
-  const [activeTab, setActiveTab] = useState('profile');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const activeTab = ['profile', 'orders', 'tracking'].includes(requestedTab) ? requestedTab : 'profile';
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -188,10 +191,10 @@ export default function AccountPage() {
     <div className="account-layout">
       <aside className="account-sidebar">
         <nav className="account-tabs" aria-label="Account sections">
-          {[['profile', '♙', 'Profile Info'], ['orders', '▤', 'My Order'], ['tracking', '↗', 'Track Order']].map(([key, icon, label]) =>
-            <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setActiveTab(key); setViewOrder(null); }}><span className="account-nav-icon" aria-hidden="true">{icon}</span>{label}{key === 'orders' && <span className="account-order-count">{orders.length}</span>}</button>
+          {[['profile', 'Profile Info'], ['orders', 'My Order'], ['tracking', 'Track Order']].map(([key, label]) =>
+            <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setSearchParams(key === 'profile' ? {} : { tab: key }); setViewOrder(null); }}><span className="account-nav-icon" aria-hidden="true" />{label}{key === 'orders' && <span className="account-order-count">{orders.length}</span>}</button>
           )}
-          <button type="button" className="account-signout" onClick={signOut}><span className="account-nav-icon" aria-hidden="true">↪</span>Logout</button>
+          <button type="button" className="account-signout" onClick={signOut}><span className="account-nav-icon" aria-hidden="true" />Logout</button>
         </nav>
       </aside>
       <div className="account-content">

@@ -1,14 +1,18 @@
 import BrandLogo from './BrandLogo';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import SearchBar from './SearchBar';
 import MegaMenu from './MegaMenu';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
+import { storage } from '@/utils/storage';
+import api from '@/api/client';
 
 export default function Header({ categories = [], rates, media }) {
   const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState(() => storage.get('user', null));
+  const navigate = useNavigate();
   const cartItems = useCartStore((s) => s.items);
   const wishItems = useWishlistStore((s) => s.items);
   const openModal = useUiStore((s) => s.openModal);
@@ -21,6 +25,20 @@ export default function Header({ categories = [], rates, media }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    const syncUser = () => setUser(storage.get('user', null));
+    window.addEventListener('blumaq-user-change', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => { window.removeEventListener('blumaq-user-change', syncUser); window.removeEventListener('storage', syncUser); };
+  }, []);
+
+  const signOut = async () => {
+    try { await api.post('/customer/logout'); } catch { /* Clear local state if the session expired. */ }
+    storage.set('user', null);
+    setUser(null);
+    navigate('/');
+  };
 
   return (
     <header className={`hdr${scrolled ? ' sc' : ''}`}>
@@ -57,10 +75,20 @@ export default function Header({ categories = [], rates, media }) {
             <span className="bd" data-n={cartCount}>{cartCount}</span>
           </Link>
 
-          <Link className="hi hide-m" to="/account">
-            <svg className="i " viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
+          {user ? <div className="hdr-account-menu hide-m">
+            <Link className="hi hdr-account-trigger" to="/account" aria-haspopup="true">
+              <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
+              <span className="t"><span className="hdr-account-greeting">Hello, {user.name?.trim().split(/\s+/)[0] || 'there'}</span><span className="hdr-account-dashboard-label">Dashboard</span></span>
+            </Link>
+            <div className="hdr-account-dropdown">
+              <Link to="/account?tab=orders">My Order</Link>
+              <Link to="/account?tab=profile">My Profile</Link>
+              <button type="button" onClick={signOut}>Logout</button>
+            </div>
+          </div> : <Link className="hi hide-m" to="/account">
+            <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
             <span className="t">Account</span>
-          </Link>
+          </Link>}
         </div>
       </div>
 

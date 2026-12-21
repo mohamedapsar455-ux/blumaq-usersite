@@ -759,7 +759,7 @@ function GiftPanel() {
 }
 
 /* ---------- Shared field component ---------- */
-function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange, maxLength, autoCapitalize, required }) {
+function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange, maxLength, minLength, autoCapitalize, required }) {
   const id = `f-modal-${name}`;
   const fieldValue = value !== undefined ? { value, onChange } : { defaultValue: defaultValue || '' };
   return (
@@ -770,7 +770,7 @@ function ModalField({ name, label, type, placeholder, prefix, inputMode, error, 
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} {...fieldValue} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} autoCapitalize={autoCapitalize} required={required} {...fieldValue} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} minLength={minLength} maxLength={maxLength} autoCapitalize={autoCapitalize} required={required} {...fieldValue} />
         )}
       </div>
       {error && <div className="er">{error}</div>}
