@@ -342,28 +342,54 @@ function ForgotPasswordPanel({ email: initialEmail = '' }) {
   const [email, setEmail] = useState(initialEmail);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [sent, setSent] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [codeVerified, setCodeVerified] = useState(false);
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      const response = await api.post('/customer/forgot-password', { email: email.trim() });
-      setSent(true);
-      setError(response.data?.data?.message || 'If an account exists for this email, a password reset link has been sent.');
+      if (!codeSent) {
+        const response = await api.post('/customer/forgot-password', { email: email.trim() });
+        setCodeSent(true);
+        setNotice(response.data?.data?.message || 'If an account exists for this email, a reset code has been sent.');
+        return;
+      }
+      if (!codeVerified) {
+        await api.post('/customer/verify-reset-code', { email: email.trim(), code: code.trim() });
+        setCodeVerified(true);
+        setError('');
+        return;
+      }
+      if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+      if (password !== confirm) { setError('Passwords do not match.'); return; }
+      await api.post('/customer/reset-password', { email: email.trim(), code: code.trim(), newPassword: password });
+      openModal('login', { email: email.trim() });
     } catch (err) {
-      setError(err?.response?.data?.error?.message || 'Unable to send a reset link right now. Please try again later.');
+      setError(err?.response?.data?.error?.message || (codeSent ? 'Unable to reset your password. Check the code and try again.' : 'Unable to send a reset code right now. Please try again later.'));
     } finally { setBusy(false); }
   }
   return <div style={{ padding: 16 }}>
-    <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Enter the email address on your account. We will send a one-time reset link that expires in 30 minutes.</p>
+    <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>{codeVerified ? 'Code verified. Choose and confirm your new password.' : codeSent ? 'Enter the six-digit code sent to your email. The code expires in 10 minutes.' : 'Enter the email address on your account. We will send a one-time reset code that expires in 10 minutes.'}</p>
     <form noValidate onSubmit={submit}>
-      <ModalField name="reset-email" label="Email *" type="email" placeholder="you@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
-      {error && <div className={sent ? 'account-reset-success' : 'er'} role={sent ? 'status' : 'alert'}>{error}</div>}
-      {!sent && <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>}
+      <ModalField name="reset-email" label="Email *" type="email" placeholder="you@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required readOnly={codeSent} />
+      {codeSent && <>
+        <ModalField name="reset-code" label="One-time code *" type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} maxLength={6} required />
+      </>}
+      {codeVerified && <>
+        <ModalField name="reset-new-password" label="New password *" type="password" placeholder="At least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required />
+        <ModalField name="reset-confirm-password" label="Confirm password *" type="password" placeholder="Re-enter your password" value={confirm} onChange={(event) => setConfirm(event.target.value)} minLength={8} required />
+      </>}
+      {notice && <div className="account-reset-success" role="status">{notice}</div>}
+      {error && <div className="er" role="alert">{error}</div>}
+      <button className="btn navy bl" type="submit" disabled={busy}>{busy ? (!codeSent ? 'Sending...' : codeVerified ? 'Updating...' : 'Verifying...') : !codeSent ? 'Send reset code' : codeVerified ? 'Update password' : 'Verify code'}</button>
+      {codeSent && !codeVerified && <button className="btn line bl" type="button" style={{ marginTop: 8 }} disabled={busy} onClick={() => { setCodeSent(false); setCodeVerified(false); setCode(''); setPassword(''); setConfirm(''); setError(''); setNotice(''); }}>Send a new code</button>}
       <button className="btn line bl" type="button" style={{ marginTop: 8 }} onClick={() => openModal('login', { email })}>Back to sign in</button>
     </form>
   </div>;
 }
-
 function ResetPasswordPanel({ token }) {
   const navigate = useNavigate();
   const closeModal = useUiStore((s) => s.closeModal);
@@ -827,7 +853,7 @@ function GiftPanel() {
 }
 
 /* ---------- Shared field component ---------- */
-function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange, maxLength, minLength, autoCapitalize, required }) {
+function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange, maxLength, minLength, autoCapitalize, autoComplete, readOnly, required }) {
   const id = `f-modal-${name}`;
   const fieldValue = value !== undefined ? { value, onChange } : { defaultValue: defaultValue || '' };
   return (
@@ -838,7 +864,7 @@ function ModalField({ name, label, type, placeholder, prefix, inputMode, error, 
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} {...fieldValue} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} minLength={minLength} maxLength={maxLength} autoCapitalize={autoCapitalize} required={required} {...fieldValue} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} autoComplete={autoComplete} minLength={minLength} maxLength={maxLength} autoCapitalize={autoCapitalize} readOnly={readOnly} required={required} {...fieldValue} />
         )}
       </div>
       {error && <div className="er">{error}</div>}
