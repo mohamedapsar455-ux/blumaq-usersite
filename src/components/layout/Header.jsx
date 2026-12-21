@@ -2,6 +2,7 @@ import BrandLogo from './BrandLogo';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchBar from './SearchBar';
+import AccountMenu from './AccountMenu';
 import MegaMenu from './MegaMenu';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
@@ -33,6 +34,15 @@ export default function Header({ categories = [], rates, media }) {
     return () => { window.removeEventListener('blumaq-user-change', syncUser); window.removeEventListener('storage', syncUser); };
   }, []);
 
+  // Re-check a remembered sign-in once per load; an expired session clears it (see the API client).
+  useEffect(() => {
+    if (!storage.get('user', null)) return;
+    api.get('/customer/me').then((response) => {
+      const me = response.data?.data;
+      if (me) storage.set('user', { id: me._id, name: me.name, email: me.email, m: me.phone || '' });
+    }).catch(() => {});
+  }, []);
+
   const signOut = async () => {
     try { await api.post('/customer/logout'); } catch { /* Clear local state if the session expired. */ }
     storage.set('user', null);
@@ -43,9 +53,9 @@ export default function Header({ categories = [], rates, media }) {
   return (
     <header className={`hdr${scrolled ? ' sc' : ''}`}>
       <div className="wrap hdr-top">
-        {/* Mobile account icon (left) */}
+        {/* Mobile account icon (left): opens the account area, which lists every account section. */}
         <div className="hl">
-          <Link className="hi hide-d" to="/account" aria-label="Account">
+          <Link className="hi hide-d" to="/account" aria-label={user ? 'My account' : 'Sign in or create account'}>
             <svg className="i " viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
           </Link>
           <SearchBar />
@@ -75,19 +85,9 @@ export default function Header({ categories = [], rates, media }) {
             <span className="bd" data-n={cartCount}>{cartCount}</span>
           </Link>
 
-          {user ? <div className="hdr-account-menu hide-m">
-            <Link className="hi hdr-account-trigger" to="/account" aria-haspopup="true">
-              <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
-              <span className="t"><span className="hdr-account-greeting">Hello, {user.name?.trim().split(/\s+/)[0] || 'there'}</span><span className="hdr-account-dashboard-label">Dashboard</span></span>
-            </Link>
-            <div className="hdr-account-dropdown">
-              <Link to="/account?tab=orders">My Order</Link>
-              <Link to="/account?tab=profile">My Profile</Link>
-              <button type="button" onClick={signOut}>Logout</button>
-            </div>
-          </div> : <Link className="hi hide-m" to="/account">
-            <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
-            <span className="t">Account</span>
+          {user ? <div className="hide-m"><AccountMenu user={user} onSignOut={signOut} /></div> : <Link className="hi hide-m" to="/account">
+            <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" /></svg>
+            <span className="t">Sign in</span>
           </Link>}
         </div>
       </div>

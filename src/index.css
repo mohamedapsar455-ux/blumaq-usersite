@@ -419,6 +419,14 @@
 .account-tabs { display: grid; gap: 4px; }
 .account-tabs button { width: 100%; display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--mute); text-align: left; font: inherit; font-weight: 600; cursor: pointer; }
 .account-tabs button.is-active { color: var(--gold3, #a7834b); background: #f7f6f5; }
+.account-tabs .account-tab-link { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 12px; border-radius: 8px; color: var(--mute); font-weight: 600; text-decoration: none; }
+.account-tabs button:focus-visible,.account-tabs .account-tab-link:focus-visible { outline: 2px solid var(--gold3, #a7834b); outline-offset: -2px; }
+.account-status-pill { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; background: #f4f0e8; color: var(--navy); font-size: 12px; font-weight: 600; }
+.account-status-pill.is-in_progress { background: #e9f0fb; color: #2f5e9e; }
+.account-status-pill.is-resolved { background: #e7f4ec; color: #256b49; }
+.account-enquiry-message { margin: 12px 0 0; color: var(--mute); font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+.address-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.account-pan-status { grid-column: 1 / -1; margin: 0; color: var(--mute); font-size: 12px; }
 .account-nav-icon { display: inline-block; width: 19px; height: 19px; flex: 0 0 19px; opacity: .8; }
 .account-order-count { display: grid; min-width: 20px; height: 20px; place-items: center; margin-left: auto; padding: 0 5px; border-radius: 999px; background: #f4f0e8; color: var(--navy); font-size: 11px; }
 .account-tabs button.account-signout { margin-top: 8px; border-top: 1px solid var(--line); border-radius: 0; color: #8e5148; }
@@ -458,15 +466,18 @@
   .account-layout { grid-template-columns: 1fr; gap: 12px; }
   .account-sidebar { padding: 6px; }
   .account-tabs { display: flex; overflow-x: auto; }
-  .account-tabs button { width: auto; flex: 0 0 auto; }
+  .account-tabs button,.account-tabs .account-tab-link { width: auto; flex: 0 0 auto; white-space: nowrap; }
   .account-tabs button.account-signout { margin: 0 0 0 auto; border-top: 0; }
 }
 .hdr-account-menu { position: relative; display: flex; align-items: center; }
 .hdr-account-trigger .t { display: grid; text-align: left; line-height: 1.2; }
 .hdr-account-greeting { color: var(--mute); font-size: 12px; font-weight: 400; }
 .hdr-account-dashboard-label { color: var(--navy); font-size: 14px; }
-.hdr-account-dropdown { position: absolute; z-index: 100; top: 100%; right: 0; display: none; width: 220px; padding: 7px 0; border: 1px solid var(--line); border-radius: 0 0 9px 9px; background: #fff; box-shadow: 0 10px 25px rgba(15, 25, 40, .14); }
-.hdr-account-menu:hover .hdr-account-dropdown,.hdr-account-menu:focus-within .hdr-account-dropdown { display: grid; }
+.hdr-account-dropdown { position: absolute; z-index: 100; top: 100%; right: 0; display: none; width: 240px; padding: 7px 0; border: 1px solid var(--line); border-radius: 0 0 9px 9px; background: #fff; box-shadow: 0 10px 25px rgba(15, 25, 40, .14); }
+.hdr-account-menu.is-open .hdr-account-dropdown { display: grid; }
+.hdr-account-trigger { border: 0; background: transparent; font: inherit; cursor: pointer; }
+.hdr-account-trigger:focus-visible,.hdr-account-dropdown a:focus-visible,.hdr-account-dropdown button:focus-visible { outline: 2px solid var(--gold3, #a7834b); outline-offset: 2px; }
+.hdr-account-dropdown .hdr-account-signout { border-top: 1px solid var(--line); color: #8e5148; }
 .hdr-account-dropdown a,.hdr-account-dropdown button { display: block; width: 100%; padding: 10px 16px; border: 0; background: transparent; color: var(--navy); text-align: left; font: inherit; text-decoration: none; cursor: pointer; }
 .hdr-account-dropdown a:hover,.hdr-account-dropdown button:hover { background: #f6f4f0; }
 @media (max-width: 600px) {
@@ -726,3 +737,11 @@
 .cpn-list li b { color: var(--navy); letter-spacing: .04em; }
 .cpn-list li small { display: block; margin-top: 3px; color: var(--mute); font-size: 12px; }
 .cpn-list li .btn { flex: 0 0 auto; min-height: 36px; padding: 6px 14px; }
+
+/* Checkout: saved address choice */
+.ck-addresses { display: grid; gap: 8px; margin: 12px 0; padding: 0; border: 0; }
+.ck-addresses legend { margin-bottom: 8px; color: var(--navy); font-weight: 600; font-size: 13px; }
+.ck-address { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.ck-address.is-selected { border-color: var(--gold3, #a7834b); background: #fbf8f2; }
+.ck-address input { margin-top: 3px; accent-color: var(--navy); }
+.ck-address input:focus-visible { outline: 2px solid var(--gold3, #a7834b); outline-offset: 2px; }

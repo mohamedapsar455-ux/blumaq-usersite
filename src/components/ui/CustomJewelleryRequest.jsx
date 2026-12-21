@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronDown, X } from 'lucide-react';
 import api from '@/api/client';
+import { enquiryPath } from '@/api/siteRequests';
 import { assetUrl } from '@/utils/assets';
 import useUiStore from '@/stores/uiStore';
 import './CustomJewelleryRequest.css';
@@ -106,7 +107,7 @@ export default function CustomJewelleryRequest() {
     const message = `Custom jewellery request\n${selections.join('\n')}`.slice(0, 2000);
     setBusy(true); setError('');
     try {
-      await api.post('/enquiries/general', {
+      await api.post(enquiryPath('general'), {
         name: get('customerName'), phone: get('customerPhone'), email: get('customerEmail'),
         location: get('city'), message, source: 'custom_jewellery', sample: sampleImage ? sampleImage.split(',')[1] : undefined,
       }, { timeout: 30000 });
