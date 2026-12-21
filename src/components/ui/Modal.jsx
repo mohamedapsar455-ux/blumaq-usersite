@@ -2,7 +2,7 @@ import { defaultColour, defaultPurity } from '@/utils/purity';
 import { useEffect, useRef, useState } from 'react';
 import Customization from './Customization';
 import CustomJewelleryRequest from './CustomJewelleryRequest';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
 import { assetUrl } from '@/utils/assets';
@@ -25,9 +25,12 @@ export default function Modal() {
   const panelRef = useRef(null);
   const videoRef = useRef(null);
   const [videoState, setVideoState] = useState('loading');
+  const location = useLocation();
+  const resetToken = new URLSearchParams(location.search).get('resetToken');
+  const activeModal = resetToken ? 'reset' : modal;
 
   useEffect(() => {
-    if (!modal) return;
+    if (!activeModal) return;
     const lenis = getLenis();
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -36,7 +39,7 @@ export default function Modal() {
       document.body.style.overflow = oldOverflow;
       lenis?.start();
     };
-  }, [modal]);
+  }, [activeModal]);
 
   useEffect(() => {
     function onKey(e) { if (e.key === 'Escape') closeModal(); }
@@ -45,16 +48,16 @@ export default function Modal() {
   }, [closeModal]);
 
   useEffect(() => {
-    if (modal !== 'video') return;
+    if (activeModal !== 'video') return;
     setVideoState('loading');
     const video = videoRef.current;
     if (!video) return;
     video.play().catch(() => setVideoState('ready'));
-  }, [modal, modalData?.video]);
+  }, [activeModal, modalData?.video]);
 
-  if (!modal) return null;
+  if (!activeModal) return null;
 
-  if (modal === 'video') {
+  if (activeModal === 'video') {
     return (
       <>
         <div className="ov open" onClick={closeModal} />
@@ -81,23 +84,23 @@ export default function Modal() {
     );
   }
 
-  const wide = ['wish', 'sizer', 'quickview', 'custom'].includes(modal);
+  const wide = ['wish', 'sizer', 'quickview', 'custom'].includes(activeModal);
 
   return (
     <>
       <div className="ov open" onClick={closeModal} />
-      <div className={`modal open pan-${modal}${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={modalTitle(modal, modalData)} ref={panelRef}>
+      <div className={`modal open pan-${activeModal}${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={modalTitle(activeModal, modalData)} ref={panelRef}>
         <div className="mh">
           <div>
-            <h3>{modalTitle(modal, modalData)}</h3>
-            {modal === 'vcall' && <small>Free, no obligation &mdash; see any design before you buy</small>}
+            <h3>{modalTitle(activeModal, modalData)}</h3>
+            {activeModal === 'vcall' && <small>Free, no obligation &mdash; see any design before you buy</small>}
           </div>
           <button className="mx" onClick={closeModal} aria-label="Close">
             <Icon name="x" />
           </button>
         </div>
         <div className="mb" data-lenis-prevent="">
-          <ModalContent modal={modal} data={modalData} />
+          <ModalContent modal={activeModal} data={activeModal === 'reset' ? { token: resetToken } : modalData} />
         </div>
       </div>
     </>
@@ -108,6 +111,8 @@ function modalTitle(name, data) {
   if (name === 'custom' && data?.mode === 'bespoke' && data.popupHeading) return data.popupHeading;
   const titles = {
     login: 'Account',
+    forgot: 'Forgot password',
+    reset: 'Create a new password',
     wish: 'Wishlist',
     custom: 'Customize your Diamond Jewellery',
     vcall: 'Book an appointment',
@@ -126,6 +131,8 @@ function ModalContent({ modal, data }) {
   switch (modal) {
     case 'wish': return <WishlistPanel />;
     case 'login': return <LoginPanel />;
+    case 'forgot': return <ForgotPasswordPanel email={data?.email || ''} />;
+    case 'reset': return <ResetPasswordPanel token={data?.token || ''} />;
     case 'custom': return data?.mode === 'bespoke' ? <CustomJewelleryRequest /> : <Customization data={data} />;
     case 'vcall': return <AppointmentPanel data={data} />;
     case 'sizer': return <RingSizerPanel />;
@@ -228,6 +235,7 @@ function WishlistPanel() {
 function LoginPanel() {
   const navigate = useNavigate();
   const closeModal = useUiStore((s) => s.closeModal);
+  const openModal = useUiStore((s) => s.openModal);
   const showToast = useUiStore((s) => s.showToast);
   const syncWishlist = useWishlistStore((s) => s.syncRemote);
   const [register, setRegister] = useState(false);
@@ -317,6 +325,7 @@ function LoginPanel() {
         </>}
         <ModalField name="password" label="Password *" type="password" placeholder={register ? 'At least 8 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} minLength={register ? 8 : undefined} required />
         {register && <ModalField name="confirm-password" label="Confirm password *" type="password" placeholder="Re-enter your password" value={values.confirmPassword} onChange={(e) => setValues({ ...values, confirmPassword: e.target.value })} required />}
+        {!register && <button className="account-forgot-link" type="button" onClick={() => openModal('forgot', { email: values.email })}>Forgot password?</button>}
         {error && <div className="er" role="alert">{error}</div>}
         <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
         <button className="btn line bl" type="button" style={{ marginTop: 8 }} onClick={() => { setRegister(!register); setError(''); }}>{register ? 'Already registered? Sign in' : 'Create an account'}</button>
@@ -326,6 +335,66 @@ function LoginPanel() {
       </form>
     </div>
   );
+}
+
+function ForgotPasswordPanel({ email: initialEmail = '' }) {
+  const openModal = useUiStore((s) => s.openModal);
+  const [email, setEmail] = useState(initialEmail);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
+  async function submit(event) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const response = await api.post('/customer/forgot-password', { email: email.trim() });
+      setSent(true);
+      setError(response.data?.data?.message || 'If an account exists for this email, a password reset link has been sent.');
+    } catch (err) {
+      setError(err?.response?.data?.error?.message || 'Unable to send a reset link right now. Please try again later.');
+    } finally { setBusy(false); }
+  }
+  return <div style={{ padding: 16 }}>
+    <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Enter the email address on your account. We will send a one-time reset link that expires in 30 minutes.</p>
+    <form noValidate onSubmit={submit}>
+      <ModalField name="reset-email" label="Email *" type="email" placeholder="you@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+      {error && <div className={sent ? 'account-reset-success' : 'er'} role={sent ? 'status' : 'alert'}>{error}</div>}
+      {!sent && <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>}
+      <button className="btn line bl" type="button" style={{ marginTop: 8 }} onClick={() => openModal('login', { email })}>Back to sign in</button>
+    </form>
+  </div>;
+}
+
+function ResetPasswordPanel({ token }) {
+  const navigate = useNavigate();
+  const closeModal = useUiStore((s) => s.closeModal);
+  const showToast = useUiStore((s) => s.showToast);
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function submit(event) {
+    event.preventDefault(); setError('');
+    if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+    if (password !== confirm) { setError('Passwords do not match.'); return; }
+    setBusy(true);
+    try {
+      await api.post('/customer/reset-password', { token, newPassword: password });
+      closeModal(); navigate('/account', { replace: true }); showToast('Password updated. Please sign in.');
+      openModalLogin();
+    } catch (err) {
+      setError(err?.response?.data?.error?.message || 'This reset link is invalid or expired. Request a new one.');
+    } finally { setBusy(false); }
+  }
+  function openModalLogin() { useUiStore.getState().openModal('login'); }
+  return <div style={{ padding: 16 }}>
+    <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Choose a new password with at least 8 characters.</p>
+    <form noValidate onSubmit={submit}>
+      <ModalField name="new-password" label="New password *" type="password" placeholder="At least 8 characters" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required />
+      <ModalField name="confirm-new-password" label="Confirm password *" type="password" placeholder="Re-enter your password" value={confirm} onChange={(event) => setConfirm(event.target.value)} minLength={8} required />
+      {error && <div className="er" role="alert">{error}</div>}
+      <button className="btn navy bl" type="submit" disabled={busy || !token}>{busy ? 'Updating…' : 'Update password'}</button>
+    </form>
+  </div>;
 }
 
 /* ---------- Appointments ---------- */
