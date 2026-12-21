@@ -3,7 +3,7 @@ import stat
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'blumaq-usersite-HOSTINGER-VITE-ACCOUNT-FIX-2026-12-21-1430.zip'
+OUTPUT = ROOT / 'blumaq-usersite-HOSTINGER-ACCOUNT-PASSWORD8-DASHBOARD-2026-12-21.zip'
 FILES = ('package.json', 'package-lock.json', 'vite.config.js', 'index.html', '.env.production', 'README.md')
 DIRECTORIES = ('src', 'public')
 

@@ -4,6 +4,7 @@ import useUiStore from '@/stores/uiStore';
 import { storage } from '@/utils/storage';
 import { formatPrice } from '@/utils/format';
 import { useSearchParams } from 'react-router-dom';
+import { LogOut, ReceiptText, Route, UserRound } from 'lucide-react';
 
 const emptyAddress = { label: '', name: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '', country: 'India', isDefault: false };
 
@@ -191,10 +192,10 @@ export default function AccountPage() {
     <div className="account-layout">
       <aside className="account-sidebar">
         <nav className="account-tabs" aria-label="Account sections">
-          {[['profile', 'Profile Info'], ['orders', 'My Order'], ['tracking', 'Track Order']].map(([key, label]) =>
-            <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setSearchParams(key === 'profile' ? {} : { tab: key }); setViewOrder(null); }}><span className="account-nav-icon" aria-hidden="true" />{label}{key === 'orders' && <span className="account-order-count">{orders.length}</span>}</button>
+          {[['profile', 'Profile Info', UserRound], ['orders', 'My Order', ReceiptText], ['tracking', 'Track Order', Route]].map(([key, label, Icon]) =>
+            <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setSearchParams(key === 'profile' ? {} : { tab: key }); setViewOrder(null); }}><Icon className="account-nav-icon" aria-hidden="true" />{label}{key === 'orders' && <span className="account-order-count">{orders.length}</span>}</button>
           )}
-          <button type="button" className="account-signout" onClick={signOut}><span className="account-nav-icon" aria-hidden="true" />Logout</button>
+          <button type="button" className="account-signout" onClick={signOut}><LogOut className="account-nav-icon" aria-hidden="true" />Logout</button>
         </nav>
       </aside>
       <div className="account-content">
