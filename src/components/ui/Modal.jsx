@@ -245,7 +245,7 @@ function LoginPanel() {
     if (register && !/^[6-9]\d{9}$/.test(mobile)) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
     if (register && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
     if (!values.password) { setError('Enter your password.'); return; }
-    if (register && values.password.length < 10) { setError('Password must be at least 10 characters.'); return; }
+    if (register && values.password.length < 8) { setError('Password must be at least 8 characters.'); return; }
     if (register && values.password !== values.confirmPassword) { setError('Passwords do not match.'); return; }
     setError(''); setBusy(true);
     try {
@@ -289,7 +289,7 @@ function LoginPanel() {
       } catch { /* Preserve local items if the account cart cannot be reloaded. */ }
       await syncWishlist();
       closeModal();
-      navigate('/account');
+      navigate('/');
       showToast(register ? 'Your account is ready' : 'You are logged in');
     } catch (err) {
       const code = err?.response?.data?.error?.code;
@@ -315,7 +315,7 @@ function LoginPanel() {
           <ModalField name="pan" label="PAN card number *" type="text" placeholder="ABCDE1234F" value={values.pan} onChange={(e) => setValues({ ...values, pan: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) })} maxLength={10} autoCapitalize="characters" required />
           <small className="account-pan-note">Your PAN is stored as a one-way secure hash and is not shown in your account.</small>
         </>}
-        <ModalField name="password" label="Password *" type="password" placeholder={register ? 'At least 10 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} required />
+        <ModalField name="password" label="Password *" type="password" placeholder={register ? 'At least 8 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} minLength={register ? 8 : undefined} required />
         {register && <ModalField name="confirm-password" label="Confirm password *" type="password" placeholder="Re-enter your password" value={values.confirmPassword} onChange={(e) => setValues({ ...values, confirmPassword: e.target.value })} required />}
         {error && <div className="er" role="alert">{error}</div>}
         <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>

@@ -12,6 +12,7 @@ export const storage = {
   set(key, value) {
     try {
       localStorage.setItem(PREFIX + key, JSON.stringify(value));
+      if (key === 'user' && typeof window !== 'undefined') window.dispatchEvent(new Event('blumaq-user-change'));
     } catch { /* quota exceeded — silent */ }
   },
 };

@@ -73,7 +73,7 @@ function PasswordChangeSection() {
   const submit = async (event) => {
     event.preventDefault(); setMessage(''); setIsError(false);
     if (newPassword !== confirm) { setMessage('Passwords do not match.'); setIsError(true); return; }
-    if (newPassword.length < 10) { setMessage('New password must be at least 10 characters.'); setIsError(true); return; }
+    if (newPassword.length < 8) { setMessage('New password must be at least 8 characters.'); setIsError(true); return; }
     setBusy(true);
     try {
       await api.post('/customer/change-password', { currentPassword, newPassword });
@@ -88,8 +88,8 @@ function PasswordChangeSection() {
     {message && <p role={isError ? 'alert' : 'status'}>{message}</p>}
     <form className="account-form" onSubmit={submit}>
       <label>Current password<input type="password" required minLength={1} maxLength={200} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></label>
-      <label>New password<input type="password" required minLength={10} maxLength={200} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></label>
-      <label>Confirm new password<input type="password" required minLength={10} maxLength={200} value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
+      <label>New password<input type="password" required minLength={8} maxLength={200} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></label>
+      <label>Confirm new password<input type="password" required minLength={8} maxLength={200} value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
       <button className="btn navy" disabled={busy}>{busy ? 'Changing…' : 'Change password'}</button>
     </form>
   </section>;
@@ -183,15 +183,18 @@ export default function AccountPage() {
   return <main className="wrap account-dashboard">
     <header className="account-dashboard-head">
       <div><p className="account-kicker">BLUMAQ DIAMONDS</p><h1>My Account</h1><p>Manage your profile and orders.</p></div>
-      <button className="btn line" onClick={signOut}>Sign out</button>
     </header>
-    <nav className="account-tabs" aria-label="Account sections">
-      {[['profile', 'Profile Info'], ['orders', 'My Orders'], ['tracking', 'Track Orders']].map(([key, label]) =>
-        <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setActiveTab(key); setViewOrder(null); }}>{label}{key === 'orders' && <span>{orders.length}</span>}</button>
-      )}
-    </nav>
     {message && <p className="account-message" role="status">{message}</p>}
-
+    <div className="account-layout">
+      <aside className="account-sidebar">
+        <nav className="account-tabs" aria-label="Account sections">
+          {[['profile', '♙', 'Profile Info'], ['orders', '▤', 'My Order'], ['tracking', '↗', 'Track Order']].map(([key, icon, label]) =>
+            <button type="button" key={key} className={activeTab === key ? 'is-active' : ''} aria-current={activeTab === key ? 'page' : undefined} onClick={() => { setActiveTab(key); setViewOrder(null); }}><span className="account-nav-icon" aria-hidden="true">{icon}</span>{label}{key === 'orders' && <span className="account-order-count">{orders.length}</span>}</button>
+          )}
+          <button type="button" className="account-signout" onClick={signOut}><span className="account-nav-icon" aria-hidden="true">↪</span>Logout</button>
+        </nav>
+      </aside>
+      <div className="account-content">
     {activeTab === 'profile' && <div className="account-panel-stack">
       <section className="ccard account-profile-card">
         <div className="account-profile-hero"><div className="account-avatar" aria-hidden="true">{initials}</div><div><p className="account-kicker">PROFILE INFO</p><h2>{profile.name}</h2><p>{profile.email}</p></div></div>
@@ -242,5 +245,7 @@ export default function AccountPage() {
           {order.shipment?.trackingUrl && <a className="account-track-link" href={order.shipment.trackingUrl} target="_blank" rel="noopener noreferrer">Track with carrier ↗</a>}
         </article>)}</div> : <div className="account-empty"><h3>No orders to track</h3><p>Your delivery updates will appear here.</p></div>}
       </section>)}
+      </div>
+    </div>
   </main>;
 }
