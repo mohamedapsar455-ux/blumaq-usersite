@@ -3,7 +3,7 @@ import stat
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'blumaq-USER-SITE-VITE-delicate-azure-account-refresh-2026-12-21.zip'
+OUTPUT = ROOT / 'blumaq-USER-SITE-VITE-FORGOT-PASSWORD-2026-12-21.zip'
 FILES = ('package.json', 'package-lock.json', 'vite.config.js', 'index.html', '.env.production', 'README.md')
 DIRECTORIES = ('src', 'public')
 
