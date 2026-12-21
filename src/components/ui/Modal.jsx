@@ -294,7 +294,7 @@ function LoginPanel() {
     } catch (err) {
       const code = err?.response?.data?.error?.code;
       setError(code === 'INVALID_CREDENTIALS' ? 'Incorrect email or password.'
-        : err?.response?.status === 429 ? 'Too many attempts. Please wait a few minutes and try again.'
+        : err?.response?.status === 429 ? (err.response.data?.error?.message || 'Too many attempts. Please wait a few minutes and try again.')
         : !err?.response ? 'Could not reach the server. Check your connection and try again.'
         : err.response.data?.error?.message || 'Unable to sign in.');
     }
