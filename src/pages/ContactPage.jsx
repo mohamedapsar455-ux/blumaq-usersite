@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 import { Counter } from '@/components/home/UspCounters';
 import api from '@/api/client';
+import { isValidIndianMobile, normalizeIndianMobile, MOBILE_ERROR } from '@/utils/phone';
 import { enquiryPath } from '@/api/siteRequests';
 import { mapEmbedUrl, telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 
@@ -30,7 +31,7 @@ export default function ContactPage() {
 
     const errs = {};
     if (!v('name')) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a 10-digit mobile';
+    if (!isValidIndianMobile(normalizeIndianMobile(v('mobile')))) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
     if (!v('loc')) errs.loc = 'Location is required';
     setErrors(errs);
@@ -43,7 +44,7 @@ export default function ContactPage() {
     setSubmittedMsg(msg);
     setSubmitting(true); setSubmitError('');
     try {
-      await api.post(enquiryPath('general'), { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: v('msg'), source: 'contact' });
+      await api.post(enquiryPath('general'), { name: v('name'), phone: normalizeIndianMobile(v('mobile')), email: v('email'), location: v('loc'), message: v('msg'), source: 'contact' });
       setSubmitted(true);
       e.target.reset();
     } catch (error) {

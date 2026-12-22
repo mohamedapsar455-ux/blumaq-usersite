@@ -11,6 +11,7 @@ import useWishlistStore from '@/stores/wishlistStore';
 import useCartStore from '@/stores/cartStore';
 import { storage } from '@/utils/storage';
 import api from '@/api/client';
+import { isValidIndianMobile, normalizeIndianMobile, MOBILE_ERROR } from '@/utils/phone';
 import { enquiryPath } from '@/api/siteRequests';
 import StatusRedirect from './StatusRedirect';
 import { getLenis } from '@/hooks/useLenis';
@@ -474,7 +475,7 @@ function AppointmentPanel({ data }) {
     const invalid = {};
     if (!time || slotPassed(date, time)) invalid.time = 'Choose a future time';
     if (!name) invalid.name = 'Name is required';
-    if (!/^\d{10}$/.test(mobile)) invalid.mobile = 'Enter a 10-digit mobile number';
+    if (!isValidIndianMobile(normalizeIndianMobile(mobile))) invalid.mobile = MOBILE_ERROR;
     setErrors(invalid);
     if (Object.keys(invalid).length) return;
 
@@ -488,7 +489,7 @@ function AppointmentPanel({ data }) {
     setSubmitting(true); setSubmitError('');
     try {
       await api.post(enquiryPath('appointment'), {
-        name, phone: mobile, mode: virtual ? 'virtual' : 'in_store', ...(virtual ? { channel } : {}),
+        name, phone: normalizeIndianMobile(mobile), mode: virtual ? 'virtual' : 'in_store', ...(virtual ? { channel } : {}),
         date, time, ...(data?.code ? { productCode: data.code } : {}),
       });
       setBooked({ name: name.split(' ')[0], mobile, message, when: (() => { const day = dates.find(item => item.iso === date); return `${day ? `${day.weekday} ${day.number} ${day.month}` : date} at ${time}`; })() });
@@ -673,7 +674,7 @@ function EnquiryPanel({ data }) {
     const v = (n) => (fd.get(n) || '').trim();
     const errs = {};
     if (!v('name')) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a valid mobile';
+    if (!isValidIndianMobile(normalizeIndianMobile(v('mobile')))) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
     if (!v('loc')) errs.loc = 'Location is required';
     setErrors(errs);
@@ -683,7 +684,7 @@ function EnquiryPanel({ data }) {
     const msg = `Hi Blumaq Diamonds, I would like to enquire${productInfo}.\nName: ${v('name')}\nMobile: ${v('mobile')}\nEmail: ${v('email')}\nLocation: ${v('loc')}`;
     setSubmitting(true); setSubmitError('');
     try {
-      const body = { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: data?.message || '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
+      const body = { name: v('name'), phone: normalizeIndianMobile(v('mobile')), email: v('email'), location: v('loc'), message: data?.message || '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
       if (data?.code) {
         await api.post(enquiryPath('product'), { ...body, productCode: data.code, source: 'product_enquiry' });
       } else {

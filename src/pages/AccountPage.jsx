@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/api/client';
+import { isValidIndianMobile, normalizeIndianMobile, MOBILE_ERROR } from '@/utils/phone';
 import useUiStore from '@/stores/uiStore';
 import { storage } from '@/utils/storage';
 import { formatPrice } from '@/utils/format';
@@ -153,9 +154,10 @@ function AddressBook({ addresses, setAddresses, setMessage }) {
   const saveAddress = async (event) => {
     event.preventDefault(); setError(''); setMessage('');
     if (/^india$/i.test(form.country.trim()) && !/^\d{6}$/.test(form.pincode.trim())) { setError('Enter a 6-digit PIN code.'); return; }
+    if (!isValidIndianMobile(normalizeIndianMobile(form.phone))) { setError(`${MOBILE_ERROR}.`); return; }
     setBusy(true);
     try {
-      const body = Object.fromEntries(Object.entries(form).filter(([key, value]) => key === 'isDefault' || String(value).trim() !== ''));
+      const body = Object.fromEntries(Object.entries({ ...form, phone: normalizeIndianMobile(form.phone) }).filter(([key, value]) => key === 'isDefault' || String(value).trim() !== ''));
       const response = editing ? await api.put(`/customer/addresses/${editing}`, body) : await api.post('/customer/addresses', body);
       const saved = response.data.data;
       setAddresses((current) => {
@@ -200,7 +202,8 @@ function AddressBook({ addresses, setAddresses, setMessage }) {
       {[['label', 'Label (e.g. Home)'], ['name', 'Recipient name'], ['phone', 'Phone'], ['line1', 'Address line 1'], ['line2', 'Address line 2'], ['city', 'City'], ['state', 'State'], ['pincode', 'PIN code'], ['country', 'Country']].map(([key, label]) =>
         <label key={key}>{label}<input required={!['label', 'line2'].includes(key)} type={key === 'phone' ? 'tel' : 'text'} inputMode={['phone', 'pincode'].includes(key) ? 'numeric' : undefined}
           autoComplete={{ name: 'name', phone: 'tel', line1: 'address-line1', line2: 'address-line2', city: 'address-level2', state: 'address-level1', pincode: 'postal-code', country: 'country-name' }[key]}
-          maxLength={key.startsWith('line') ? 200 : key === 'label' ? 40 : 120} value={form[key] || ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></label>
+          pattern={key === 'phone' ? '[6-9][0-9]{9}' : undefined} title={key === 'phone' ? MOBILE_ERROR : undefined}
+          maxLength={key === 'phone' ? 10 : key.startsWith('line') ? 200 : key === 'label' ? 40 : 120} value={key === 'phone' ? normalizeIndianMobile(form[key]) : form[key] || ''} onChange={(e) => setForm({ ...form, [key]: key === 'phone' ? normalizeIndianMobile(e.target.value) : e.target.value })} /></label>
       )}
       <label className="check-row"><input type="checkbox" checked={form.isDefault} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} />Set as default</label>
       <button className="btn navy" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save address' : 'Add address'}</button>

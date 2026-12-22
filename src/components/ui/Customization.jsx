@@ -116,7 +116,7 @@ export default function Customization({ data }) {
       }}>Remove sample</button>}
       <h4>Contact details</h4>
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} pattern=".*\S.*" /></label>
-      <label>Mobile number<input name="phone" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10-digit number" required pattern="[0-9]{10}" /></label>
+      <label>Mobile number<input name="phone" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10-digit number" required pattern="[6-9][0-9]{9}" maxLength={10} title="Enter a valid 10-digit Indian mobile number" /></label>
       <label>Email<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>
       <label>City<input name="city" autoComplete="address-level2" required maxLength={120} pattern=".*\S.*" /></label>
       <label className="design-advance">
