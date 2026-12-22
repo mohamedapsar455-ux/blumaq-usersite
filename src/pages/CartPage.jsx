@@ -134,6 +134,15 @@ export default function CartPage() {
         const diamondQuality = row.diamondQuality || 'EF-VVS';
         return { k: `${code}|${pur}|${size}|${col}|${diamondQuality}`, c: code, pur, size, col, diamondQuality, q: row.qty || 1 };
       });
+      if (storage.get('cartExplicitlyCleared', false)) {
+        if (remote.length) {
+          // A store visit or cancelled payment explicitly emptied this browser's cart.
+          // Finish clearing the remote copy instead of hydrating stale items back in.
+          api.put('/customer/cart', { items: [] }).then(() => storage.set('cartExplicitlyCleared', false)).catch(() => {});
+        } else storage.set('cartExplicitlyCleared', false);
+        cartHydrated.current = true;
+        return;
+      }
       const local = useCartStore.getState().items;
       const combined = new Map(local.map((item) => [item.k, item]));
       remote.forEach((item) => {
@@ -183,6 +192,7 @@ export default function CartPage() {
           sync.pending = null;
           try {
             await api.put('/customer/cart', { items: pending });
+            if (pending.length === 0) storage.set('cartExplicitlyCleared', false);
             setCartSyncError('');
           } catch (error) {
             // CART_SESSION_REQUIRED: the browser blocked the API's guest-cart cookie (e.g. Incognito blocks

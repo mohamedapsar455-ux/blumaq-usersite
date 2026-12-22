@@ -15,6 +15,7 @@ function normalizeCartItem(item) {
 
 const initialItems = storage.get('cart', []).filter((item) => item?.c).map(normalizeCartItem);
 storage.set('cart', initialItems);
+const EXPLICIT_CART_CLEAR = 'cartExplicitlyCleared';
 
 const useCartStore = create((set, get) => ({
   items: initialItems,
@@ -22,6 +23,7 @@ const useCartStore = create((set, get) => ({
   replaceItems(items) {
     const safe = Array.isArray(items) ? items.filter((item) => item?.c).map(normalizeCartItem) : [];
     storage.set('cart', safe);
+    storage.set(EXPLICIT_CART_CLEAR, safe.length === 0);
     set({ items: safe });
   },
 
@@ -38,6 +40,7 @@ const useCartStore = create((set, get) => ({
         items.push(item);
       }
       storage.set('cart', items);
+      storage.set(EXPLICIT_CART_CLEAR, false);
       return { items };
     });
   },
@@ -48,6 +51,7 @@ const useCartStore = create((set, get) => ({
         ? state.items.filter((i) => i.k !== key)
         : state.items.map((i) => (i.k === key ? { ...i, q: qty } : i));
       storage.set('cart', items);
+      storage.set(EXPLICIT_CART_CLEAR, items.length === 0);
       return { items };
     });
   },
@@ -56,12 +60,14 @@ const useCartStore = create((set, get) => ({
     set((state) => {
       const items = state.items.filter((i) => i.k !== key);
       storage.set('cart', items);
+      storage.set(EXPLICIT_CART_CLEAR, items.length === 0);
       return { items };
     });
   },
 
   clearCart() {
     storage.set('cart', []);
+    storage.set(EXPLICIT_CART_CLEAR, true);
     set({ items: [] });
   },
 
