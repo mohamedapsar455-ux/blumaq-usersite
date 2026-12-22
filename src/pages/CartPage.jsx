@@ -12,6 +12,7 @@ import CheckoutHeader from '@/components/layout/CheckoutHeader';
 import { telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 import { fitPurity } from '@/utils/purity';
 import StatusRedirect from '@/components/ui/StatusRedirect';
+import { isValidIndianMobile, normalizeIndianMobile, MOBILE_ERROR } from '@/utils/phone';
 
 
 // Asks the server whether the order is paid (it checks Razorpay itself). Resolves to the status, or ''.
@@ -286,7 +287,7 @@ export default function CartPage() {
   function validateAddr(values) {
     const errs = {};
     if (!values.name?.trim()) errs.name = 'Name is required';
-    if (!/^[6-9]\d{9}$/.test(values.mobile?.trim() || '')) errs.mobile = 'Enter a valid 10-digit mobile';
+    if (!isValidIndianMobile(normalizeIndianMobile(values.mobile))) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
     // Store pickup and a chosen saved address need no typed address.
     if (!values.store && !values.addressId) {
@@ -768,7 +769,7 @@ function DeliveryStep({ addr, errors, onSubmit, account, selectedAddressId, onSe
       <form id="adf" key={account.status} className="sum" noValidate onSubmit={onSubmit}>
         <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name || profile.name} error={errors.name} autoComplete="name" />
         <div className="g2">
-          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={addr.mobile || String(profile.phone || '').replace(/\D/g, '').slice(-10)} error={errors.mobile} inputMode="numeric" autoComplete="tel-national" />
+          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={addr.mobile || normalizeIndianMobile(profile.phone)} error={errors.mobile} inputMode="numeric" autoComplete="tel-national" />
           <Field name="email" label="Email *" type="email" placeholder="you@email.com" defaultValue={addr.email || profile.email} error={errors.email} autoComplete="email" />
         </div>
         <label className="chk">
@@ -828,6 +829,10 @@ function Field({ name, label, type, placeholder, defaultValue, error, prefix, in
           defaultValue={defaultValue || ''}
           inputMode={inputMode}
           autoComplete={autoComplete}
+          maxLength={name === 'mobile' ? 10 : undefined}
+          pattern={name === 'mobile' ? '[6-9][0-9]{9}' : undefined}
+          title={name === 'mobile' ? MOBILE_ERROR : undefined}
+          onChange={name === 'mobile' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? `f-${name}-error` : undefined}
         />

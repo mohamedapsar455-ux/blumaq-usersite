@@ -2,6 +2,7 @@ import { useState } from 'react';
 import api from '@/api/client';
 import { enquiryPath } from '@/api/siteRequests';
 import useUiStore from '@/stores/uiStore';
+import { isValidIndianMobile, normalizeIndianMobile, MOBILE_ERROR } from '@/utils/phone';
 import './Customization.css';
 
 async function sampleImage(file) {
@@ -41,6 +42,7 @@ export default function Customization({ data }) {
     if (busy) return;
     const fields = new FormData(event.currentTarget);
     const value = key => fields.get(key)?.trim();
+    if (!isValidIndianMobile(normalizeIndianMobile(value('phone')))) { setError(`${MOBILE_ERROR}.`); return; }
     setBusy(true);
     setError('');
     try {
@@ -54,7 +56,7 @@ export default function Customization({ data }) {
         fields.has('advance') ? 'Send online advance payment link after quote approval' : 'Quote only',
       ].filter(Boolean).join(' | ');
       await api.post(enquiryPath('product'), {
-        productCode: data.code, name: value('name'), phone: value('phone'),
+        productCode: data.code, name: value('name'), phone: normalizeIndianMobile(value('phone')),
         email: value('email'), location: value('city'), message, sample, source: 'customization',
       }, { timeout: 30000 });
       setDone(true);
@@ -116,7 +118,7 @@ export default function Customization({ data }) {
       }}>Remove sample</button>}
       <h4>Contact details</h4>
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} pattern=".*\S.*" /></label>
-      <label>Mobile number<input name="phone" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10-digit number" required pattern="[6-9][0-9]{9}" maxLength={10} title="Enter a valid 10-digit Indian mobile number" /></label>
+      <label>Mobile number<input name="phone" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="10-digit number" required pattern="[6-9][0-9]{9}" maxLength={10} title={MOBILE_ERROR} onChange={(event) => { event.target.value = normalizeIndianMobile(event.target.value); }} /></label>
       <label>Email<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>
       <label>City<input name="city" autoComplete="address-level2" required maxLength={120} pattern=".*\S.*" /></label>
       <label className="design-advance">

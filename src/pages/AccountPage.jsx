@@ -235,18 +235,20 @@ export default function AccountPage() {
       const accountProfile = account.data.data;
       const [firstName = '', ...restName] = String(accountProfile.name || '').trim().split(/\s+/);
       setProfile(accountProfile); setAddresses(accountProfile.addresses || []); setOrders(orderList.data.data || []);
-      setProfileForm({ firstName, lastName: restName.join(' '), phone: String(accountProfile.phone || '').replace(/\D/g, '').slice(-10) }); setStatus('ready');
+      setProfileForm({ firstName, lastName: restName.join(' '), phone: normalizeIndianMobile(accountProfile.phone) }); setStatus('ready');
     } catch (err) { setStatus(err?.response?.status === 401 ? 'signed-out' : 'error'); setError(errorText(err, 'Unable to load your account.')); }
   }, []);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load, modal]);
 
   const saveProfile = async (event) => {
     event.preventDefault(); setBusy(true); setMessage('');
+    if (!isValidIndianMobile(normalizeIndianMobile(profileForm.phone))) { setMessage(`${MOBILE_ERROR}.`); setBusy(false); return; }
     try {
       const fullName = `${profileForm.firstName.trim()} ${profileForm.lastName.trim()}`.trim();
-      const response = await api.put('/customer/profile', { name: fullName, phone: profileForm.phone });
+      const phone = normalizeIndianMobile(profileForm.phone);
+      const response = await api.put('/customer/profile', { name: fullName, phone });
       setProfile((current) => ({ ...current, ...response.data.data }));
-      storage.set('user', { id: profile._id, name: fullName, email: profile.email, m: profileForm.phone });
+      storage.set('user', { id: profile._id, name: fullName, email: profile.email, m: phone });
       setMessage('Profile saved.');
     } catch (err) { setMessage(errorText(err, 'Unable to save profile.')); }
     finally { setBusy(false); }
@@ -300,7 +302,7 @@ export default function AccountPage() {
         <form className="account-form account-profile-form" onSubmit={saveProfile}>
           <label>First name<input required maxLength={80} autoComplete="given-name" value={profileForm.firstName} onChange={(e) => setProfileForm({ ...profileForm, firstName: e.target.value })} /></label>
           <label>Last name<input required maxLength={80} autoComplete="family-name" value={profileForm.lastName} onChange={(e) => setProfileForm({ ...profileForm, lastName: e.target.value })} /></label>
-          <label>Phone number<input type="tel" required inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} /></label>
+          <label>Phone number<input type="tel" required inputMode="numeric" autoComplete="tel-national" pattern="[6-9][0-9]{9}" title={MOBILE_ERROR} minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: normalizeIndianMobile(e.target.value) })} /></label>
           <label>Email<input type="email" disabled value={profile.email || ''} /></label>
           <p className="account-pan-status">PAN: {profile.panOnFile ? 'on file (stored securely, not shown)' : 'not on file — contact the store if you need to add it'}</p>
           <button className="btn navy" disabled={busy}>{busy ? 'Saving…' : 'Update profile'}</button>

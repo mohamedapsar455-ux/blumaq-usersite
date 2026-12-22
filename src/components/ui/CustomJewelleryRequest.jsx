@@ -84,7 +84,7 @@ export default function CustomJewelleryRequest() {
   function renderText(item, key, type = 'text', placeholder = item.placeholder) {
     return <label className="custom-request-field" htmlFor={`custom-${key}`} key={key}>
       <span>{item.label || key}</span>
-      <input {...inputProps(item, key)} type={type} placeholder={placeholder || ''} inputMode={key === 'customerPhone' ? 'numeric' : undefined} pattern={key === 'customerPhone' ? '[6-9][0-9]{9}' : undefined} title={key === 'customerPhone' ? MOBILE_ERROR : undefined} maxLength={key === 'customerPhone' ? 10 : undefined} autoComplete={key === 'customerName' ? 'name' : key === 'customerEmail' ? 'email' : key === 'customerPhone' ? 'tel-national' : undefined} />
+      <input {...inputProps(item, key)} type={type} placeholder={placeholder || ''} inputMode={key === 'customerPhone' ? 'numeric' : undefined} pattern={key === 'customerPhone' ? '[6-9][0-9]{9}' : undefined} title={key === 'customerPhone' ? MOBILE_ERROR : undefined} maxLength={key === 'customerPhone' ? 10 : undefined} onChange={key === 'customerPhone' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined} autoComplete={key === 'customerName' ? 'name' : key === 'customerEmail' ? 'email' : key === 'customerPhone' ? 'tel-national' : undefined} />
       {item.helperText && <small id={`custom-help-${key}`}>{item.helperText}</small>}
     </label>;
   }

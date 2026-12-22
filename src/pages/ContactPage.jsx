@@ -178,7 +178,7 @@ function ContactField({ name, label, type, placeholder, prefix, inputMode, error
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} maxLength={type === 'tel' ? 10 : undefined} pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined} title={type === 'tel' ? MOBILE_ERROR : undefined} onChange={type === 'tel' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined} />
         )}
       </div>
       {error && <div className="er">{error}</div>}

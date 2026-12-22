@@ -259,7 +259,7 @@ function LoginPanel({ data }) {
     const pan = values.pan.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     if (register && (!values.firstName.trim() || !values.lastName.trim())) { setError('Enter your first and last name.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Enter a valid email address.'); return; }
-    if (register && !/^[6-9]\d{9}$/.test(mobile)) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
+    if (register && !isValidIndianMobile(mobile)) { setError(`${MOBILE_ERROR}.`); return; }
     if (register && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
     if (!values.password) { setError('Enter your password.'); return; }
     if (register && values.password.length < 8) { setError('Password must be at least 8 characters.'); return; }
@@ -891,6 +891,12 @@ function GiftPanel() {
 function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange, maxLength, minLength, autoCapitalize, autoComplete, readOnly, required }) {
   const id = `f-modal-${name}`;
   const fieldValue = value !== undefined ? { value, onChange } : { defaultValue: defaultValue || '' };
+  const phoneField = type === 'tel' && name !== 'pin';
+  const handleChange = phoneField ? (event) => {
+    const next = normalizeIndianMobile(event.target.value);
+    if (value !== undefined) onChange?.({ target: { value: next } });
+    else event.target.value = next;
+  } : onChange;
   return (
     <div className={`fld${error ? ' err' : ''}`} data-f={name}>
       <label htmlFor={id}>{label}</label>
@@ -899,7 +905,7 @@ function ModalField({ name, label, type, placeholder, prefix, inputMode, error, 
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} {...fieldValue} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} autoComplete={autoComplete} minLength={minLength} maxLength={maxLength} autoCapitalize={autoCapitalize} readOnly={readOnly} required={required} {...fieldValue} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={phoneField ? 'numeric' : inputMode} autoComplete={autoComplete} minLength={phoneField ? 10 : minLength} maxLength={phoneField ? 10 : maxLength} pattern={phoneField ? '[6-9][0-9]{9}' : undefined} title={phoneField ? MOBILE_ERROR : undefined} autoCapitalize={autoCapitalize} readOnly={readOnly} required={required} {...fieldValue} onChange={handleChange} />
         )}
       </div>
       {error && <div className="er">{error}</div>}
