@@ -31,7 +31,7 @@ export default function ContactPage() {
 
     const errs = {};
     if (!v('name')) errs.name = 'Name is required';
-    if (!isValidIndianMobile(normalizeIndianMobile(v('mobile')))) errs.mobile = MOBILE_ERROR;
+    if (!isValidIndianMobile(v('mobile'))) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
     if (!v('loc')) errs.loc = 'Location is required';
     setErrors(errs);

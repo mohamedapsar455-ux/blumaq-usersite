@@ -42,7 +42,7 @@ export default function Customization({ data }) {
     if (busy) return;
     const fields = new FormData(event.currentTarget);
     const value = key => fields.get(key)?.trim();
-    if (!isValidIndianMobile(normalizeIndianMobile(value('phone')))) { setError(`${MOBILE_ERROR}.`); return; }
+    if (!isValidIndianMobile(value('phone'))) { setError(`${MOBILE_ERROR}.`); return; }
     setBusy(true);
     setError('');
     try {

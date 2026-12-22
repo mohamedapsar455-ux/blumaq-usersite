@@ -154,7 +154,7 @@ function AddressBook({ addresses, setAddresses, setMessage }) {
   const saveAddress = async (event) => {
     event.preventDefault(); setError(''); setMessage('');
     if (/^india$/i.test(form.country.trim()) && !/^\d{6}$/.test(form.pincode.trim())) { setError('Enter a 6-digit PIN code.'); return; }
-    if (!isValidIndianMobile(normalizeIndianMobile(form.phone))) { setError(`${MOBILE_ERROR}.`); return; }
+    if (!isValidIndianMobile(form.phone)) { setError(`${MOBILE_ERROR}.`); return; }
     setBusy(true);
     try {
       const body = Object.fromEntries(Object.entries({ ...form, phone: normalizeIndianMobile(form.phone) }).filter(([key, value]) => key === 'isDefault' || String(value).trim() !== ''));
@@ -242,7 +242,7 @@ export default function AccountPage() {
 
   const saveProfile = async (event) => {
     event.preventDefault(); setBusy(true); setMessage('');
-    if (!isValidIndianMobile(normalizeIndianMobile(profileForm.phone))) { setMessage(`${MOBILE_ERROR}.`); setBusy(false); return; }
+    if (!isValidIndianMobile(profileForm.phone)) { setMessage(`${MOBILE_ERROR}.`); setBusy(false); return; }
     try {
       const fullName = `${profileForm.firstName.trim()} ${profileForm.lastName.trim()}`.trim();
       const phone = normalizeIndianMobile(profileForm.phone);

@@ -287,7 +287,7 @@ export default function CartPage() {
   function validateAddr(values) {
     const errs = {};
     if (!values.name?.trim()) errs.name = 'Name is required';
-    if (!isValidIndianMobile(normalizeIndianMobile(values.mobile))) errs.mobile = MOBILE_ERROR;
+    if (!isValidIndianMobile(values.mobile)) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
     // Store pickup and a chosen saved address need no typed address.
     if (!values.store && !values.addressId) {
@@ -769,7 +769,7 @@ function DeliveryStep({ addr, errors, onSubmit, account, selectedAddressId, onSe
       <form id="adf" key={account.status} className="sum" noValidate onSubmit={onSubmit}>
         <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name || profile.name} error={errors.name} autoComplete="name" />
         <div className="g2">
-          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={addr.mobile || normalizeIndianMobile(profile.phone)} error={errors.mobile} inputMode="numeric" autoComplete="tel-national" />
+          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={normalizeIndianMobile(addr.mobile || profile.phone)} error={errors.mobile} inputMode="numeric" autoComplete="tel-national" />
           <Field name="email" label="Email *" type="email" placeholder="you@email.com" defaultValue={addr.email || profile.email} error={errors.email} autoComplete="email" />
         </div>
         <label className="chk">

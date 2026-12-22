@@ -475,7 +475,7 @@ function AppointmentPanel({ data }) {
     const invalid = {};
     if (!time || slotPassed(date, time)) invalid.time = 'Choose a future time';
     if (!name) invalid.name = 'Name is required';
-    if (!isValidIndianMobile(normalizeIndianMobile(mobile))) invalid.mobile = MOBILE_ERROR;
+    if (!isValidIndianMobile(mobile)) invalid.mobile = MOBILE_ERROR;
     setErrors(invalid);
     if (Object.keys(invalid).length) return;
 
@@ -678,7 +678,7 @@ function EnquiryPanel({ data }) {
     const v = (n) => (fd.get(n) || '').trim();
     const errs = {};
     if (!v('name')) errs.name = 'Name is required';
-    if (!isValidIndianMobile(normalizeIndianMobile(v('mobile')))) errs.mobile = MOBILE_ERROR;
+    if (!isValidIndianMobile(v('mobile'))) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
     if (!v('loc')) errs.loc = 'Location is required';
     setErrors(errs);

@@ -95,7 +95,7 @@ export default function CustomJewelleryRequest() {
     const formData = new FormData(event.currentTarget);
     const get = (key) => String(formData.get(key) || '').trim();
     const chosenCategory = categories.find((category) => category.slug === get('productCategory'));
-    if (!isValidIndianMobile(normalizeIndianMobile(get('customerPhone')))) { setError(`${MOBILE_ERROR}.`); return; }
+    if (!isValidIndianMobile(get('customerPhone'))) { setError(`${MOBILE_ERROR}.`); return; }
     const lookup = (list, key) => enabled(list || []).find((item) => item.key === get(key))?.label || get(key);
     const selections = [
       ['Product category', chosenCategory?.name], ['Product or design name', get('productName')],
