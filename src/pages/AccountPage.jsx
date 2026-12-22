@@ -19,7 +19,7 @@ const TABS = [
   ['addresses', 'Saved Addresses', MapPin],
 ];
 const CUSTOMIZATION_SOURCES = ['customization', 'custom_jewellery'];
-const ENQUIRY_STATUS = { new: 'Received', in_progress: 'In progress', resolved: 'Resolved' };
+const ENQUIRY_STATUS = { new: 'Sent', in_progress: 'In progress', resolved: 'Resolved' };
 const ENQUIRY_TYPE = { contact: 'Contact form', enquiry: 'Enquiry', general: 'Enquiry', appointment: 'Appointment', product_enquiry: 'Product enquiry', customization: 'Product customization', custom_jewellery: 'Custom jewellery' };
 const PAYMENT_LABEL = { pending: 'Payment pending', paid: 'Paid', failed: 'Payment failed', cancelled: 'Payment not completed', refunded: 'Refunded', partially_refunded: 'Partly refunded' };
 const errorText = (error, fallback) => error?.response?.data?.error?.message || fallback;

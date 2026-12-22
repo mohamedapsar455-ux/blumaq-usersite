@@ -712,7 +712,7 @@ function EnquiryPanel({ data }) {
       <div className="ok" style={{ padding: '20px 16px', textAlign: 'center' }}>
         <div className="tick"><Icon name="check" /></div>
         <h3>Thank you, {submitted.name}!</h3>
-        <p>Your enquiry is received. We&apos;ll call you on +91 {submitted.mobile} shortly.</p>
+        <p>Your enquiry has been sent. We&apos;ll call you on +91 {submitted.mobile} shortly.</p>
         <a className="btn wa bl" target="_blank" rel="noopener" href={waBase() + encodeURIComponent(submitted.msg)}>
           <Icon name="wa" className="s" /> Also send on WhatsApp
         </a>
