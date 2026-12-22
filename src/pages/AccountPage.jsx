@@ -269,6 +269,7 @@ export default function AccountPage() {
   if (status === 'error') return <main className="wrap" style={{ padding: '64px 0' }}><p role="alert">{error}</p><button className="btn navy" onClick={load}>Retry</button></main>;
 
   const initials = String(profile.name || 'Blumaq Customer').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
+  const trackableOrders = orders.filter((order) => order.paymentStatus !== 'cancelled');
   const trackSteps = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered'];
   const renderTrack = (order) => {
     const current = trackSteps.indexOf(order.status);
@@ -321,10 +322,10 @@ export default function AccountPage() {
         </table></div> : <div className="account-empty"><h3>No orders yet</h3><p>Your orders will appear here after checkout.</p></div>}
       </section>)}
 
-    {activeTab === 'tracking' && (viewOrder
+    {activeTab === 'tracking' && (viewOrder && trackableOrders.some((order) => order._id === viewOrder)
       ? <OrderDetailPanel orderId={viewOrder} onClose={() => setViewOrder(null)} />
       : <section className="ccard account-subpanel"><div className="account-subpanel-heading"><div><p className="account-kicker">DELIVERY UPDATES</p><h2>Order Tracking</h2></div></div>
-        {orders.length ? <div className="account-tracking-list">{orders.map((order) => <article className="account-tracking-card" key={order._id}>
+        {trackableOrders.length ? <div className="account-tracking-list">{trackableOrders.map((order) => <article className="account-tracking-card" key={order._id}>
           <div className="account-tracking-head"><div><strong>{order.orderNo}</strong><p>Placed {new Date(order.createdAt).toLocaleDateString()} · {PAYMENT_LABEL[order.paymentStatus] || order.paymentStatus}</p></div><button className="btn line" onClick={() => setViewOrder(order._id)}>Order details</button></div>
           {renderTrack(order)}
           {order.shipment?.trackingNo ? <p className="account-tracking-reference">Tracking number: <strong>{order.shipment.trackingNo}</strong>{order.shipment.carrier ? ` · ${order.shipment.carrier}` : ''}</p> : <p className="account-tracking-reference">Tracking information will appear here once your order is dispatched.</p>}
