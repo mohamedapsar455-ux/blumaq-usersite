@@ -23,6 +23,7 @@ export default function CartPage() {
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
   const replaceItems = useCartStore((s) => s.replaceItems);
+  const clearCart = useCartStore((s) => s.clearCart);
   const addWish = useWishlistStore((s) => s.toggle);
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
@@ -304,12 +305,15 @@ export default function CartPage() {
         checkout.on('payment.failed', (event) => reject(new Error(event?.error?.description || 'Payment failed. Please try again.')));
         checkout.open();
       });
+      // Clear the persisted server cart before showing success so a reload cannot
+      // hydrate the just-purchased items back into the local cart.
+      try { await api.put('/customer/cart', { items: [] }); } catch { /* Payment is already confirmed; clear the local cart below. */ }
       setPlaced({ orderNo: paymentData.orderNo, name: addr.name.trim(), mobile: addr.mobile.trim(), total: payable });
       orderKey.current = '';
       storage.set('gift', null);
       setGift(null);
       applyCoupon('');
-      replaceItems([]);
+      clearCart();
       window.history.replaceState(null, '', window.location.pathname);
       window.scrollTo(0, 0);
     } catch (error) {
