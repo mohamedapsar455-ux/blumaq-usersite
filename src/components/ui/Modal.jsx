@@ -1,5 +1,5 @@
 import { defaultColour, defaultPurity } from '@/utils/purity';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Customization from './Customization';
 import CustomJewelleryRequest from './CustomJewelleryRequest';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -11,6 +11,8 @@ import useWishlistStore from '@/stores/wishlistStore';
 import useCartStore from '@/stores/cartStore';
 import { storage } from '@/utils/storage';
 import api from '@/api/client';
+import { enquiryPath } from '@/api/siteRequests';
+import StatusRedirect from './StatusRedirect';
 import { getLenis } from '@/hooks/useLenis';
 import { instagramEmbedUrl } from '@/utils/instagram';
 
@@ -21,13 +23,19 @@ const waBase = () => `https://wa.me/${getBusinessContact().whatsapp}?text=`;
 export default function Modal() {
   const modal = useUiStore((s) => s.modal);
   const modalData = useUiStore((s) => s.modalData);
-  const closeModal = useUiStore((s) => s.closeModal);
+  const closeStoreModal = useUiStore((s) => s.closeModal);
+  const navigate = useNavigate();
   const panelRef = useRef(null);
   const videoRef = useRef(null);
   const [videoState, setVideoState] = useState('loading');
   const location = useLocation();
   const resetToken = new URLSearchParams(location.search).get('resetToken');
   const activeModal = resetToken ? 'reset' : modal;
+  // The reset panel is driven by ?resetToken=; closing it removes the token from the address bar too.
+  const closeModal = useCallback(() => {
+    if (new URLSearchParams(window.location.search).has('resetToken')) navigate(location.pathname, { replace: true });
+    closeStoreModal();
+  }, [closeStoreModal, location.pathname, navigate]);
 
   useEffect(() => {
     if (!activeModal) return;
@@ -178,7 +186,7 @@ function SharePanel({ data }) {
 }
 
 /* ---------- Wishlist ---------- */
-function WishlistPanel() {
+export function WishlistPanel() {
   const items = useWishlistStore((s) => s.items);
   const toggle = useWishlistStore((s) => s.toggle);
   const showToast = useUiStore((s) => s.showToast);
@@ -372,7 +380,7 @@ function ForgotPasswordPanel({ email: initialEmail = '' }) {
     } finally { setBusy(false); }
   }
   return <div style={{ padding: 16 }}>
-    <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>{codeVerified ? 'Code verified. Choose and confirm your new password.' : codeSent ? 'Enter the six-digit code sent to your email. The code expires in 10 minutes.' : 'Enter the email address on your account. We will send a one-time reset code that expires in 10 minutes.'}</p>
+    <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>{codeVerified ? 'Code verified. Choose and confirm your new password.' : codeSent ? 'Enter the six-digit code from the email, or open the reset link in it. Both expire in 10 minutes.' : 'Enter the email address on your account. We will email a one-time code and a reset link, both valid for 10 minutes.'}</p>
     <form noValidate onSubmit={submit}>
       <ModalField name="reset-email" label="Email *" type="email" placeholder="you@email.com" value={email} onChange={(event) => setEmail(event.target.value)} required readOnly={codeSent} />
       {codeSent && <>
@@ -479,7 +487,7 @@ function AppointmentPanel({ data }) {
     ].filter(Boolean).join('\n');
     setSubmitting(true); setSubmitError('');
     try {
-      await api.post('/enquiries/appointment', {
+      await api.post(enquiryPath('appointment'), {
         name, phone: mobile, mode: virtual ? 'virtual' : 'in_store', ...(virtual ? { channel } : {}),
         date, time, ...(data?.code ? { productCode: data.code } : {}),
       });
@@ -651,6 +659,8 @@ function PincodePanel() {
 /* ---------- Enquiry ---------- */
 function EnquiryPanel({ data }) {
   const showToast = useUiStore((s) => s.showToast);
+  const closeModal = useUiStore((s) => s.closeModal);
+  const navigate = useNavigate();
   const [done, setDone] = useState(false);
   const [submitted, setSubmitted] = useState({ name: '', mobile: '', msg: '' });
   const [errors, setErrors] = useState({});
@@ -675,10 +685,10 @@ function EnquiryPanel({ data }) {
     try {
       const body = { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: data?.message || '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
       if (data?.code) {
-        await api.post('/enquiries/product', { ...body, productCode: data.code, source: 'product_enquiry' });
+        await api.post(enquiryPath('product'), { ...body, productCode: data.code, source: 'product_enquiry' });
       } else {
         const generalBody = { name: body.name, phone: body.phone, email: body.email, location: body.location, message: body.message, source: 'enquiry' };
-        await api.post('/enquiries/general', generalBody);
+        await api.post(enquiryPath('general'), generalBody);
       }
       setSubmitted({ name: v('name').split(' ')[0], mobile: v('mobile'), msg });
       setDone(true);
@@ -697,6 +707,23 @@ function EnquiryPanel({ data }) {
         <a className="btn wa bl" target="_blank" rel="noopener" href={waBase() + encodeURIComponent(submitted.msg)}>
           <Icon name="wa" className="s" /> Also send on WhatsApp
         </a>
+        {storage.get('user', null)
+          ? <StatusRedirect seconds={8} onDone={() => { closeModal(); navigate('/account?tab=enquiries'); }} label="Enquiry Status" />
+          : <StatusRedirect seconds={8} onDone={closeModal} label="the page you were on" />}
+      </div>
+    );
+  }
+
+  if (submitError) {
+    return (
+      <div className="ok enquiry-failed" role="alert" style={{ padding: '20px 16px', textAlign: 'center' }}>
+        <div className="tick" style={{ background: '#b3261e', color: '#fff' }}><Icon name="x" /></div>
+        <h3>Enquiry not sent</h3>
+        <p>{submitError}</p>
+        <button type="button" className="btn gold bl" onClick={() => setSubmitError('')}>Try again</button>
+        <a className="btn wa bl" style={{ marginTop: 10 }} target="_blank" rel="noopener" href={waBase() + encodeURIComponent(`Hi Blumaq Diamonds, I would like to enquire${data?.name ? ` about ${data.name} (${data.code})` : ''}.`)}>
+          <Icon name="wa" className="s" /> Send on WhatsApp instead
+        </a>
       </div>
     );
   }
@@ -704,7 +731,6 @@ function EnquiryPanel({ data }) {
   return (
     <div style={{ padding: 16 }}>
       <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Our diamond consultant will call you within 2 working hours</p>
-      {submitError && <p className="er" role="alert">{submitError}</p>}
       <form noValidate onSubmit={handleSubmit}>
         <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
         <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />

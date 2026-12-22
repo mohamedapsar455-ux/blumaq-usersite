@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/client';
 import useCartStore from '@/stores/cartStore';
@@ -11,7 +11,17 @@ import { storage } from '@/utils/storage';
 import CheckoutHeader from '@/components/layout/CheckoutHeader';
 import { telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 import { fitPurity } from '@/utils/purity';
+import StatusRedirect from '@/components/ui/StatusRedirect';
 
+
+// Asks the server whether the order is paid (it checks Razorpay itself). Resolves to the status, or ''.
+async function checkPayment(idempotencyKey) {
+  if (!idempotencyKey) return '';
+  try {
+    const response = await api.post('/customer/payment/razorpay/status', { idempotencyKey });
+    return response.data?.data?.paymentStatus || '';
+  } catch { return ''; }
+}
 
 export default function CartPage() {
   const business = useBusinessContact();
@@ -39,7 +49,26 @@ export default function CartPage() {
   const [placing, setPlacing] = useState(false);
   const [placeError, setPlaceError] = useState('');
   const [placed, setPlaced] = useState(null);
+  const [failed, setFailed] = useState(null);
   const orderKey = useRef('');
+  const orderKeyFor = useRef('');
+  // Signed-in customers: profile and saved addresses for the delivery step.
+  const [account, setAccount] = useState(() => ({ status: storage.get('user', null) ? 'loading' : 'guest', profile: null, addresses: [] }));
+  const [selectedAddressId, setSelectedAddressId] = useState('');
+  const loadAccount = useCallback(() => {
+    if (!storage.get('user', null)) { setAccount({ status: 'guest', profile: null, addresses: [] }); return; }
+    setAccount((current) => ({ ...current, status: 'loading' }));
+    api.get('/customer/me').then((response) => {
+      const profile = response.data?.data || null;
+      const addresses = profile?.addresses || [];
+      setAccount({ status: 'ready', profile, addresses });
+      setSelectedAddressId((current) => current || (addresses.find((item) => item.isDefault) || addresses[0])?._id || 'new');
+    }).catch((error) => {
+      setAccount({ status: error?.response?.status === 401 ? 'guest' : 'error', profile: null, addresses: [] });
+      setSelectedAddressId('new');
+    });
+  }, []);
+  useEffect(() => { const timer = setTimeout(loadAccount, 0); return () => clearTimeout(timer); }, [loadAccount, modal]);
 
   useEffect(() => {
     if (modal === null) {
@@ -63,6 +92,28 @@ export default function CartPage() {
     setCouponCode(next);
     storage.set('coupon', next);
   }
+
+  // Returning to the site after paying (a reload, or a redirect back from a UPI app): finish that order.
+  useEffect(() => {
+    const pending = storage.get('pendingOrder', null);
+    if (!pending?.key) return undefined;
+    if (Date.now() - (pending.at || 0) > 24 * 60 * 60 * 1000) { storage.set('pendingOrder', null); return undefined; }
+    let cancelled = false;
+    checkPayment(pending.key).then((status) => {
+      if (cancelled) return;
+      if (status === 'paid') {
+        setPlaced({ orderNo: pending.orderNo, name: pending.name, mobile: pending.mobile, total: pending.total });
+        storage.set('pendingOrder', null);
+        storage.set('gift', null);
+        storage.set('coupon', '');
+        replaceItems([]);
+        window.history.replaceState(null, '', window.location.pathname);
+      } else if (status === 'failed' || status === 'cancelled') {
+        storage.set('pendingOrder', null);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [replaceItems]);
 
   useEffect(() => {
     function onHash() {
@@ -225,22 +276,27 @@ export default function CartPage() {
   function validateAddr(values) {
     const errs = {};
     if (!values.name?.trim()) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(values.mobile?.trim() || '')) errs.mobile = 'Enter a 10-digit mobile';
+    if (!/^[6-9]\d{9}$/.test(values.mobile?.trim() || '')) errs.mobile = 'Enter a valid 10-digit mobile';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
-    // Store pickup needs no delivery address.
-    if (!values.store) {
+    // Store pickup and a chosen saved address need no typed address.
+    if (!values.store && !values.addressId) {
       if (!values.addr?.trim()) errs.addr = 'Address is required';
       if (!/^\d{6}$/.test(values.pin?.trim() || '')) errs.pin = 'Enter a 6-digit pincode';
       if (!values.city?.trim()) errs.city = 'City is required';
+      if (values.saveAddress && !values.state?.trim()) errs.state = 'State is required to save this address';
     }
     return errs;
   }
 
-  function handleDeliverySubmit(e) {
+  async function handleDeliverySubmit(e) {
     e.preventDefault();
     const fd = new FormData(e.target);
     const values = Object.fromEntries(fd);
     values.store = fd.has('store');
+    values.saveAddress = fd.has('saveAddress');
+    const saved = !values.store && account.status === 'ready' && selectedAddressId && selectedAddressId !== 'new'
+      ? account.addresses.find((item) => item._id === selectedAddressId) : null;
+    values.addressId = saved?._id || '';
     const errs = validateAddr(values);
     setErrors(errs);
     const firstError = Object.keys(errs)[0];
@@ -250,25 +306,76 @@ export default function CartPage() {
       input?.focus({ preventScroll: true });
       return;
     }
-    setAddr(values);
-    goStep('payment');
+    if (!values.store && !values.addressId && values.saveAddress && account.status === 'ready') {
+      try {
+        const response = await api.post('/customer/addresses', {
+          name: values.name.trim(), phone: values.mobile.trim(), line1: values.addr.trim(), ...(values.line2?.trim() ? { line2: values.line2.trim() } : {}),
+          city: values.city.trim(), state: values.state.trim(), pincode: values.pin.trim(), country: 'India',
+        });
+        const created = response.data.data;
+        setAccount((current) => ({ ...current, addresses: [...current.addresses, created] }));
+        setSelectedAddressId(created._id);
+        values.addressId = created._id;
+        showToast('Address saved to your account');
+      } catch (error) {
+        setErrors({ form: error?.response?.data?.error?.message || 'We could not save this address. Untick "Save" to continue without saving.' });
+        return;
+      }
+    }
+    const nextAddr = { ...values, saved: values.addressId ? (saved || account.addresses.find((item) => item._id === values.addressId) || { line1: values.addr, line2: values.line2, city: values.city, state: values.state, pincode: values.pin }) : null };
+    setAddr(nextAddr);
+    await placeOrder(nextAddr);
   }
 
-  async function placeOrder() {
+  // Tell the server the payment window closed or failed; it checks with Razorpay before recording anything.
+  // Resolves to the payment status the server found ('paid' when Razorpay captured the money), or ''.
+  async function reportPayment(reason, razorpayOrderId) {
+    const idempotencyKey = orderKey.current;
+    if (!idempotencyKey) return '';
+    try {
+      const response = await api.post('/customer/payment/razorpay/failure', { idempotencyKey, razorpay_order_id: razorpayOrderId, reason });
+      return response.data?.data?.paymentStatus || '';
+    } catch { return ''; }
+  }
+
+  // Paid: show the confirmation and empty the cart on this device (the server empties its copy).
+  function finishPaid(order) {
+    setPlaced(order);
+    setFailed(null);
+    orderKey.current = '';
+    storage.set('pendingOrder', null);
+    storage.set('gift', null);
+    setGift(null);
+    applyCoupon('');
+    clearCart();
+    window.history.replaceState(null, '', window.location.pathname);
+    window.scrollTo(0, 0);
+  }
+
+  // Called from the Delivery form with the address it just checked, or from the review step with the saved one.
+  async function placeOrder(nextAddr) {
     if (placing) return;
+    const orderAddr = nextAddr?.name ? nextAddr : addr;
     if (!allLoaded) { setPlaceError('Your cart is still loading. Please try again in a moment.'); return; }
     setPlacing(true); setPlaceError('');
-    // One key per cart + address, so a double click or retry never creates two orders.
+    // One key per cart and coupon, so a double click or retry never creates two orders. Changing only the
+    // address keeps the key (the server updates the unpaid order); a different cart gets a new order.
+    if (orderKeyFor.current !== quoteKey) { orderKey.current = ''; orderKeyFor.current = quoteKey; }
     if (!orderKey.current) orderKey.current = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
     try {
-      const response = await api.post('/customer/order-enquiry', {
+      await api.post('/customer/order-enquiry', {
         items: items.map((x) => ({
           product: x.p._id, purity: x.i.pur, colour: x.i.col, diamondQuality: x.i.diamondQuality || 'EF-VVS',
           ...(x.i.size ? { size: x.i.size } : {}), qty: Math.min(5, Math.max(1, x.i.q || 1)),
         })),
-        contact: { name: addr.name.trim(), phone: addr.mobile.trim(), email: addr.email.trim() },
-        storePickup: Boolean(addr.store),
-        ...(addr.store ? {} : { address: { line1: addr.addr.trim(), city: addr.city.trim(), pincode: addr.pin.trim() } }),
+        contact: { name: orderAddr.name.trim(), phone: orderAddr.mobile.trim(), email: orderAddr.email.trim() },
+        storePickup: Boolean(orderAddr.store),
+        ...(orderAddr.store ? {} : orderAddr.addressId ? { addressId: orderAddr.addressId } : {
+          address: {
+            line1: orderAddr.addr.trim(), city: orderAddr.city.trim(), pincode: orderAddr.pin.trim(),
+            ...(orderAddr.line2?.trim() ? { line2: orderAddr.line2.trim() } : {}), ...(orderAddr.state?.trim() ? { state: orderAddr.state.trim() } : {}),
+          },
+        }),
         ...(gift ? { giftMessage: { to: gift.to || undefined, message: gift.msg || undefined, from: gift.from || undefined } } : {}),
         ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
         idempotencyKey: orderKey.current,
@@ -284,7 +391,13 @@ export default function CartPage() {
         });
       }
       const paymentData = paymentOrder.data.data;
+      const paidOrder = { orderNo: paymentData.orderNo, name: orderAddr.name.trim(), mobile: orderAddr.mobile.trim(), total: payable };
+      // Kept until the result is known, so a page reload or a return from a UPI app still finds this order.
+      storage.set('pendingOrder', { key: orderKey.current, ...paidOrder, at: Date.now() });
       await new Promise((resolve, reject) => {
+        let settled = false;
+        let failure = '';
+        const finish = (error) => { if (settled) return; settled = true; if (error) reject(error); else resolve(); };
         const checkout = new window.Razorpay({
           key: paymentData.key,
           amount: paymentData.amountPaise,
@@ -292,36 +405,58 @@ export default function CartPage() {
           name: 'Blumaq Diamonds',
           description: `Order ${paymentData.orderNo}`,
           order_id: paymentData.razorpayOrderId,
-          prefill: { name: addr.name.trim(), email: addr.email.trim(), contact: addr.mobile.trim() },
+          prefill: { name: orderAddr.name.trim(), email: orderAddr.email.trim(), contact: orderAddr.mobile.trim() },
           handler: async (result) => {
             try {
               await api.post('/customer/payment/razorpay/verify', { ...result, idempotencyKey: orderKey.current });
-              resolve();
-            } catch (error) { reject(error); }
+              finish();
+            } catch (error) {
+              // Razorpay can take a few seconds to capture (often with UPI): ask again before reporting a failure.
+              for (let attempt = 0; attempt < 5; attempt += 1) {
+                await new Promise((wait) => setTimeout(wait, 2000));
+                if (await checkPayment(orderKey.current) === 'paid') { finish(); return; }
+              }
+              finish(error);
+            }
           },
-          modal: { ondismiss: () => reject(new Error('Payment was not completed. Your order remains saved; retry checkout to pay.')) },
+          modal: {
+            ondismiss: async () => {
+              if (settled) return;
+              const status = await reportPayment(failure ? 'failed' : 'cancelled', paymentData.razorpayOrderId);
+              if (status === 'paid') finish();
+              else finish(new Error(failure || 'Payment was not completed. Your order is saved; select Place order to try again.'));
+            },
+          },
           theme: { color: '#b68b4e' },
         });
-        checkout.on('payment.failed', (event) => reject(new Error(event?.error?.description || 'Payment failed. Please try again.')));
+        // Razorpay keeps its window open after a failed attempt so the customer can retry there; the result is
+        // decided when the window closes or a later attempt succeeds.
+        checkout.on('payment.failed', (event) => { failure = event?.error?.description || 'Payment failed. Please try again.'; });
         checkout.open();
       });
       // Clear the persisted server cart before showing success so a reload cannot
       // hydrate the just-purchased items back into the local cart.
       try { await api.put('/customer/cart', { items: [] }); } catch { /* Payment is already confirmed; clear the local cart below. */ }
-      setPlaced({ orderNo: paymentData.orderNo, name: addr.name.trim(), mobile: addr.mobile.trim(), total: payable });
-      orderKey.current = '';
-      storage.set('gift', null);
-      setGift(null);
-      applyCoupon('');
-      clearCart();
-      window.history.replaceState(null, '', window.location.pathname);
-      window.scrollTo(0, 0);
+      finishPaid(paidOrder);
     } catch (error) {
       // A coupon that stopped working: refresh the quote so the summary shows why.
-      if (error?.response?.data?.error?.code === 'COUPON_INVALID') { orderKey.current = ''; setQuoteNonce((n) => n + 1); }
-      setPlaceError(error?.response?.data?.error?.message || 'We could not place your order. Please try again or contact us on WhatsApp.');
+      const code = error?.response?.data?.error?.code;
+      if (code === 'COUPON_INVALID') { orderKey.current = ''; setQuoteNonce((n) => n + 1); }
+      if (code === 'CHECKOUT_CHANGED' || code === 'ORDER_CLOSED' || code === 'CHECKOUT_CONFLICT') orderKey.current = '';
+      const message = error?.response?.data?.error?.message || error?.message || 'We could not place your order. Please try again or contact us on WhatsApp.';
+      setPlaceError(message);
+      const pending = storage.get('pendingOrder', null);
+      setFailed({ message, orderNo: pending?.key === orderKey.current ? pending.orderNo : '' });
+      if (pending?.key === orderKey.current) storage.set('pendingOrder', null);
+      window.scrollTo(0, 0);
     } finally { setPlacing(false); }
   }
+
+  // Back from the failure screen to the review step, where Place order retries with the same saved order.
+  const retryCheckout = useCallback(() => {
+    setFailed(null);
+    window.location.hash = 'payment';
+  }, []);
 
   if (placed) {
     return (
@@ -340,6 +475,34 @@ export default function CartPage() {
                 <Link className="btn gold" to="/shop">Continue shopping</Link>
                 <a className="btn line" target="_blank" rel="noopener" href={whatsappUrl(business, `Hi Blumaq, I just placed order ${placed.orderNo || ''}.`)}>WhatsApp us</a>
               </div>
+              {storage.get('user', null)
+                ? <StatusRedirect seconds={10} to="/account?tab=orders" label="My Orders" />
+                : <StatusRedirect seconds={10} to="/shop" label="the shop" />}
+            </div>
+          </div>
+        </div>
+        <TrustBar />
+      </main>
+    );
+  }
+
+  if (failed) {
+    return (
+      <main>
+        <CheckoutHeader step={2} />
+        <div className="wrap">
+          <div className="ck" style={{ display: 'block' }}>
+            <div className="done order-failed" role="alert">
+              <div className="tick" style={{ background: '#b3261e', color: '#fff' }}><Icon name="x" /></div>
+              <h2 className="serif" style={{ fontSize: 28, color: 'var(--navy)' }}>Order not completed</h2>
+              {failed.orderNo && <p style={{ margin: '0 0 6px' }}>Order number <b>{failed.orderNo}</b> is saved, unpaid.</p>}
+              <p className="mute">{failed.message}</p>
+              <p className="mute">Your cart is unchanged. No money is taken unless Razorpay confirms the payment.</p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button type="button" className="btn gold" onClick={retryCheckout}>Try again</button>
+                <a className="btn line" target="_blank" rel="noopener" href={whatsappUrl(business, `Hi Blumaq, my order ${failed.orderNo || ''} could not be completed.`)}>WhatsApp us</a>
+              </div>
+              <StatusRedirect seconds={10} onDone={retryCheckout} label="checkout" />
             </div>
           </div>
         </div>
@@ -367,7 +530,7 @@ export default function CartPage() {
     );
   }
 
-  const nextLabel = step === 'cart' ? 'Add delivery details' : 'Continue';
+  const nextLabel = step === 'delivery' && placing ? 'Placing order…' : 'Place order';
 
   return (
     <main>
@@ -393,6 +556,11 @@ export default function CartPage() {
                 addr={addr}
                 errors={errors}
                 onSubmit={handleDeliverySubmit}
+                account={account}
+                selectedAddressId={selectedAddressId}
+                onSelectAddress={setSelectedAddressId}
+                onRetryAccount={loadAccount}
+                placeError={placeError}
               />
             )}
             {step === 'payment' && (
@@ -444,7 +612,7 @@ export default function CartPage() {
                   </button>
                 )}
                 {step === 'delivery' && (
-                  <button className="btn gold bl" type="submit" form="adf">
+                  <button className="btn gold bl" type="submit" form="adf" disabled={placing}>
                     {nextLabel} <Icon name="arr" className="s" />
                   </button>
                 )}
@@ -471,7 +639,7 @@ export default function CartPage() {
           </button>
         )}
         {step === 'delivery' && (
-          <button className="btn gold" type="submit" form="adf">
+          <button className="btn gold" type="submit" form="adf" disabled={placing}>
             {nextLabel} <Icon name="arr" className="s" />
           </button>
         )}
@@ -554,8 +722,15 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
   );
 }
 
-function DeliveryStep({ addr, errors, onSubmit }) {
+const addressText = (a) => [a.line1, a.line2, [a.city, a.state].filter(Boolean).join(', '), a.pincode].filter(Boolean).join(', ');
+
+function DeliveryStep({ addr, errors, onSubmit, account, selectedAddressId, onSelectAddress, onRetryAccount, placeError }) {
   const savedPin = storage.get('pin', '');
+  const [pickup, setPickup] = useState(Boolean(addr.store));
+  const signedIn = account.status === 'ready';
+  const profile = account.profile || {};
+  const usingSaved = signedIn && !pickup && selectedAddressId && selectedAddressId !== 'new';
+  const typed = addr.addressId ? {} : addr;
 
   return (
     <>
@@ -563,27 +738,57 @@ function DeliveryStep({ addr, errors, onSubmit }) {
       <p className="mute" style={{ margin: '0 0 16px', fontSize: '13px' }}>
         Where should we deliver? Our team will confirm availability and delivery with you before dispatch.
       </p>
-      <form id="adf" className="sum" noValidate onSubmit={onSubmit}>
-        <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name} error={errors.name} />
+      {/* Remount when the account finishes loading so profile details prefill the fields. */}
+      <form id="adf" key={account.status} className="sum" noValidate onSubmit={onSubmit}>
+        <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name || profile.name} error={errors.name} autoComplete="name" />
         <div className="g2">
-          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={addr.mobile} error={errors.mobile} inputMode="numeric" />
-          <Field name="email" label="Email *" type="email" placeholder="you@email.com" defaultValue={addr.email} error={errors.email} />
-        </div>
-        <Field name="addr" label="Address *" type="text" placeholder="House no, street, area" defaultValue={addr.addr} error={errors.addr} />
-        <div className="g2">
-          <Field name="pin" label="Pincode *" type="tel" placeholder="6 digits" defaultValue={addr.pin || savedPin} error={errors.pin} inputMode="numeric" />
-          <Field name="city" label="City *" type="text" placeholder="City" defaultValue={addr.city} error={errors.city} />
+          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={addr.mobile || String(profile.phone || '').replace(/\D/g, '').slice(-10)} error={errors.mobile} inputMode="numeric" autoComplete="tel-national" />
+          <Field name="email" label="Email *" type="email" placeholder="you@email.com" defaultValue={addr.email || profile.email} error={errors.email} autoComplete="email" />
         </div>
         <label className="chk">
-          <input type="checkbox" name="store" defaultChecked={addr.store} />
+          <input type="checkbox" name="store" checked={pickup} onChange={(e) => setPickup(e.target.checked)} />
           {' '}I&apos;ll pick up from Blumaq Diamonds, Madurai
         </label>
+
+        {!pickup && account.status === 'loading' && <p className="mute" role="status" style={{ fontSize: 13 }}>Loading your saved addresses…</p>}
+        {!pickup && account.status === 'error' && <p className="er" role="alert">We could not load your saved addresses. <button type="button" onClick={onRetryAccount} style={{ padding: 0, border: 0, background: "none", color: "inherit", textDecoration: "underline", font: "inherit", cursor: "pointer" }}>Retry</button> or enter an address below.</p>}
+
+        {!pickup && signedIn && account.addresses.length > 0 && (
+          <fieldset className="ck-addresses">
+            <legend>Deliver to</legend>
+            {account.addresses.map((a) => (
+              <label key={a._id} className={`ck-address${selectedAddressId === a._id ? ' is-selected' : ''}`}>
+                <input type="radio" name="addressChoice" value={a._id} checked={selectedAddressId === a._id} onChange={() => onSelectAddress(a._id)} />
+                <span><b>{a.label || a.name}{a.isDefault ? ' · Default' : ''}</b><br />{a.name} · {a.phone}<br /><span className="mute">{addressText(a)}</span></span>
+              </label>
+            ))}
+            <label className={`ck-address${selectedAddressId === 'new' ? ' is-selected' : ''}`}>
+              <input type="radio" name="addressChoice" value="new" checked={selectedAddressId === 'new'} onChange={() => onSelectAddress('new')} />
+              <span><b>Use a new address</b></span>
+            </label>
+          </fieldset>
+        )}
+
+        {!pickup && !usingSaved && <>
+          <Field name="addr" label="Address *" type="text" placeholder="House no, street, area" defaultValue={typed.addr} error={errors.addr} autoComplete="address-line1" />
+          <Field name="line2" label="Landmark / address line 2" type="text" placeholder="Optional" defaultValue={typed.line2} error={errors.line2} autoComplete="address-line2" />
+          <div className="g2">
+            <Field name="pin" label="Pincode *" type="tel" placeholder="6 digits" defaultValue={typed.pin || savedPin} error={errors.pin} inputMode="numeric" autoComplete="postal-code" />
+            <Field name="city" label="City *" type="text" placeholder="City" defaultValue={typed.city} error={errors.city} autoComplete="address-level2" />
+          </div>
+          <Field name="state" label={signedIn ? 'State *' : 'State'} type="text" placeholder="State" defaultValue={typed.state} error={errors.state} autoComplete="address-level1" />
+          {signedIn && account.addresses.length < 10 && (
+            <label className="chk"><input type="checkbox" name="saveAddress" defaultChecked /> Save this address to my account</label>
+          )}
+        </>}
+        {errors.form && <p className="er" role="alert">{errors.form}</p>}
+        {placeError && <p className="er" role="alert">{placeError}</p>}
       </form>
     </>
   );
 }
 
-function Field({ name, label, type, placeholder, defaultValue, error, prefix, inputMode }) {
+function Field({ name, label, type, placeholder, defaultValue, error, prefix, inputMode, autoComplete }) {
   return (
     <div className={`fld${error ? ' err' : ''}`} data-f={name}>
       <label htmlFor={`f-${name}`}>{label}</label>
@@ -596,9 +801,12 @@ function Field({ name, label, type, placeholder, defaultValue, error, prefix, in
           placeholder={placeholder}
           defaultValue={defaultValue || ''}
           inputMode={inputMode}
+          autoComplete={autoComplete}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `f-${name}-error` : undefined}
         />
       </div>
-      {error && <div className="er">{error}</div>}
+      {error && <div className="er" id={`f-${name}-error`}>{error}</div>}
     </div>
   );
 }
@@ -626,7 +834,9 @@ function PaymentStep({ addr, goStep, onPlace, placing, error, total }) {
         <span className="mute">
           {addr.store
             ? 'Store pickup — Blumaq Diamonds, Madurai'
-            : `${addr.addr}, ${addr.city} – ${addr.pin}`}
+            : addr.saved
+              ? `${addr.saved.name ? `${addr.saved.name}, ` : ''}${addressText(addr.saved)}`
+              : addressText({ line1: addr.addr, line2: addr.line2, city: addr.city, state: addr.state, pincode: addr.pin })}
         </span>
       </div>
       <p className="mute" style={{ fontSize: '13px', marginTop: 12 }}>

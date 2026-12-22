@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from '@/api/client';
+import { enquiryPath } from '@/api/siteRequests';
 import useUiStore from '@/stores/uiStore';
 import './Customization.css';
 
@@ -52,7 +53,7 @@ export default function Customization({ data }) {
         'Budget INR ' + value('budget'),
         fields.has('advance') ? 'Send online advance payment link after quote approval' : 'Quote only',
       ].filter(Boolean).join(' | ');
-      await api.post('/enquiries/product', {
+      await api.post(enquiryPath('product'), {
         productCode: data.code, name: value('name'), phone: value('phone'),
         email: value('email'), location: value('city'), message, sample, source: 'customization',
       }, { timeout: 30000 });

@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 import { Counter } from '@/components/home/UspCounters';
 import api from '@/api/client';
+import { enquiryPath } from '@/api/siteRequests';
 import { mapEmbedUrl, telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
 
 
@@ -42,7 +43,7 @@ export default function ContactPage() {
     setSubmittedMsg(msg);
     setSubmitting(true); setSubmitError('');
     try {
-      await api.post('/enquiries/general', { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: v('msg'), source: 'contact' });
+      await api.post(enquiryPath('general'), { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: v('msg'), source: 'contact' });
       setSubmitted(true);
       e.target.reset();
     } catch (error) {
