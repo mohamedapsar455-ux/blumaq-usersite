@@ -492,6 +492,10 @@ function AppointmentPanel({ data }) {
         name, phone: normalizeIndianMobile(mobile), mode: virtual ? 'virtual' : 'in_store', ...(virtual ? { channel } : {}),
         date, time, ...(data?.code ? { productCode: data.code } : {}),
       });
+      if (data?.mode === 'in_store' && !virtual) {
+        useCartStore.getState().clearCart();
+        try { await api.put('/customer/cart', { items: [] }); } catch { /* The appointment is saved; local cart is cleared below. */ }
+      }
       setBooked({ name: name.split(' ')[0], mobile, message, when: (() => { const day = dates.find(item => item.iso === date); return `${day ? `${day.weekday} ${day.number} ${day.month}` : date} at ${time}`; })() });
     } catch (error) {
       setSubmitError(error?.response?.data?.error?.message || 'We could not book your appointment. Please try again.');

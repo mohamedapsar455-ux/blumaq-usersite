@@ -424,7 +424,14 @@ export default function CartPage() {
               if (settled) return;
               const status = await reportPayment(failure ? 'failed' : 'cancelled', paymentData.razorpayOrderId);
               if (status === 'paid') finish();
-              else finish(new Error(failure || 'Payment was not completed. Your order is saved; select Place order to try again.'));
+              else if (status === 'cancelled' || status === 'failed') {
+                clearCart();
+                storage.set('pendingOrder', null);
+                orderKey.current = '';
+                const cancelled = new Error('Payment was cancelled or unsuccessful. Your cart has been cleared.');
+                cancelled.cartCleared = true;
+                finish(cancelled);
+              } else finish(new Error(failure || 'Payment was not completed. Your order is saved; select Place order to try again.'));
             },
           },
           theme: { color: '#b68b4e' },
@@ -439,6 +446,12 @@ export default function CartPage() {
       try { await api.put('/customer/cart', { items: [] }); } catch { /* Payment is already confirmed; clear the local cart below. */ }
       finishPaid(paidOrder);
     } catch (error) {
+      if (error?.cartCleared) {
+        setPlaceError('');
+        setFailed({ message: error.message, orderNo: '', cartCleared: true });
+        window.scrollTo(0, 0);
+        return;
+      }
       // A coupon that stopped working: refresh the quote so the summary shows why.
       const code = error?.response?.data?.error?.code;
       if (code === 'COUPON_INVALID') { orderKey.current = ''; setQuoteNonce((n) => n + 1); }
@@ -497,12 +510,14 @@ export default function CartPage() {
               <h2 className="serif" style={{ fontSize: 28, color: 'var(--navy)' }}>Order not completed</h2>
               {failed.orderNo && <p style={{ margin: '0 0 6px' }}>Order number <b>{failed.orderNo}</b> is saved, unpaid.</p>}
               <p className="mute">{failed.message}</p>
-              <p className="mute">Your cart is unchanged. No money is taken unless Razorpay confirms the payment.</p>
+              {!failed.cartCleared && <p className="mute">Your cart is unchanged. No money is taken unless Razorpay confirms the payment.</p>}
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-                <button type="button" className="btn gold" onClick={retryCheckout}>Try again</button>
+                {failed.cartCleared
+                  ? <Link className="btn gold" to="/shop">Continue shopping</Link>
+                  : <button type="button" className="btn gold" onClick={retryCheckout}>Try again</button>}
                 <a className="btn line" target="_blank" rel="noopener" href={whatsappUrl(business, `Hi Blumaq, my order ${failed.orderNo || ''} could not be completed.`)}>WhatsApp us</a>
               </div>
-              <StatusRedirect seconds={10} onDone={retryCheckout} label="checkout" />
+              {!failed.cartCleared && <StatusRedirect seconds={10} onDone={retryCheckout} label="checkout" />}
             </div>
           </div>
         </div>
