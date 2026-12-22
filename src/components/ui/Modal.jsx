@@ -690,6 +690,10 @@ function EnquiryPanel({ data }) {
         const generalBody = { name: body.name, phone: body.phone, email: body.email, location: body.location, message: body.message, source: 'enquiry' };
         await api.post(enquiryPath('general'), generalBody);
       }
+      if (data?.cartEnquiry) {
+        useCartStore.getState().clearCart();
+        try { await api.put('/customer/cart', { items: [] }); } catch { /* Keep the enquiry successful even if cart sync is unavailable. */ }
+      }
       setSubmitted({ name: v('name').split(' ')[0], mobile: v('mobile'), msg });
       setDone(true);
       showToast('Enquiry submitted');

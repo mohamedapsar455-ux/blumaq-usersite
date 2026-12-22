@@ -596,6 +596,7 @@ export default function CartPage() {
               </div>
               <div className="ck-help-acts">
                 <button type="button" className="btn line" onClick={() => openModal('enquiry', {
+                  cartEnquiry: true,
                   ...(items.length === 1 ? { name: items[0].p.name, code: items[0].p.sku } : {}),
                   message: `Cart enquiry (${payable}): ${items.map((x) => `${x.p.name} (${x.p.sku}) · ${x.i.pur} · ${x.i.col}${x.i.size ? ` · size ${x.i.size}` : ''} × ${x.i.q}`).join('; ')}`.slice(0, 1900),
                 })}>
