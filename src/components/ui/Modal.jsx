@@ -12,6 +12,7 @@ import useCartStore from '@/stores/cartStore';
 import { storage } from '@/utils/storage';
 import api from '@/api/client';
 import { enquiryPath } from '@/api/siteRequests';
+import StatusRedirect from './StatusRedirect';
 import { getLenis } from '@/hooks/useLenis';
 import { instagramEmbedUrl } from '@/utils/instagram';
 
@@ -658,6 +659,8 @@ function PincodePanel() {
 /* ---------- Enquiry ---------- */
 function EnquiryPanel({ data }) {
   const showToast = useUiStore((s) => s.showToast);
+  const closeModal = useUiStore((s) => s.closeModal);
+  const navigate = useNavigate();
   const [done, setDone] = useState(false);
   const [submitted, setSubmitted] = useState({ name: '', mobile: '', msg: '' });
   const [errors, setErrors] = useState({});
@@ -704,6 +707,23 @@ function EnquiryPanel({ data }) {
         <a className="btn wa bl" target="_blank" rel="noopener" href={waBase() + encodeURIComponent(submitted.msg)}>
           <Icon name="wa" className="s" /> Also send on WhatsApp
         </a>
+        {storage.get('user', null)
+          ? <StatusRedirect seconds={8} onDone={() => { closeModal(); navigate('/account?tab=enquiries'); }} label="Enquiry Status" />
+          : <StatusRedirect seconds={8} onDone={closeModal} label="the page you were on" />}
+      </div>
+    );
+  }
+
+  if (submitError) {
+    return (
+      <div className="ok enquiry-failed" role="alert" style={{ padding: '20px 16px', textAlign: 'center' }}>
+        <div className="tick" style={{ background: '#b3261e', color: '#fff' }}><Icon name="x" /></div>
+        <h3>Enquiry not sent</h3>
+        <p>{submitError}</p>
+        <button type="button" className="btn gold bl" onClick={() => setSubmitError('')}>Try again</button>
+        <a className="btn wa bl" style={{ marginTop: 10 }} target="_blank" rel="noopener" href={waBase() + encodeURIComponent(`Hi Blumaq Diamonds, I would like to enquire${data?.name ? ` about ${data.name} (${data.code})` : ''}.`)}>
+          <Icon name="wa" className="s" /> Send on WhatsApp instead
+        </a>
       </div>
     );
   }
@@ -711,7 +731,6 @@ function EnquiryPanel({ data }) {
   return (
     <div style={{ padding: 16 }}>
       <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Our diamond consultant will call you within 2 working hours</p>
-      {submitError && <p className="er" role="alert">{submitError}</p>}
       <form noValidate onSubmit={handleSubmit}>
         <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
         <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />

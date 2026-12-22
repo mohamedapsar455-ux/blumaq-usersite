@@ -104,8 +104,7 @@ describe('checkout address selection', () => {
     expect(screen.queryByLabelText('Address *')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /Work/ }));
 
-    await act(async () => { fireEvent.submit(document.getElementById('adf')); });
-    await waitFor(() => expect(screen.getByText(/9 Market St/)).toBeInTheDocument());
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/customer/cart/quote', expect.anything()));
     await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: /Place order/ })[0]); });
 
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/customer/order-enquiry', expect.objectContaining({ addressId: 'a2', storePickup: false })));
@@ -113,6 +112,26 @@ describe('checkout address selection', () => {
     expect(body).not.toHaveProperty('address');
     expect(body.contact).toEqual({ name: 'Asha Kumar', phone: '9000000001', email: 'asha@example.test' });
     expect(await screen.findByText('Online payment is not configured.')).toBeInTheDocument();
+    // A failed order gets its own status screen; the cart is kept for a retry.
+    expect(screen.getByText('Order not completed')).toBeInTheDocument();
+    expect(screen.getByText(/Taking you to checkout in/)).toBeInTheDocument();
+    expect(useCartStore.getState().items).toHaveLength(1);
+  });
+
+  it('finishes a paid order and empties the cart when the customer returns from payment', async () => {
+    useCartStore.getState().replaceItems([cartItem]);
+    storage.set('pendingOrder', { key: 'checkout-key-12345678', orderNo: 'BD261222-PAID01', name: 'Guest', mobile: '9000000009', total: '₹45,000', at: Date.now() });
+    api.post.mockImplementation((url) => {
+      if (url === '/customer/payment/razorpay/status') return Promise.resolve({ data: { data: { orderNo: 'BD261222-PAID01', paymentStatus: 'paid' } } });
+      return Promise.resolve({ data: { data: { items: [], subtotalPaise: 0, discountPaise: 0, totalPaise: 0 } } });
+    });
+    render(<MemoryRouter><CartPage /></MemoryRouter>);
+    expect(await screen.findByText('Order placed!')).toBeInTheDocument();
+    expect(screen.getByText('BD261222-PAID01')).toBeInTheDocument();
+    expect(screen.getByText(/Taking you to the shop in/)).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith('/customer/payment/razorpay/status', { idempotencyKey: 'checkout-key-12345678' });
+    expect(useCartStore.getState().items).toEqual([]);
+    expect(storage.get('pendingOrder', null)).toBeNull();
   });
 
   it('keeps guest checkout with a typed address', async () => {
@@ -123,9 +142,9 @@ describe('checkout address selection', () => {
     const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
     type('Full name *', 'Guest Buyer'); type('Mobile *', '9000000009'); type('Email *', 'guest@example.test');
     type('Address *', '1 Temple St'); type('Pincode *', '625001'); type('City *', 'Madurai'); type('State', 'Tamil Nadu');
+    // The Delivery step's Place order button submits the form and places the order straight away.
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/customer/cart/quote', expect.anything()));
     await act(async () => { fireEvent.submit(document.getElementById('adf')); });
-    await waitFor(() => expect(screen.getByText(/1 Temple St/)).toBeInTheDocument());
-    await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: /Place order/ })[0]); });
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/customer/order-enquiry', expect.objectContaining({
       address: { line1: '1 Temple St', city: 'Madurai', pincode: '625001', state: 'Tamil Nadu' },
     })));

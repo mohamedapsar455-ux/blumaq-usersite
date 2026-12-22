@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CartPage from '../src/pages/CartPage.jsx';
+import api from '../src/api/client';
 import useCartStore from '../src/stores/cartStore.js';
 import useUiStore from '../src/stores/uiStore.js';
 import Modal from '../src/components/ui/Modal.jsx';
@@ -96,14 +97,17 @@ describe('Cart order summary extras', () => {
     expect(window.location.hash).toBe('#delivery');
   });
 
-  it('continues for store pickup without a delivery address', async () => {
+  it('places a store pickup order without a delivery address', async () => {
     window.location.hash = 'delivery';
     renderCart();
     await screen.findByText('Delivery details');
+    expect(screen.getAllByRole('button', { name: /Place order/ }).length).toBeGreaterThan(0);
     fillDelivery('61204');
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.submit(document.getElementById('adf'));
-    await waitFor(() => expect(window.location.hash).toBe('#payment'));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/customer/order-enquiry', expect.objectContaining({ storePickup: true })));
+    const body = api.post.mock.calls.find(([url]) => url === '/customer/order-enquiry')[1];
+    expect(body.address).toBeUndefined();
   });
 
   it('applies a coupon from the offers list and shows the discount', async () => {
