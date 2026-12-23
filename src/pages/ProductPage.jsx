@@ -300,7 +300,8 @@ export default function ProductPage() {
   }
 
   const shownPricePaise = priceQuote?.grandTotalPaise ?? p.pricePaise;
-  const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(shownPricePaise)}. Please share more details.`);
+  const productUrl = `${window.location.origin}${window.location.pathname}`;
+  const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(shownPricePaise)}. Product link: ${productUrl}. Please share more details.`);
 
   return (
     <main className={detailsVisible ? "product-page details-visible" : "product-page"}>
