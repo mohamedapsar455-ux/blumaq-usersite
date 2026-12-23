@@ -48,6 +48,11 @@
   padding: 0;
 }
 
+.usp small strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
 .collections-carousel {
   overflow: clip;
   padding-bottom: 22px;
