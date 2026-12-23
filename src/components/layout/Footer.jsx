@@ -2,12 +2,16 @@ import BrandLogo from './BrandLogo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
-import { DEFAULT_CONTACT, telUrl, useBusinessContact, whatsappUrl } from '@/utils/businessContact';
+import { DEFAULT_CONTACT, telUrl, useBusinessContact } from '@/utils/businessContact';
+import { Icon } from '@/components/icons/Icons';
+
+const SOCIAL_LABELS = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', whatsapp: 'WhatsApp' };
 
 export default function Footer({ contact } = {}) {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
   const business = useBusinessContact();
+  const socialLinks = (business.socials || []).filter((item) => SOCIAL_LABELS[item.name] && item.status === 'active' && item.link);
   const custom = business.custom;
   // Business Setup values win; then page content; then the built-in defaults.
   const address = custom.address ?? contact?.address ?? DEFAULT_CONTACT.address;
@@ -39,18 +43,9 @@ export default function Footer({ contact } = {}) {
               <button>Join</button>
             </form>
             <div className="fsoc">
-              <a href="#" aria-label="Instagram">
-                <svg className="i s" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="1" className="f" /></svg>
-              </a>
-              <a href="#" aria-label="Facebook">
-                <svg className="i s" viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-3.5H14V7.6c0-1 .3-1.7 1.8-1.7H18V2.8c-.3 0-1.4-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.6v2.2H8V13h2.8v8" /></svg>
-              </a>
-              <a href="#" aria-label="YouTube">
-                <svg className="i s" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" /><path className="f" d="M10 9v6l5-3z" /></svg>
-              </a>
-              <a href={whatsappUrl(business)} target="_blank" rel="noopener" aria-label="WhatsApp">
-                <svg className="i s f" viewBox="0 0 24 24"><path className="f" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.6 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.1 1.5z" /></svg>
-              </a>
+              {socialLinks.map(({ name, link }) => <a key={name} href={link} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_LABELS[name]}>
+                <Icon name={name === 'whatsapp' ? 'wa' : name} className="s" />
+              </a>)}
             </div>
           </div>
 

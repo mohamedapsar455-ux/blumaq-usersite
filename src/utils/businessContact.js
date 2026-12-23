@@ -46,7 +46,7 @@ function readSettings(settings) {
   return custom;
 }
 
-let state = { ...DEFAULT_CONTACT, custom: {} };
+let state = { ...DEFAULT_CONTACT, custom: {}, socials: [] };
 let request = null;
 const listeners = new Set();
 
@@ -55,7 +55,10 @@ export function loadBusinessContact() {
     request = api.get('/settings/public')
       .then((response) => {
         const custom = readSettings(response.data?.data?.settings);
-        state = { ...DEFAULT_CONTACT, ...custom, custom };
+        const socials = Array.isArray(response.data?.data?.socials)
+          ? response.data.data.socials.filter((item) => item?.status === 'active' && typeof item.link === 'string' && item.link.trim())
+          : [];
+        state = { ...DEFAULT_CONTACT, ...custom, custom, socials };
         listeners.forEach((listener) => listener());
       })
       .catch(() => { request = null; });
