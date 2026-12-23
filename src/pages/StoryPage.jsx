@@ -15,7 +15,11 @@ const HALLMARKS = [
 ];
 
 function richText(text = '') {
-  return text.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+  return text.split('**').map((part, i) => i % 2
+    ? <strong key={i}>{part}</strong>
+    : part.split(/(natural diamonds)/ig).map((phrase, j) => phrase.toLowerCase() === 'natural diamonds'
+      ? <strong key={`${i}-${j}`} className="st-natural-diamonds">{phrase}</strong>
+      : phrase));
 }
 
 function telephoneUrl(phone = '') {
@@ -106,7 +110,7 @@ export default function StoryPage() {
           <div className="st-about-media">
             <figure className="st-frame a" data-zoom>{photo('rings', t.ringTitle)}</figure>
             <figure className="st-frame b" data-zoom>{photo('wedding', t.weddingTitle)}</figure>
-            <div className="st-badge" aria-hidden="true"><Diamond /><span>Dosham-free<br />natural diamonds</span></div>
+            <div className="st-badge" aria-hidden="true"><Diamond /><span>Dosham-free<br /><strong className="st-natural-diamonds">natural diamonds</strong></span></div>
           </div>
         </section>
 

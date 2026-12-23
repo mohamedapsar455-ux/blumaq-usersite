@@ -149,7 +149,7 @@ export default function ContactPage() {
             <div data-up>
               <div className="ic"><Icon name="gem" /></div>
               <b>Dosham</b>
-              <small>free natural diamonds</small>
+              <small>free <strong>natural diamonds</strong></small>
             </div>
             <div data-up>
               <div className="ic"><Icon name="ex" /></div>

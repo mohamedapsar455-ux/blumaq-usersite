@@ -78,6 +78,7 @@
 .st-frame.b { grid-column: 7 / 13; grid-row: 1; align-self: end; aspect-ratio: 1; margin-bottom: -22%; border: 8px solid var(--bg); box-shadow: var(--sh-l); z-index: 1 }
 .st-badge { position: absolute; z-index: 2; top: 7%; right: 0; display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--card); border-radius: 999px; box-shadow: var(--sh); font-size: 12px; line-height: 1.35; color: var(--navy); font-weight: 500 }
 .st-badge .st-gem { width: 26px; height: 26px; color: var(--gold) }
+.st-natural-diamonds, .st-badge .st-natural-diamonds { color: var(--gold3); font-weight: 700 }
 
 /* collections */
 .st-collections { padding-bottom: var(--st-sec) }
