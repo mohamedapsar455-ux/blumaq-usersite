@@ -289,6 +289,7 @@ export default function CartPage() {
     if (!values.name?.trim()) errs.name = 'Name is required';
     if (!isValidIndianMobile(values.mobile)) errs.mobile = MOBILE_ERROR;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
+    if (account.status !== 'ready' && !/^[A-Z]{5}\d{4}[A-Z]$/.test(String(values.pan || '').replace(/\s+/g, '').toUpperCase())) errs.pan = 'Enter a valid 10-character PAN';
     // Store pickup and a chosen saved address need no typed address.
     if (!values.store && !values.addressId) {
       if (!values.addr?.trim()) errs.addr = 'Address is required';
@@ -380,6 +381,7 @@ export default function CartPage() {
           ...(x.i.size ? { size: x.i.size } : {}), qty: Math.min(5, Math.max(1, x.i.q || 1)),
         })),
         contact: { name: orderAddr.name.trim(), phone: orderAddr.mobile.trim(), email: orderAddr.email.trim() },
+        ...(account.status !== 'ready' ? { pan: orderAddr.pan.trim().toUpperCase() } : {}),
         storePickup: Boolean(orderAddr.store),
         ...(orderAddr.store ? {} : orderAddr.addressId ? { addressId: orderAddr.addressId } : {
           address: {
@@ -772,6 +774,10 @@ function DeliveryStep({ addr, errors, onSubmit, account, selectedAddressId, onSe
           <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={normalizeIndianMobile(addr.mobile || profile.phone)} error={errors.mobile} inputMode="numeric" autoComplete="tel-national" />
           <Field name="email" label="Email *" type="email" placeholder="you@email.com" defaultValue={addr.email || profile.email} error={errors.email} autoComplete="email" />
         </div>
+        {!signedIn && <>
+          <Field name="pan" label="PAN card number *" type="text" placeholder="ABCDE1234F" defaultValue={addr.pan} error={errors.pan} inputMode="text" autoComplete="off" maxLength={10} />
+          <small className="account-pan-note">Required for guest checkout. Your PAN is stored as a one-way secure hash.</small>
+        </>}
         <label className="chk">
           <input type="checkbox" name="store" checked={pickup} onChange={(e) => setPickup(e.target.checked)} />
           {' '}I&apos;ll pick up from Blumaq Diamonds, Madurai
@@ -815,7 +821,7 @@ function DeliveryStep({ addr, errors, onSubmit, account, selectedAddressId, onSe
   );
 }
 
-function Field({ name, label, type, placeholder, defaultValue, error, prefix, inputMode, autoComplete }) {
+function Field({ name, label, type, placeholder, defaultValue, error, prefix, inputMode, autoComplete, maxLength }) {
   return (
     <div className={`fld${error ? ' err' : ''}`} data-f={name}>
       <label htmlFor={`f-${name}`}>{label}</label>
@@ -829,7 +835,7 @@ function Field({ name, label, type, placeholder, defaultValue, error, prefix, in
           defaultValue={defaultValue || ''}
           inputMode={inputMode}
           autoComplete={autoComplete}
-          maxLength={name === 'mobile' ? 10 : undefined}
+          maxLength={maxLength ?? (name === 'mobile' ? 10 : undefined)}
           pattern={name === 'mobile' ? '[6-9][0-9]{9}' : undefined}
           title={name === 'mobile' ? MOBILE_ERROR : undefined}
           onChange={name === 'mobile' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined}
